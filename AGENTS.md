@@ -133,3 +133,53 @@ node scripts/mermaid-dark-node-check.js   # 改动 Mermaid 样式或主题后运
 ```
 
 CI（`.github/workflows/pages.yml`）会在推送 `main` 时自动执行 `style-lint.py` → `build_docs.py` → `mkdocs build` → 部署 `./site` 至 `gh-pages`。
+
+---
+
+## 8. 持续迭代与分批维护 SOP（面向协作者与 AI 代理）
+
+> 每次修改先确认改动归属的“单一权威源”，避免双处维护导致漂移；批次完成后统一登记 `CHANGELOG.md` 并通过文末质量闸门。
+
+### 场景 A：修订教科书章节或实操章（`textbook/`）
+
+1. **定位唯一源**：主实操正文（第 06 / 08 / 10 / 12 / 13 / 17 章）只改 `textbook/` 对应章节，不在 `labs/` 另建副本。
+2. **保持体例一致**：
+   - 章首保留引用块 + `**本章学习目标：**`，固定尾部四节顺序不变（`反模式与红线 → 本章小结 → 练习与思考 → 延伸阅读`，第 17 章另含 `## 全书收口的话` 且豁免 `下一章`）。
+   - 参考提示词、讲师要点、灵魂追问等执行细节统一放入 `??? note "标题"` 折叠块（内部严格 **4 空格缩进**，围栏代码块必须显式标语言）。
+   - 正文用中文弯引号 `“”`、克制加粗（不加粗整句）、短段落（约 70–130 字、2–4 行），禁止 `> >` 嵌套引用与连续堆叠引用块/Alert。
+3. **跨章引用同步**：若新增/移动/重命名小节，全文检索 `第 N 章 N.x` 并由 `scripts/style-lint.py` 自动验证目标标题真实存在。
+
+### 场景 B：更新只读实验数据包（`labs/lab-datasets/`）
+
+1. **严守零代码红线**：目录内与 `.zip` 包内禁止放入 `.py` / `.js` / `.html` / `.sh` / `.ts` 等任何代码或 UI 壳文件。
+2. **同步重新生成校验和与压缩包**：改动任意 CSV/JSON/政策文档后，用 Python `hashlib.sha256` 更新对应 `CHECKSUMS.sha256`，并用 Python `zipfile`（UTF-8 文件名）重新打包对应 `*-data.zip`（`lab5` 包须保持自包含，同步最新 `departments.csv` 与 5 份 `policy-docs/`）。
+3. **同步联动位置**：若样本数量、列名或任务数变化，同步更新 `labs/lab-datasets/README.md`、对应实操章正文（第 08/10/12/13 章）、对应向导（`wizards/lab2~lab5-prompt-wizard.html`）以及认证量规（`resources/certification/lab2~lab5-rubric.md`）。
+
+### 场景 C：更新交互向导（`wizards/*.html`）
+
+1. **保持零外部依赖与统一视觉**：所有样式/脚本内联自包含，禁止引入外部 CDN；严格复用 §4 的 Warm Ivory + Steel Blue + Forest Green + Warm Amber 浅深双主题 CSS 变量。
+2. **保留持久化与安全复制契约**：
+   - 每个向导保持唯一 `localStorage` key（`fde102_wizard_lab1`–`lab6`、`fde102_wizard_migrate`）及全局主题 key（`fde102_theme`）。
+   - 保留草稿自动保存、JSON 导入/导出、清空草稿与 `safeCopy()`（含 `textarea + execCommand` 降级）能力；`lab2–lab5` 向导只组装启动提示词，**严禁改为“一键施工”跳过 gstack 八环节**。
+3. **语法与 DOM 校验**：改动后用 Node 提取全部内联 `<script>` 块并执行 `new Function(src)` 校验，核对所有 `go('...')` / `getElementById('...')` 目标存在且 `.gs-nodes` 中不含 `施工`。
+
+### 场景 D：刷新模型与工具版本（第 07 / 09 / 11 / 14 章）
+
+1. **方法论正文保持抽象**：第 14 章（私有化部署与微调）正文始终使用**能力档位**（轻量高速 Flash 档 / 均衡主力档 / 深度推理旗舰档 / 本地开源档），避免把短期型号与单价硬编码进原理段落。
+2. **集中更新速查表**：仅更新第 14 章 `14.5` 动态速查表与第 07 章工具表，型号、参数、许可证与定价须核对官方模型卡/官方文档，注明口径年月且不编造价格。
+3. **工具链口径不变**：主推 **DSH / WorkBuddy**，保留“工具自由，纪律不变”说明，运行时默认维持硅基流动（SiliconFlow）OpenAI 兼容接口抽象。
+
+### 场景 E：新增或修改 Mermaid 图表与主题色
+
+1. 节点数 `> 4` 一律采用 `flowchart TB` / `TD` 垂直布局；每张教科书 Mermaid 图配 `*图 N-x：标题*`。
+2. 如引入新的自定义 `fill:#xxxxxx`，同步补入 `javascripts/mermaid-themefix.js` 的 `DARK_FILLS`（强制白字）或 `LIGHT_FILLS`（强制 `#0f1822` 深字）以及 `assets/extra.css` 兜底规则，确保浅深色双主题对比度清晰。
+
+### 提交前质量闸门（Pre-Push Checklist）
+
+- [ ] `python scripts/style-lint.py -v` → 退出码 `0`（目标 `0 ERROR, 0 WARN`）
+- [ ] `python scripts/build_docs.py` → 退出码 `0`（0 个 `讲师版`，`lab-datasets/` 0 个代码文件）
+- [ ] `mkdocs build --clean` → 退出码 `0`（0 警告、0 断链、0 断锚点）
+- [ ] 若改动数据包：确认 `CHECKSUMS.sha256` 在磁盘与 `.zip` 内逐字节一致
+- [ ] 若改动向导：确认所有 `<script>` 块通过 Node `new Function(src)` 校验
+- [ ] 若为重要版本节点：在 `CHANGELOG.md` 追加记录（只追加，不删改历史）
+- [ ] 使用 Conventional Commits 提交（`feat:` / `fix:` / `docs:` / `style:` / `chore:`）并推送 `main`

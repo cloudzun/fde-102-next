@@ -68,6 +68,16 @@ FDE-101 与 FDE-102 共用衡量 ID `G-DSM77VN7ZQ`。`javascripts/analytics.js` 
 
 **发布与验收**：推送 `main` 后由 GitHub Actions 自动执行 `style-lint.py` → `build_docs.py` → `mkdocs build` 并部署 `gh-pages`。上线前请确认适用的隐私告知与同意要求，勿在 URL 中放置敏感个人信息。
 
+## 持续维护与协作文档
+
+本项目按持续迭代的开源课程站点设计，后续章节审校、数据包更新、向导升级或模型/工具刷新请先阅读：
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) —— 面向维护者的五类常见更新工作流、规范速查卡与发布/域名切换指引
+- [AGENTS.md](AGENTS.md) —— 面向协作者与 AI 代理的完整体例、单一权威边界与 §8 持续迭代 SOP
+- [CHANGELOG.md](CHANGELOG.md) —— 全书与站点历史修订记录（自 `v0.1` 至 `v2.0`）
+
+GitHub 仓库：[cloudzun/fde-102-next](https://github.com/cloudzun/fde-102-next)（在线预览：[cloudzun.github.io/fde-102-next](https://cloudzun.github.io/fde-102-next/)；保留原 [cloudzun/fde-102](https://github.com/cloudzun/fde-102) 作为历史基线）。
+
 ## 文件命名纪律
 
 `textbook/` 下章节文件固定 `第NN章_<主题>.md`（两位序号），导读为 `00_导读与体例说明.md`。文件名确定后不要随意改名，以免破坏全文与站内交叉引用。

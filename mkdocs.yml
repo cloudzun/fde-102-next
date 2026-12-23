@@ -1,10 +1,10 @@
 # FDE-102 统一站点配置（17 章教科书 + 6 主实操单一权威 + 实验中心 + 交互向导 + 随书资源）
 site_name: FDE 实战 · Echo 与 Delta 的交付之道
 site_description: FDE（前沿部署工程师）一体化实战学习站点：17 章教科书（含六大主实操单一权威）、只读实验数据包、7 个交互向导与随书资源，主推 DSH / WorkBuddy 与硅基流动统一底座
-# 上线前按实际 GitHub 仓库与自定义域名更新以下三项
-site_url: https://www.cloudzun.com/fde-102/
-repo_url: https://github.com/cloudzun/fde-102
-repo_name: cloudzun/fde-102
+# 线上仓库配置（如需切换自定义域名，将 site_url 改为 https://www.cloudzun.com/fde-102/ 并同步配置 DNS / Pages）
+site_url: https://cloudzun.github.io/fde-102-next/
+repo_url: https://github.com/cloudzun/fde-102-next
+repo_name: cloudzun/fde-102-next
 edit_uri: ""
 
 theme:
