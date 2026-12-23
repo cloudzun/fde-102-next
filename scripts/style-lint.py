@@ -1,27 +1,28 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""style-lint.py —— 《FDE 实战》教材与实验手册格式与体例检查
+"""style-lint.py —— 《FDE 实战》教材与实验中心格式与体例检查
 
 覆盖范围：
   - textbook/*.md（含 00_导读与体例说明.md；章节专属规则仅对 第NN章_*.md 生效）
   - labs/*.md（README.md 仅做结构/代码/渲染/安全检查）
+  - labs/lab-datasets/README.md（存在时纳入检查）
 
 主要检查项：
   1. 章节固定尾部四节及顺序（仅 textbook 第NN章）
   2. ## N.x 编号连续（仅 textbook 第NN章）
-  3. 裸代码块（未标语言，支持 ``` 与 ~~~，覆盖 textbook/ 与 labs/）
-  4. 连续 Alert 标记
+  3. 裸代码块（未标语言，支持 ``` 与 ~~~，兼容 ??? note 内 4 空格缩进）
+  4. 连续 Alert 标记、嵌套 Alert、嵌套引用块（> >）
   5. 语义标签式裸引用块（WARN）
   6. 混合分隔链 / 单位被拆开
   7. 图号连续 + mermaid 图与图题配对（仅 textbook 第NN章）
-  8. 「下一章」覆盖 + 章首定位/学习目标（仅 textbook 第NN章）
+  8. 「下一章」覆盖（末章第 17 章豁免）+ 章首定位/学习目标（仅 textbook 第NN章）
   9. 文件尾单换行、标题中英空格、复选框前空行、嵌套缩进
  10. 中文散文引号口径：使用弯引号 “”，禁混用裸半角 "（跳过代码/行内代码/HTML/URL/CSV/Mermaid）
- 11. Python-Markdown 渲染后零裸露 **（安装 markdown 库时启用）
+ 11. Python-Markdown 渲染后零裸露 **（安装 markdown 库时启用；含 pymdownx.details 折叠块）
  12. Mermaid flowchart LR / graph LR 节点数 <= 4（超过请用 TB/TD）
  13. gstack 八环节列表禁用 → 施工 / 环节四：施工（应使用 build）
- 14. 跨章小节引用有效性（第 N 章 N.x / N.x.y 须存在于对应章节标题）
- 15. 引用块内版面指代（WARN）与嵌套 Alert（ERROR）
+ 14. 跨章小节引用有效性（第 N 章 N.x / N.x.y 须存在于对应章节标题，覆盖全部 17 章）
+ 15. 引用块内版面指代（WARN）
 
 用法：
     python scripts/style-lint.py            # 只报 ERROR / WARN 摘要，有 ERROR 时退出码 1
@@ -39,11 +40,19 @@ try:
 except ImportError:
     md_lib = None
 
+try:
+    import pymdownx.details  # noqa: F401
+    HAS_PYMDOWNX_DETAILS = True
+except ImportError:
+    HAS_PYMDOWNX_DETAILS = False
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXTBOOK = os.path.join(ROOT, 'textbook')
 LABS = os.path.join(ROOT, 'labs')
+DATASETS_README = os.path.join(LABS, 'lab-datasets', 'README.md')
 VERBOSE = '-v' in sys.argv or '--verbose' in sys.argv
 
+FINAL_CHAPTER = 17
 TAIL_SECTIONS = ['反模式与红线', '本章小结', '练习与思考', '延伸阅读']
 ALERT_LABELS = r'(注意|提示|警告|风险|红线|纪律|反模式|前提|重要|口径)'
 UNIT_RIGHT = ('月', '日', '年', '小时', '分钟', '次', '人', '台', '卡', '天',
@@ -67,7 +76,10 @@ def warn(label, line, msg):
 
 
 def parse_fences(lines):
-    """返回 (裸开栏行号列表, mermaid块列表[(start_line, body)], 围栏内行号集合)"""
+    """返回 (裸开栏行号列表, mermaid块列表[(start_line, body)], 围栏内行号集合)
+
+    兼容 MkDocs `??? note "..."` / `???+ note "..."` 折叠块内缩进 4 空格的代码围栏。
+    """
     bare = []
     mermaid_blocks = []
     in_fence_lines = set()
@@ -75,16 +87,19 @@ def parse_fences(lines):
     open_len = 0
     open_lang = ''
     open_start = 0
+    open_indent = 0
     buf = []
 
     for i, line in enumerate(lines, 1):
-        m_open = re.match(r'^(\s*)(`{3,}|~{3,})(.*)$', line)
+        m_open = re.match(r'^([ \t]*)(`{3,}|~{3,})(.*)$', line)
         if open_char is None:
             if m_open:
+                indent_str = m_open.group(1).expandtabs(4)
                 fence = m_open.group(2)
                 rest = m_open.group(3).strip()
                 open_char = fence[0]
                 open_len = len(fence)
+                open_indent = len(indent_str)
                 open_lang = rest.split()[0].lower() if rest else ''
                 open_start = i
                 buf = []
@@ -93,17 +108,45 @@ def parse_fences(lines):
                     bare.append(i)
         else:
             in_fence_lines.add(i)
-            m_close = re.match(r'^\s*(' + re.escape(open_char) + r'{' + str(open_len) + r',})\s*$', line)
+            m_close = re.match(
+                r'^([ \t]*)(' + re.escape(open_char) + r'{' + str(open_len) + r',})\s*$', line
+            )
             if m_close:
                 if open_lang == 'mermaid':
                     mermaid_blocks.append((open_start, '\n'.join(buf)))
                 open_char = None
                 open_len = 0
                 open_lang = ''
+                open_indent = 0
                 buf = []
             else:
-                buf.append(line)
+                # 剥离与开栏等宽的前导缩进，便于折叠块内 Mermaid 语法解析
+                expanded = line.expandtabs(4)
+                if open_indent and len(expanded) >= open_indent and not expanded[:open_indent].strip():
+                    buf.append(expanded[open_indent:])
+                else:
+                    buf.append(line)
     return bare, mermaid_blocks, in_fence_lines
+
+
+def find_details_lines(lines, in_fence_lines):
+    """识别 `??? note` / `???+ note` 折叠块覆盖的行号集合"""
+    in_details = set()
+    active = False
+    for i, line in enumerate(lines, 1):
+        if i in in_fence_lines:
+            if active:
+                in_details.add(i)
+            continue
+        if re.match(r'^\?{3}\+?\s+\w+', line):
+            active = True
+            in_details.add(i)
+        elif active:
+            if not line.strip() or line.startswith('    ') or line.startswith('\t'):
+                in_details.add(i)
+            else:
+                active = False
+    return in_details
 
 
 def strip_frontmatter(raw):
@@ -125,7 +168,6 @@ def strip_noise_lines(lines, in_fence_lines):
             out.append('')
             continue
         s = line
-        # 多行 HTML 注释处理
         if in_html_comment:
             end = s.find('-->')
             if end == -1:
@@ -145,6 +187,9 @@ def strip_noise_lines(lines, in_fence_lines):
         if re.match(r'^\s*\[[^\]]+\]:\s*\S+', s):
             out.append('')
             continue
+        # 去掉 MkDocs 折叠块标题行 `??? note "标题"` 中的外层引号以免误判散文引号
+        if re.match(r'^\?{3}\+?\s+\w+\s+"', s):
+            s = re.sub(r'^(\?{3}\+?\s+\w+\s+)"([^"]*)"', r'\1\2', s)
         # 去掉 Markdown 链接/图片目标及可选标题，保留链接文字
         s = re.sub(r'\]\(\s*(?:<[^>]+>|[^\s)"\']+)(?:\s+"[^"]*"|\s+\'[^\']*\')?\s*\)', ']()', s)
         # 去掉 HTML 标签及其属性（含 href="..." / class="..."）
@@ -192,10 +237,8 @@ def count_mermaid_nodes(body):
         first_word = re.split(r'\s+', low, 1)[0]
         if first_word in MERMAID_KEYWORDS:
             continue
-        # 去除引号内文本与边标签 |...|，防止标签内字符干扰
         s_clean = re.sub(r'\|[^|]*\|', ' ', s)
         s_clean = re.sub(r'"[^"]*"', '""', s_clean)
-        # 拆分链式边与并行节点（&）
         parts = arrow_re.split(s_clean)
         for part in parts:
             for seg in part.split('&'):
@@ -211,7 +254,7 @@ def count_mermaid_nodes(body):
 
 
 def build_chapter_headings():
-    """扫描 textbook/第NN章_*.md，提取所有 ## / ### / #### 小节号"""
+    """扫描 textbook/第NN章_*.md，提取所有 ## / ### / #### 小节号（覆盖全部 17 章）"""
     headings = {}
     if not os.path.isdir(TEXTBOOK):
         return headings
@@ -232,8 +275,9 @@ def check_rendered_bold(label, raw):
         return
     clean_src = strip_frontmatter(raw)
     exts = ['tables', 'fenced_code', 'sane_lists', 'attr_list', 'md_in_html', 'admonition']
+    if HAS_PYMDOWNX_DETAILS:
+        exts.append('pymdownx.details')
     html = md_lib.markdown(clean_src, extensions=exts)
-    # 剥离 <pre>/<code/script/style> 与 HTML 注释和标签
     html = re.sub(r'<!--[\s\S]*?-->', '', html)
     html = re.sub(r'<pre[\s\S]*?</pre>', '', html, flags=re.I)
     html = re.sub(r'<code[\s\S]*?</code>', '', html, flags=re.I)
@@ -245,19 +289,19 @@ def check_rendered_bold(label, raw):
         end = min(len(text), m.end() + 18)
         snippet = re.sub(r'\s+', ' ', text[start:end]).strip()
         err(label, 0, '渲染后残留字面 **：%s' % snippet[:50])
-        break  # 每文件先报首处代表性位置，避免刷屏
+        break
 
 
 def lint_file(label, path, kind, chapter_headings):
     """kind: 'chapter' | 'guide' | 'lab' | 'lab_readme'"""
     raw = io.open(path, encoding='utf-8').read()
-    # 统一按 LF 分析行号
     raw_lf = raw.replace('\r\n', '\n')
     lines = raw_lf.split('\n')
     chm = re.search(r'第(\d+)章', os.path.basename(path))
     ch = int(chm.group(1)) if chm else 0
 
     bare, mermaid_blocks, in_fence_lines = parse_fences(lines)
+    in_details_lines = find_details_lines(lines, in_fence_lines)
     prose_lines = strip_noise_lines(lines, in_fence_lines)
     prose = '\n'.join(prose_lines)
 
@@ -311,14 +355,15 @@ def lint_file(label, path, kind, chapter_headings):
     # 8. Python-Markdown 渲染后零裸露 **（所有文件）
     check_rendered_bold(label, raw_lf)
 
-    # 9. 复选框列表前必须有空行（所有文件）
+    # 9. 复选框列表前必须有空行（所有文件，支持折叠块内 4 空格缩进）
     for i, l in enumerate(lines, 1):
         if i in in_fence_lines:
             continue
-        if re.match(r'^- \[ \]', l):
+        if re.match(r'^(    )?- \[ \]', l):
             prev = lines[i - 2] if i >= 2 else ''
-            if prev.strip() and not re.match(r'^[-*]|\d+\.|^\s', prev):
-                err(label, i, '复选框列表前缺空行（会渲染成纯文本）')
+            if prev.strip() and not re.match(r'^(    )?([-*]|\d+\.|^\s)', prev):
+                if not re.match(r'^\?{3}\+?\s+\w+', prev):
+                    err(label, i, '复选框列表前缺空行（会渲染成纯文本）')
 
     # 10. 中文散文引号口径：统一使用弯引号 “”，禁混用裸半角 "
     if kind != 'lab_readme':
@@ -366,9 +411,9 @@ def lint_file(label, path, kind, chapter_headings):
             continue
         m = re.match(r'^#{2,4}\s+(.*)$', l)
         if m and re.search(r'[\u4e00-\u9fff][A-Za-z]|[A-Za-z][\u4e00-\u9fff]', m.group(1)):
-            if not re.search(r'实操[一二三四五]B|Lab4B', m.group(1)):
+            if not re.search(r'实操[一二三四五六]B?|Lab4B', m.group(1)):
                 warn(label, i, '标题中英文之间缺空格：%s' % m.group(1)[:40])
-        if re.match(r'^  \d+\.\s', l) and not re.match(r'^    ', l):
+        if i not in in_details_lines and re.match(r'^  \d+\.\s', l) and not re.match(r'^    ', l):
             warn(label, i, '疑似嵌套子列表只缩进 2 空格（应 4 空格）')
         if kind == 'chapter' and l.startswith('>') and re.search(
             r'见上表|见下表|见上图|见下图|如上图|如上表|如下图所示|见右图|见左图', l
@@ -400,7 +445,7 @@ def lint_file(label, path, kind, chapter_headings):
     if n_mermaid != len(capn):
         err(label, 0, 'mermaid 图 %d 张，图题 %d 条——每张图都要带 `*图 N-x：标题*`' % (n_mermaid, len(capn)))
 
-    if ch != 16 and '下一章' not in raw_lf:
+    if ch != FINAL_CHAPTER and '下一章' not in raw_lf:
         warn(label, 0, '缺「下一章」导航（应写在「延伸阅读」最后一条）')
 
     head_zone = raw_lf[:raw_lf.find('\n## ') if '\n## ' in raw_lf else len(raw_lf)]
@@ -449,6 +494,10 @@ def main():
             lint_file('labs/' + fn, path, kind, chapter_headings)
             checked += 1
 
+    if os.path.isfile(DATASETS_README):
+        lint_file('labs/lab-datasets/README.md', DATASETS_README, 'lab_readme', chapter_headings)
+        checked += 1
+
     def show(title, items):
         print('=' * 76)
         print('%s：%d' % (title, len(items)))
@@ -457,11 +506,11 @@ def main():
             return
         shown = items if VERBOSE else items[:30]
         for label, line, msg in shown:
-            print('  %-44s L%-5s %s' % (label[:44], line or '-', msg))
+            print('  %-46s L%-5s %s' % (label[:46], line or '-', msg))
         if len(items) > len(shown):
             print('  … 另有 %d 条（用 -v 看全部）' % (len(items) - len(shown)))
 
-    print('style-lint.py: 已检查 %d 个文件（textbook/ + labs/）' % checked)
+    print('style-lint.py: 已检查 %d 个文件（textbook/ + labs/ + lab-datasets/README.md）' % checked)
     show('ERROR（必须修）', ERRORS)
     print()
     show('WARN（建议修）', WARNS)

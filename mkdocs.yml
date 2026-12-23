@@ -1,6 +1,6 @@
-# FDE-102 统一站点配置（教科书 + 实验手册 + 交互向导 + 随书资源）
+# FDE-102 统一站点配置（17 章教科书 + 6 主实操单一权威 + 实验中心 + 交互向导 + 随书资源）
 site_name: FDE 实战 · Echo 与 Delta 的交付之道
-site_description: FDE（前沿部署工程师）一体化实战学习站点：教科书、实验手册、交互向导与随书资源，以 Echo/Delta 双角色与西岭市民服务平台贯穿总分总闭环
+site_description: FDE（前沿部署工程师）一体化实战学习站点：17 章教科书（含六大主实操单一权威）、只读实验数据包、7 个交互向导与随书资源，主推 DSH / WorkBuddy 与硅基流动统一底座
 # 上线前按实际 GitHub 仓库与自定义域名更新以下三项
 site_url: https://www.cloudzun.com/fde-102/
 repo_url: https://github.com/cloudzun/fde-102
@@ -108,22 +108,18 @@ nav:
           - 第10章 实操三 · 政策法规 RAG 问答系统: textbook/第10章_实操三_政策法规RAG问答系统.md
           - 第11章 Agent 方法 · 自动化边界: textbook/第11章_Agent方法_自动化边界.md
           - 第12章 实操四 · 工单智能分级路由工作流: textbook/第12章_实操四_工单智能分级路由工作流.md
+          - 第13章 实操五 · 西岭市民服务协同 Agent: textbook/第13章_实操五_西岭市民服务协同Agent.md
       - 第三篇 · 生产与价值化:
-          - 第13章 从公网到本地 · 私有化部署与模型微调: textbook/第13章_从公网到本地_私有化部署与模型微调.md
-          - 第14章 Delta 生产化 · 工程 Scale: textbook/第14章_Delta生产化_工程Scale_生产落地与客户接管.md
-          - 第15章 Echo 价值化 · 业务 Scale: textbook/第15章_Echo价值化_业务Scale_价值落地_组织采纳与能力回注.md
-          - 第16章 实操五 · 综合证据评审与决策层汇报: textbook/第16章_实操五_综合证据评审与决策层汇报.md
-  - 实验手册:
-      - 总览与规范: labs/README.md
-      - 客户需求材料: labs/source-client-requirements.md
-      - 实操一 · 需求调研: labs/lab1-requirements-brainstorm.md
-      - 实操二 · 诉求分类: labs/lab2-classifier.md
-      - 实操三 · 政策 RAG: labs/lab3-policy-rag.md
-      - 实操四 · 路由工作流: labs/lab4-routing-workflow.md
-      - 实操四B · 协同 Agent: labs/lab4b-cooperative-agent.md
-      - 实操五 · 综合评审: labs/lab5-review-and-report.md
-      - 迁移 · 复盘真实项目: labs/migration-review-real-project.md
+          - 第14章 从公网到本地 · 私有化部署与模型微调: textbook/第14章_从公网到本地_私有化部署与模型微调.md
+          - 第15章 Delta 生产化 · 工程 Scale: textbook/第15章_Delta生产化_工程Scale_生产落地与客户接管.md
+          - 第16章 Echo 价值化 · 业务 Scale: textbook/第16章_Echo价值化_业务Scale_价值落地_组织采纳与能力回注.md
+          - 第17章 实操六 · 综合证据评审与决策层汇报: textbook/第17章_实操六_综合证据评审与决策层汇报.md
+  - 实验中心:
+      - 实验总览与路线图: labs/README.md
+      - 客户原始需求材料: labs/source-client-requirements.md
+      - 只读实验数据包: labs/lab-datasets/README.md
       - gstack 八环节标准流程: labs/gstack-standard-flow.md
+      - 课后迁移 · 复盘真实项目: labs/migration-review-real-project.md
   - 交互向导: wizards/index.md
   - 随书资源:
       - 资源总览: resources/README.md
@@ -146,6 +142,7 @@ nav:
           - 实操三量规: resources/certification/lab3-rubric.md
           - 实操四量规: resources/certification/lab4-rubric.md
           - 实操五量规: resources/certification/lab5-rubric.md
+          - 实操六量规: resources/certification/lab6-rubric.md
           - 个人评价与角色检查: resources/certification/individual-assessment.md
           - 平行迁移案例: resources/certification/parallel-case.md
       - 全书索引:

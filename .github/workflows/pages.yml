@@ -20,12 +20,13 @@ jobs:
 
       - name: Install Python dependencies
         # jieba：search 插件 lang=zh 的中文分词依赖；markdown：style-lint 渲染后裸露 ** 检查依赖
+        # mkdocs-material 已包含 pymdown-extensions（支持 pymdownx.details 折叠块）
         run: pip install mkdocs-material mkdocs-callouts jieba markdown
 
-      - name: Style lint（体例检查，不过则中止部署）
+      - name: Style lint（体例与渲染检查，不过则中止部署）
         run: python scripts/style-lint.py
 
-      - name: Sync docs from textbook, labs, resources, and wizards
+      - name: Sync docs from textbook, labs (incl. lab-datasets), resources, and wizards
         run: python scripts/build_docs.py
 
       - name: Build site

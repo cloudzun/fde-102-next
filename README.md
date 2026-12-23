@@ -2,7 +2,7 @@
 
 > **把问题变成答案，把定制变成能力。**
 
-FDE（前沿部署工程师）能力培养的**一体化公开交付仓库**，统一承载教科书、实验手册、交互向导与随书资源，并基于 MkDocs Material 构建为单一文档站点。
+FDE（前沿部署工程师）能力培养的**一体化公开交付仓库**，采用 **17 章教科书（含六大主实操单一权威）+ 实验中心与只读数据包 + 7 个交互向导 + 随书资源**架构，并基于 MkDocs Material 构建为单一文档站点。
 
 ## 目录结构（公开交付物）
 
@@ -10,26 +10,34 @@ FDE（前沿部署工程师）能力培养的**一体化公开交付仓库**，�
 fde-102-next/
 ├── index.md              # 统一站点首页
 ├── CHANGELOG.md          # 全书修订记录（自导读页剥离，面向维护者查阅）
-├── textbook/             # 教科书正文（唯一工作底稿：00 导读 + 第01–16章 + assets/）
-├── labs/                 # 实验手册正式册（实操一~五、实操四B、迁移复盘、gstack 流程、lab3-policy-docs/）
-├── wizards/              # 交互向导中心（index.md + 7 个离线可用 HTML 向导，支持草稿自动保存与导入导出）
-├── resources/            # 随书资源包（environment/、templates/、certification/、index/）
-├── assets/               # 站点样式（Editorial Slate + Deep Teal + Warm Copper）与本地 vendor（KaTeX / Mermaid）
-├── javascripts/          # 站点脚本（GA4 统计、KaTeX 渲染、Mermaid 深底白字修复）
+├── textbook/             # 教科书正文（唯一权威源：00 导读 + 第01–17章 + assets/）
+│                         # 含六大主实操：第06/08/10/12/13/17章
+├── labs/                 # 实验中心（总览路线图、客户需求材料、gstack 流程、迁移复盘）
+│   └── lab-datasets/     # 零代码只读数据包（4 子目录 + 4 个 ZIP + CHECKSUMS.sha256 + .env.example）
+├── wizards/              # 交互向导中心（index.md + 7 个离线 HTML 向导，支持草稿自动保存与导入导出）
+├── resources/            # 随书资源包（environment/、templates/、certification/ lab1~6、index/）
+├── assets/               # Warm Ivory + Steel Blue 设计系统与本地 vendor（KaTeX / Mermaid）
+├── javascripts/          # 站点脚本（GA4 统计、KaTeX 渲染、Mermaid 深浅节点对比度修复）
 ├── scripts/              # 构建与质量检查（build_docs.py、style-lint.py、mermaid-dark-node-check.js）
 ├── mkdocs.yml            # 统一站点配置与导航
 └── .github/workflows/    # GitHub Pages 自动 lint + 构建 + 部署流程
 ```
 
-> **公开边界纪律**：本仓库只分发学员版与公开教学交付物；任何文件名含 `讲师版` 的文件均严禁进入公开站点，`scripts/build_docs.py` 也会在同步阶段自动跳过并复检。
+> **公开边界与零代码纪律**：本仓库只分发学员版与公开教学交付物，任何文件名含 `讲师版` 的文件严禁进入公开站点。`labs/lab-datasets/` 严格执行**零代码规则**（仅含原始语料、冻结 CSV/JSON、`.env.example`、`CHECKSUMS.sha256`、`README.md` 与 4 个 `.zip` 包，禁止 `.py`/`.js`/`.html`/`.sh`），`scripts/build_docs.py` 会在同步阶段自动复检。
+
+## 工具链与统一运行底座
+
+- **开发期 Coding Agent（国产优先、工具自由）**：主推 **DSH（DeepSeek Harness）** 与 **WorkBuddy（腾讯）**；同时完全兼容 Claude Code、Codex、Cursor、opencode、Trae、Qoder 等主流工具，方法论与 gstack 八环节纪律与工具无关。
+- **统一运行时 API**：默认使用**硅基流动（SiliconFlow）**单一 `SILICONFLOW_API_KEY` 驱动对话与 `BAAI/bge-m3` 中文向量检索（可选 `BAAI/bge-reranker-v2-m3`），第 14 章可平滑切换为本地 OpenAI 兼容端点。
+- **标准评测输出契约**：实操二至五统一输出 `eval_summary.json`，由实操六工作台一键汇总评审。
 
 ## 本地预览与校验
 
 ```bash
-# 1. 安装依赖
+# 1. 安装依赖（Python 3.11+）
 pip install mkdocs-material mkdocs-callouts jieba markdown
 
-# 2. 运行体例与渲染检查（覆盖 textbook/ 与 labs/）
+# 2. 运行体例与渲染检查（覆盖 textbook/ + labs/ + lab-datasets/README.md）
 python scripts/style-lint.py
 
 # 3. 同步源目录到 docs/ 并构建站点
@@ -40,18 +48,17 @@ mkdocs build
 mkdocs serve
 ```
 
-如需运行 Mermaid 深底深字回归检查（可选，需要 Node.js）：
+如需运行 Mermaid 深浅节点对比度回归检查（可选，需要 Node.js）：
 
 ```bash
 cd scripts && npm install && cd ..
 node scripts/mermaid-dark-node-check.js
 ```
 
-## 网站设计系统与后续路线
+## 网站设计系统
 
-- **视觉体系**：采用 **Editorial Slate & Deep Teal + Warm Copper** 设计系统（浅色：`#0F172A` 标题/深岩灰骨架、`#0F766E` 深青主色、`#C2410C` 暖铜强调；深色：`#0B1120` 画布、`#131C31` 卡片、`#2DD4BF` 青色、`#FB923C` 暖铜），教科书站点与 7 个交互向导视觉统一。
-- **字体栈**：正文 `"Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif`，代码 `"JetBrains Mono", "Cascadia Mono", "Consolas", monospace`。
-- **计划下一批（Batch 4）**：深化实操二 / 三 / 四 / 四B 实验设计、评测样本与交互向导联动体验。
+- **视觉体系**：采用灵感源自 `fde.huaqloud.com` 的 **Warm Ivory Paper + Engineering Steel Blue + Forest Green + Warm Amber** 设计系统（浅色：`#f7f6f2` 画布 + `34×34px` 淡网格、`#0d5ea6` 主蓝、`#186f43` 森林绿、`#924d04` 琥珀；深色：`#0c1118` 画布、`#111924` 卡片、`#5fb0d6` 蓝、`#7db38e` 绿、`#d6a04a` 琥珀），教科书站点与 7 个交互向导视觉统一。
+- **字体栈**：正文 `-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif`，代码 `"Cascadia Mono", "Consolas", "SFMono-Regular", "Courier New", monospace`。
 
 ## 网站访问统计（GA4）
 

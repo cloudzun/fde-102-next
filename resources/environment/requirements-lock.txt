@@ -1,10 +1,10 @@
 # 依赖锁定清单（requirements-lock.txt）
 
-> 本文件由实际可运行环境导出（pip freeze），与各实验手册命令一致。
-> 生成日期：2026-08-31（Windows 10/11 + PowerShell 实测）
-> Python 版本：3.11.15（venv: fde-env-test）
-> 安装源：清华镜像 https://pypi.tuna.tsinghua.edu.cn/simple（直连，绕过本机代理）
-> 实测记录：chromadb 检索链路 + langgraph 路由图 + interrupt 恢复语义 均已跑通（2026-08）
+> 说明：本文件为课程实测环境导出锁定清单（pip freeze），与硅基流动（SiliconFlow）OpenAI 兼容栈一致。
+> Python 版本：3.11+（实测 3.11.15）
+> 安装源：清华镜像 https://pypi.tuna.tsinghua.edu.cn/simple（直连，避免失效本地代理）
+> 可选增强：第 10 章文档解析可按需选装 `docling` / `mineru`；第 13 章可观测性可按需选装 `langfuse` / `arize-phoenix`；MCP 可按需选装 `mcp`。
+> 实测记录：openai（兼容硅基流动 Chat + `BAAI/bge-m3` Embedding）、chromadb、langgraph + checkpointer 均已跑通。
 
 ## 锁定清单（完整 freeze）
 

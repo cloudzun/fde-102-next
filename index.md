@@ -6,20 +6,20 @@ hide:
 
 <div class="fde-hero" markdown="1">
 <div class="fde-hero__main" markdown="1">
-<span class="fde-hero__eyebrow">FDE-102 · 一体化实战站点</span>
+<span class="fde-hero__eyebrow">FDE-102 · 17 章 / 六大主实操一体化站点</span>
 <h1 class="fde-hero__title">FDE 实战：Echo 与 Delta 的交付之道</h1>
-<p class="fde-hero__subtitle">把问题变成答案，把定制变成能力。以 <strong>Echo（主责判断）↔ Delta（主责施工）</strong> 双角色与<strong>西岭市民服务平台</strong>贯穿，汇集教科书、实验手册、交互向导与随书资源。</p>
+<p class="fde-hero__subtitle">把问题变成答案，把定制变成能力。以 <strong>Echo（主责判断）↔ Delta（主责施工）</strong> 双角色与<strong>西岭市民服务平台</strong>贯穿，六大实操以教科书为单一权威来源。</p>
 <div class="fde-hero__actions" markdown="1">
 [开始阅读教科书](textbook/00_导读与体例说明.md){ .fde-btn .fde-btn--primary }
-[打开实验手册](labs/README.md){ .fde-btn .fde-btn--secondary }
+[进入实验中心](labs/README.md){ .fde-btn .fde-btn--secondary }
 [启动交互向导](wizards/index.md){ .fde-btn .fde-btn--amber }
 </div>
 </div>
 <div class="fde-hero__panel">
-  <div class="fde-hero__panel-title">三天闭环 · 总分总结构</div>
+  <div class="fde-hero__panel-title">三天闭环 · 六实操总分总</div>
   <div class="fde-mini-step">
     <span class="fde-mini-step__tag">D1</span>
-    <span class="fde-mini-step__text"><strong>实操一【总】</strong> · 需求调研与解决方案框架</span>
+    <span class="fde-mini-step__text"><strong>实操一【总】</strong> · 第 6 章需求调研与解决方案框架</span>
   </div>
   <div class="fde-mini-step fde-mini-step--green">
     <span class="fde-mini-step__tag">D2</span>
@@ -27,11 +27,11 @@ hide:
   </div>
   <div class="fde-mini-step fde-mini-step--green">
     <span class="fde-mini-step__tag">D2–3</span>
-    <span class="fde-mini-step__text"><strong>实操四B · Scale</strong> · 协同 Agent 与生产化</span>
+    <span class="fde-mini-step__text"><strong>实操五【合】</strong> · 第 13 章协同 Agent 与 Scale</span>
   </div>
   <div class="fde-mini-step fde-mini-step--amber">
     <span class="fde-mini-step__tag">D3</span>
-    <span class="fde-mini-step__text"><strong>实操五【总】</strong> · 证据评审、决策单与汇报</span>
+    <span class="fde-mini-step__text"><strong>实操六【总】</strong> · 第 17 章综合证据评审与汇报</span>
   </div>
 </div>
 </div>
@@ -40,39 +40,53 @@ hide:
 
 <div class="fde-grid" markdown="1">
 <div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">教科书正文</span><span class="fde-badge fde-badge--blue">导读 + 16 章</span></div>
-<div class="fde-card__desc">方法论、双角色协作、RAG / Agent 纪律、私有化部署、客户接管与价值汇报，独立可读。</div>
+<div class="fde-card__head"><span class="fde-card__title">教科书正文</span><span class="fde-badge fde-badge--blue">导读 + 17 章</span></div>
+<div class="fde-card__desc">六大主实操完整落入正文作为单一权威，覆盖双角色协作、RAG / Agent 纪律、私有化与价值汇报。</div>
 <div class="fde-card__link" markdown="1">[进入导读与体例 →](textbook/00_导读与体例说明.md)</div>
 </div>
 
 <div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">实验手册</span><span class="fde-badge fde-badge--green">学员正式册</span></div>
-<div class="fde-card__desc">覆盖实操一至五、实操四B、迁移复盘与 gstack 八环节流程，承载步骤、契约与客户需求材料。</div>
-<div class="fde-card__link" markdown="1">[浏览实验手册 →](labs/README.md)</div>
+<div class="fde-card__head"><span class="fde-card__title">实验中心</span><span class="fde-badge fde-badge--green">总览与规范</span></div>
+<div class="fde-card__desc">汇集实验路线图、客户原始需求材料、gstack 八环节标准流程与课后真实项目迁移实验。</div>
+<div class="fde-card__link" markdown="1">[浏览实验中心 →](labs/README.md)</div>
+</div>
+
+<div class="fde-card" markdown="1">
+<div class="fde-card__head"><span class="fde-card__title">只读实验数据包</span><span class="fde-badge fde-badge--amber">4 个 ZIP 包</span></div>
+<div class="fde-card__desc">实操二至五零代码冻结数据包（60 条分类 / 20 条政策问答 / 20 条路由 / 6 个协同任务），含 SHA-256 校验。</div>
+<div class="fde-card__link" markdown="1">[前往数据包目录 →](labs/lab-datasets/README.md)</div>
 </div>
 
 <div class="fde-card" markdown="1">
 <div class="fde-card__head"><span class="fde-card__title">交互向导</span><span class="fde-badge fde-badge--amber">7 个离线工具</span></div>
-<div class="fde-card__desc">角色沙盘、提示词组装向导与项目工作台，支持浏览器自动保存草稿与 JSON 导入导出。</div>
+<div class="fde-card__desc">覆盖实操一至六与迁移复盘，支持草稿自动保存、JSON 导入导出及实操六汇总 `eval_summary.json`。</div>
 <div class="fde-card__link" markdown="1">[打开向导中心 →](wizards/index.md)</div>
 </div>
 
 <div class="fde-card" markdown="1">
 <div class="fde-card__head"><span class="fde-card__title">环境准备</span><span class="fde-badge fde-badge--slate">开课必读</span></div>
-<div class="fde-card__desc">Python 3.11+ 工具链自检、依赖锁定清单、国内镜像配置以及常见故障排查方案。</div>
+<div class="fde-card__desc">Python 3.11+、DSH / WorkBuddy 安装指引、硅基流动单一 Key 自检脚本与常见故障排查。</div>
 <div class="fde-card__link" markdown="1">[查看环境自检 →](resources/environment/environment-check.md)</div>
 </div>
 
 <div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">模板与认证量规</span><span class="fde-badge fde-badge--slate">随书资源</span></div>
-<div class="fde-card__desc">6 份可直接套用的权威交付模板、八项能力总量规、个人评价与平行迁移案例。</div>
+<div class="fde-card__head"><span class="fde-card__title">模板与认证量规</span><span class="fde-badge fde-badge--slate">六实操配套</span></div>
+<div class="fde-card__desc">6 份可直接套用的权威交付模板、实操一至六量规、八项能力总量规与平行迁移案例。</div>
 <div class="fde-card__link" markdown="1">[浏览资源总览 →](resources/README.md)</div>
+</div>
+</div>
+
+## 工具链与统一运行底座
+
+<div class="fde-grid fde-grid--2" markdown="1">
+<div class="fde-card" markdown="1">
+<div class="fde-card__head"><span class="fde-card__title">开发期 Coding Agent · 国产优先、工具自由</span><span class="fde-badge fde-badge--blue">DSH / WorkBuddy</span></div>
+<div class="fde-card__desc">课堂主推 <strong>DSH（DeepSeek Harness）</strong> 与 <strong>WorkBuddy（腾讯）</strong>，同时完全兼容 Claude Code、Codex、Cursor、opencode、Trae、Qoder 等主流工具。FDE 方法论与 gstack 八环节纪律与具体工具无关。</div>
 </div>
 
 <div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">实操三政策语料包</span><span class="fde-badge fde-badge--amber">ZIP 下载</span></div>
-<div class="fde-card__desc">一次下载 5 份政策测试语料：社保、医保、保障性住房、户籍迁移与就业创业补贴。</div>
-<div class="fde-card__link" markdown="1"><a href="labs/lab3-policy-docs/Lab3-policy-docs.zip" download>下载 Lab3-policy-docs.zip →</a></div>
+<div class="fde-card__head"><span class="fde-card__title">统一运行时 API · 单一密钥开箱即用</span><span class="fde-badge fde-badge--green">硅基流动</span></div>
+<div class="fde-card__desc">默认通过<strong>硅基流动（SiliconFlow）</strong>单一 `SILICONFLOW_API_KEY` 统一驱动对话模型与 `BAAI/bge-m3` 中文向量模型（可选 `bge-reranker-v2-m3`），第 14 章可平滑切换为本地 OpenAI 兼容端点。</div>
 </div>
 </div>
 
@@ -107,10 +121,10 @@ hide:
 
 | 篇目 | 章节范围 | 核心内容 |
 | :--- | :--- | :--- |
-| **导读与体例** | 00 | 使用方法、读者画像、四条红线、认证评价蓝图与全书体例 |
+| **导读与体例** | 00 | 使用方法、读者画像、四条红线、工具自由声明与全书体例 |
 | **第一篇 · 方法与认知** | 第 1–6 章 | FDE 定义与价值、交付四阶段与能力回注、Echo / Delta 分工、Echo 工作法、实操一 |
-| **第二篇 · 实战演练** | 第 7–12 章 | Delta 工作法与工程纪律、实操二（分类器）、RAG 方法与实操三、Agent 边界与实操四 |
-| **第三篇 · 生产与价值化** | 第 13–16 章 | 私有化部署与微调、Delta 生产化、Echo 价值化与能力回注、实操五综合收口 |
+| **第二篇 · 实战演练** | 第 7–13 章 | Delta 工作法、实操二（分类器）、RAG 与实操三、Agent 与实操四、实操五（协同 Agent） |
+| **第三篇 · 生产与价值化** | 第 14–17 章 | 私有化部署与微调、Delta 生产化、Echo 价值化与能力回注、实操六（综合评审） |
 
 ## 读者画像与关联站点
 

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实操五 · 综合协同 Agent 启动提示词向导 | FDE-102</title>
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('fde102_theme');
+    if(!t) t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    document.documentElement.dataset.theme=t;
+  }catch(e){}
+})();
+</script>
+<style>
+  :root{
+    --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    --font-mono:"Cascadia Mono","Consolas","SFMono-Regular","Courier New",monospace;
+    --bg:#f7f6f2; --bg2:#ffffff; --bg3:#eef1f5; --sunken:#eceff4;
+    --th-bg:#eef2f7; --tr-hover:#f4f7fb;
+    --line:#dce2ea; --line2:#bcc8d6;
+    --ink:#0f1822; --ink2:#364657; --tb-ink:#223040; --mute:#5b6b7c;
+    --blue:#0d5ea6; --blue-h:#094b86; --blue-d:#8abbe5; --blue-bg:rgba(13,94,166,.09); --blue-bd:rgba(13,94,166,.26); --blue-ink:#ffffff;
+    --green:#186f43; --green-h:#145c37; --green-bg:rgba(24,111,67,.09); --green-bd:rgba(24,111,67,.28); --green-ink:#ffffff;
+    --amber:#924d04; --amber-h:#783f03; --amber-bg:rgba(146,77,4,.09); --amber-bd:rgba(146,77,4,.28); --amber-ink:#ffffff;
+    --grid-line:rgba(13,94,166,.04);
+    --card:var(--bg2); --surface:var(--bg3); --border:var(--line); --border-strong:var(--line2);
+    --code-bg:var(--sunken); --code-ink:#2b3b4e; --code-border:var(--line);
+    --topbar-bg:rgba(247,246,242,.94);
+    --tb-btn-bg:#ffffff; --tb-btn-bd:var(--line); --tb-btn-ink:#364657;
+    --toast-bg:#0f1822; --toast-ink:#e6ecf3; --toast-bd:#1f2b3b;
+    --shadow:0 1px 3px rgba(15,24,34,.05),0 1px 2px rgba(15,24,34,.03);
+    --radius:10px;
+  }
+  [data-theme="dark"]{
+    --bg:#0c1118; --bg2:#111924; --bg3:#16202d; --sunken:#0a0f16;
+    --th-bg:#16202d; --tr-hover:rgba(95,176,214,.08);
+    --line:#1f2b3b; --line2:#2b3b51;
+    --ink:#e6ecf3; --ink2:#a9b5c3; --tb-ink:#c6d2df; --mute:#6c7a8c;
+    --blue:#5fb0d6; --blue-h:#7cc2e2; --blue-d:#5fb0d6; --blue-bg:rgba(95,176,214,.12); --blue-bd:rgba(95,176,214,.32); --blue-ink:#0c1118;
+    --green:#7db38e; --green-h:#96c5a5; --green-bg:rgba(125,179,142,.12); --green-bd:rgba(125,179,142,.32); --green-ink:#0c1118;
+    --amber:#d6a04a; --amber-h:#e2b468; --amber-bg:rgba(214,160,74,.12); --amber-bd:rgba(214,160,74,.32); --amber-ink:#0c1118;
+    --grid-line:rgba(95,176,214,.04);
+    --code-bg:var(--sunken); --code-ink:#c6d2df; --code-border:var(--line);
+    --topbar-bg:rgba(12,17,24,.94);
+    --tb-btn-bg:#16202d; --tb-btn-bd:#2b3b51; --tb-btn-ink:#e6ecf3;
+    --toast-bg:#16202d; --toast-ink:#e6ecf3; --toast-bd:#2b3b51;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-sans);background-color:var(--bg);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:34px 34px;color:var(--ink);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  .topbar{position:sticky;top:0;z-index:50;background:var(--topbar-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 20px}
+  .topbar-in{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .tb-dot{width:10px;height:10px;border-radius:50%;background:var(--amber);flex-shrink:0}
+  .tb-title{font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tb-link,.tb-btn{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--tb-btn-ink);text-decoration:none;background:var(--tb-btn-bg);border:1px solid var(--tb-btn-bd);padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s;white-space:nowrap}
+  .tb-link:hover,.tb-btn:hover{border-color:var(--blue);color:var(--blue)}
+  .tb-btn.danger:hover{border-color:var(--amber);color:var(--amber)}
+  .tb-sep{width:1px;height:16px;background:var(--line);margin:0 2px}
+  .save-pill{font-size:11.5px;color:var(--mute);padding:0 4px;white-space:nowrap}
+
+  .wrap{width:100%;max-width:920px;margin:0 auto;padding:24px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px 36px;box-shadow:var(--shadow)}
+  .stage{display:none}
+  .stage.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-bd);padding:3px 10px;border-radius:999px;letter-spacing:.3px;margin-bottom:12px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+  h1{color:var(--ink);font-size:24px;font-weight:700;margin:0 0 8px;line-height:1.35}
+  .sub{color:var(--tb-ink);font-size:14.5px;line-height:1.78;margin-bottom:18px}
+  .sub code{font-family:var(--font-mono);font-size:12.5px;background:var(--sunken);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--blue)}
+  .meta-note{margin-top:12px;padding:11px 14px;border-radius:0 7px 7px 0;background:var(--blue-bg);border-left:3px solid var(--blue);color:var(--tb-ink);font-size:13px;line-height:1.7}
+
+  .prog{height:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;margin-bottom:20px;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0;transition:width .3s ease}
+  .qmeta{color:var(--amber);font-weight:700;font-size:12.5px;letter-spacing:.4px;margin-bottom:6px}
+  .qtext{color:var(--ink);font-size:18.5px;line-height:1.5;margin-bottom:10px;font-weight:700}
+  .qhelp{color:var(--tb-ink);font-size:13.5px;line-height:1.75;margin-bottom:18px;background:var(--blue-bg);border-left:3px solid var(--blue);padding:11px 14px;border-radius:0 7px 7px 0}
+
+  label.lbl{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-bottom:6px}
+  textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;line-height:1.65;resize:vertical;transition:border-color .15s,box-shadow .15s}
+  textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+
+  .ref-toggle{margin-top:16px;border-top:1px dashed var(--line2);padding-top:12px}
+  .ref-toggle button{background:none;border:none;color:var(--blue);font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+  .ref-toggle button:hover{color:var(--blue-h)}
+  .ref-box{display:none;margin-top:8px;background:var(--amber-bg);border:none;border-left:3px solid var(--amber);border-radius:0 7px 7px 0;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--tb-ink);white-space:pre-wrap}
+  .ref-box.show{display:block}
+
+  .gstack-flow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 14px;margin-bottom:16px}
+  .gs-nodes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+  .gs{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px 11px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.35;box-shadow:var(--shadow)}
+  .gs.hi{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+  .gs i{display:block;font-style:normal;font-size:11px;color:var(--mute);font-weight:500;margin-top:2px}
+  .gs.arrow{background:transparent;border:none;box-shadow:none;color:var(--amber);padding:0 1px;font-size:15px;font-weight:800}
+
+  .tbl-wrap{overflow-x:auto;margin:8px 0 4px}
+  .tool-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+  .tool-tbl th{background:var(--th-bg);color:var(--ink);border:1px solid var(--line);padding:9px 11px;text-align:left;font-weight:700}
+  .tool-tbl td{padding:9px 11px;border:1px solid var(--line);line-height:1.6;vertical-align:top;color:var(--tb-ink)}
+  .tool-tbl code{font-family:var(--font-mono);font-size:12px;background:var(--sunken);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--blue)}
+
+  .callout{background:var(--amber-bg);border:none;border-left:3px solid var(--amber);border-radius:0 7px 7px 0;padding:12px 16px;font-size:13.5px;line-height:1.72;color:var(--tb-ink);margin-top:12px}
+  .callout b{color:var(--ink)}
+  .callout code{font-family:var(--font-mono);font-size:12px;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--blue)}
+  .callout.info{background:var(--blue-bg);border-left-color:var(--blue)}
+  .callout.ok{background:var(--green-bg);border-left-color:var(--green)}
+
+  .install-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+  .install-box>b{color:var(--ink);font-size:14px;margin-bottom:8px;display:block}
+  .install-box p{font-size:13px;color:var(--tb-ink);margin:6px 0 8px;line-height:1.65}
+  .install-box code{font-family:var(--font-mono);font-size:12px;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--blue)}
+  .dl-link{display:inline-flex;align-items:center;gap:6px;margin:4px 6px 8px 0;padding:7px 13px;border-radius:8px;background:var(--blue);color:var(--blue-ink);text-decoration:none;font-size:12.5px;font-weight:700}
+  .dl-link:hover{background:var(--blue-h)}
+  .dl-link.ghost{background:var(--tb-btn-bg);color:var(--tb-btn-ink);border:1px solid var(--tb-btn-bd)}
+  .dl-link.ghost:hover{border-color:var(--blue);color:var(--blue)}
+
+  .host-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 14px}
+  .host-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:9px;padding:14px}
+  .host-card.alt{border-top-color:var(--green)}
+  .host-card h3{font-size:14.5px;color:var(--ink);margin-bottom:6px}
+  .host-card p{font-size:13px;color:var(--tb-ink);line-height:1.65}
+  .host-card code{font-family:var(--font-mono);font-size:12px;background:var(--sunken);padding:1px 5px;border-radius:4px;color:var(--blue)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--blue);color:var(--blue-ink);border:1px solid transparent;padding:11px 22px;border-radius:8px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s}
+  .btn:hover{background:var(--blue-h)}
+  .btn.ghost{background:var(--tb-btn-bg);border:1px solid var(--tb-btn-bd);color:var(--tb-btn-ink)}
+  .btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.small{padding:7px 14px;font-size:12.5px;border-radius:7px}
+  .center{text-align:center}
+  .foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  .gen-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .gen-tab{padding:6px 13px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer;background:var(--tb-btn-bg);color:var(--tb-btn-ink);border:1px solid var(--tb-btn-bd);transition:all .15s}
+  .gen-tab:hover{border-color:var(--blue);color:var(--blue)}
+  .gen-tab.on{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+  .gen-box{background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;padding:15px 16px;font-family:var(--font-mono);font-size:12.5px;line-height:1.7;color:var(--code-ink);white-space:pre-wrap;word-break:break-word;max-height:480px;overflow-y:auto}
+  .gen-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .copied{color:var(--green);font-weight:700;font-size:13px;display:none}
+  .tip{color:var(--mute);font-size:13px;line-height:1.7;margin-top:16px;text-align:center}
+  .tip code{font-family:var(--font-mono);font-size:12px;background:var(--sunken);padding:1px 5px;border-radius:4px;color:var(--blue)}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--toast-bd);padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:640px){
+    .card{padding:22px 18px}
+    .host-grid{grid-template-columns:1fr}
+    .topbar{padding:8px 12px}
+    .tb-sep{display:none}
+    h1{font-size:20px}
+    .gen-actions .btn{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-left">
+      <span class="tb-dot"></span>
+      <span class="tb-title">实操五 · 综合协同 Agent 向导</span>
+      <span class="save-pill" id="saveStatus"></span>
+    </div>
+    <div class="tb-links">
+      <a class="tb-link" href="../">← 返回首页</a>
+      <a class="tb-link" href="./">全部向导</a>
+      <span class="tb-sep"></span>
+      <button class="tb-btn" type="button" onclick="exportDraft()">导出草稿 JSON</button>
+      <button class="tb-btn" type="button" onclick="document.getElementById('importFile').click()">导入草稿 JSON</button>
+      <button class="tb-btn danger" type="button" onclick="clearDraft()">清空草稿</button>
+      <button class="tb-btn" type="button" id="themeBtn" onclick="toggleTheme()">暗色</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importDraft(this)">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="card">
+
+  <div class="stage on" id="s0">
+    <div class="eyebrow"><span class="dot"></span><span>实操五 · 第 13 章 · Delta 综合主线（A/B/C 协同）</span></div>
+    <h1>西岭市民服务协同 Agent · 启动提示词向导</h1>
+    <p class="sub">
+      原附加实验已正式扶正为<strong>实操五（第 13 章）</strong>！你的任务不是把 A→B→C 固定跑一遍，而是构建一个会<strong>按需选工具、观察结果、主动追问、真 <code>interrupt()</code> 暂停恢复</strong>的受控协同 Agent，并交付三栏毕业展示工作台。
+    </p>
+    <div class="meta-note">
+      <strong>参考方向默认折叠：</strong>为了训练独立定义 Agent 契约的能力，11 步的参考方向默认收起——先自己写，再展开对照。所有内容自动保存在本地。
+    </div>
+    <div class="center" style="margin-top:22px">
+      <button class="btn" type="button" onclick="go('s0a')">开始 → gstack 纪律与工具契约</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s0a">
+    <div class="eyebrow"><span class="dot"></span><span>gstack · 标准流程与宿主</span></div>
+    <h1>gstack 八环节与 Coding Agent 选择</h1>
+    <div class="gstack-flow">
+      <div class="gs-nodes">
+        <span class="gs hi">office-hours<i>防固定流水线</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">spec<i>工具契约与状态</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">autoplan<i>拍板红线与循环</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs hi">build<i>工具→图→Trace→UI</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">review<i>查 SHA-256 与轨迹</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">qa<i>测真暂停与恢复</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">ship<i>收尾</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">retro<i>复盘</i></span>
+      </div>
+    </div>
+    <div class="host-grid">
+      <div class="host-card">
+        <h3>主推：DSH（DeepSeek Harness）</h3>
+        <p><code>npx @deepseek-ai/dsh web</code> 打开 Web UI，支持子 agent 任务板与短名 <code>gstack</code> 技能加载。</p>
+      </div>
+      <div class="host-card alt">
+        <h3>主推：WorkBuddy（腾讯）</h3>
+        <p>全场景职场 AI Agent（Windows/macOS + 微信/企微），办公+编程双模式，本地文件操作与并行任务。</p>
+      </div>
+    </div>
+    <div class="callout info">
+      <b>工具自由，纪律不变：</b>完全支持 <b>Claude Code / Codex / Cursor / opencode / Trae / Qoder</b> 等任意 Coding Agent。
+    </div>
+    <div class="foot">
+      <button class="btn ghost" type="button" onclick="go('s0')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s0d')">下一步：工具契约与只读数据包 →</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s0d">
+    <div class="eyebrow"><span class="dot"></span><span>实操五 · 工具复用与数据</span></div>
+    <h1>确认工具契约、MCP/A2A 边界与数据包</h1>
+
+    <div class="install-box">
+      <b>三个业务工具（契约复用）+ 三个业务动作</b>
+      <div class="tbl-wrap">
+        <table class="tool-tbl">
+          <thead><tr><th>名称</th><th>类型</th><th>核心职责与工程要求</th></tr></thead>
+          <tbody>
+            <tr><td><code>classify_request</code></td><td>工具（可选辅助）</td><td>理解诉求领域，<strong>不得作为固定第一步</strong></td></tr>
+            <tr><td><code>search_policy</code></td><td>工具</td><td>接入真实 <code>BAAI/bge-m3</code>（禁用默认英文 MiniLM），返回 <code>answer + evidence + evidence_sufficient</code></td></tr>
+            <tr><td><code>query_department</code></td><td>工具</td><td>查询主责/协同部门与职责依据，带超时/降级（可选 MCP 封装）</td></tr>
+            <tr><td><code>ask_clarification</code></td><td>动作</td><td>信息不足时一次只追问一个关键问题，补充后从原任务续跑</td></tr>
+            <tr><td><code>create_workorder_draft</code></td><td>动作</td><td>仅生成工单草稿，<code>submitted</code> 固定为 <code>false</code></td></tr>
+            <tr><td><code>request_human_review</code></td><td>动作</td><td>LangGraph Checkpointer + 真 <code>interrupt()</code> / <code>Command(resume=...)</code> 暂停恢复</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout info" style="margin-top:10px">
+        <b>协议边界说明（MCP vs A2A）：</b>MCP 负责 Agent 与外部工具/数据源的标准化连接；A2A / Subagent 负责多个 Agent 之间的委派与协作。本实验主线用统一工具契约即可跑通，MCP 作为可选增强并保留轻量本地降级。
+      </div>
+    </div>
+
+    <div class="install-box">
+      <b>下载并解压零代码只读数据包（6 条结构化轨迹任务）</b>
+      <p>解压至项目 <code>data/</code> 目录，保持只读（<code>review</code> 环节强制核验 <code>CHECKSUMS.sha256</code>）：</p>
+      <a class="dl-link" href="../labs/lab-datasets/lab5-cooperative-agent/lab5-cooperative-agent-data.zip" download>下载 lab5-cooperative-agent-data.zip（6 条轨迹任务）</a>
+      <a class="dl-link ghost" href="../labs/lab-datasets/README.md">查看数据包说明</a>
+      <p>硅基流动单 Key 配置：<code>SILICONFLOW_API_KEY</code>、<code>SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1</code>、<code>SILICONFLOW_CHAT_MODEL</code>、<code>SILICONFLOW_EMBEDDING_MODEL=BAAI/bge-m3</code>（进阶可切换本地 OpenAI 兼容端点做回归测试）。</p>
+    </div>
+
+    <div class="foot">
+      <button class="btn ghost" type="button" onclick="go('s0a')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s1')">开始填写 11 项启动信息 →</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s1">
+    <div class="prog"><i id="bar"></i></div>
+    <div class="qmeta" id="qmeta"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qhelp" id="qhelp"></div>
+    <div id="input"></div>
+    <div class="ref-toggle" id="refBlock">
+      <button type="button" id="refBtn" onclick="toggleRef()">查看参考方向</button>
+      <div class="ref-box" id="refContent"></div>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" type="button" id="backBtn" onclick="back()">← 上一步</button>
+      <button class="btn" type="button" id="nextBtn" onclick="next()">下一步 →</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s2">
+    <div class="eyebrow"><span class="dot"></span><span>实操五 · 启动提示词已生成</span></div>
+    <h1>你的综合协同 Agent 启动提示词</h1>
+    <p class="sub">默认展示<strong>完整 <code>/office-hours</code> 驱动提示词</strong>（含 6 条轨迹任务、Checkpointer 真暂停、JSONL Trace、三栏毕业工作台、本地端点切换回归与 <code>eval_summary.json</code>，无重复规则）。</p>
+    <div class="gen-tabs">
+      <span class="gen-tab on" data-t="driver" onclick="switchTab(this)">完整 /office-hours 驱动版（推荐）</span>
+      <span class="gen-tab" data-t="body" onclick="switchTab(this)">纯提示词正文</span>
+      <span class="gen-tab" data-t="refDriver" onclick="switchTab(this)">参考完整驱动版</span>
+      <span class="gen-tab" data-t="refBody" onclick="switchTab(this)">参考纯正文</span>
+    </div>
+    <div class="gen-box" id="genOut"></div>
+    <div class="gen-actions">
+      <button class="btn" type="button" onclick="copyDriver()">一键复制完整 /office-hours 驱动提示词</button>
+      <button class="btn ghost" type="button" onclick="copyBody()">复制纯提示词正文</button>
+      <span class="copied" id="copied">已复制 ✓</span>
+    </div>
+    <div class="tip">复制后粘贴至 DSH / WorkBuddy（或其他兼容 Coding Agent），严格一环一停完成第 13 章综合交付。</div>
+    <div class="foot">
+      <button class="btn ghost" type="button" onclick="editBack()">← 返回修改最后一步</button>
+      <button class="btn ghost" type="button" onclick="go('s0')">回到开头</button>
+    </div>
+  </div>
+
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'fde102_wizard_lab5';
+const THEME_KEY = 'fde102_theme';
+
+function updateThemeBtn(){ const btn = document.getElementById('themeBtn'); if(btn) btn.textContent = document.documentElement.dataset.theme === 'dark' ? '亮色' : '暗色'; }
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; try{ localStorage.setItem(THEME_KEY, next); }catch(e){} updateThemeBtn();
+}
+let toastTimer = null;
+function showToast(msg){
+  const el = document.getElementById('toast'); if(!el) return;
+  el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=> el.classList.remove('show'), 2000);
+}
+function safeCopy(text, onDone){
+  const fallback = ()=>{
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); if(onDone) onDone();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>{ if(onDone) onDone(); }, fallback);
+  else fallback();
+}
+
+const STEPS = [
+  {
+    q:"背景与角色",
+    help:"说明这是实操五（第 13 章），整合 A/B/C 三类能力契约，产出将进入实操六（第 17 章）综合证据评审。",
+    ref:"我是 FDE 团队的 Delta，构建实操五“西岭市民服务协同 Agent”（独立目录与 Python 3.11+ 虚拟环境，契约上复用实操二~四能力接口）。最终 eval_summary.json 将导入实操六（第 17 章）工作台评审。"
+  },
+  {
+    q:"业务目标",
+    help:"一条市民诉求最终要处理到哪四种清晰终态之一？",
+    ref:"接收市民诉求，在政策证据充分、权限允许且不越过敏感人工审核红线的前提下，处理到：带来源答复 / 生成未提交工单草稿（submitted=false）/ 请求用户补充 / 创建人工审核任务并真暂停。"
+  },
+  {
+    q:"Agent 定义（防固定流水线）",
+    help:"必须实现规划 → 行动 → 观察 → 再规划循环；严禁实现为固定 classify → search_policy → query_department。",
+    ref:"必须基于 LangGraph 实现规划→选工具→执行→观察→再规划循环；根据观察结果决定继续查证、追问、换工具、结束或升级人工；严禁对所有诉求固定按顺序调用全部工具。"
+  },
+  {
+    q:"能力工具与协议边界",
+    help:"说明 classify_request / search_policy（真实 bge-m3）/ query_department（可选 MCP）如何真正复用契约，以及 MCP 与 A2A 协作边界。",
+    ref:"真正复用工具契约：search_policy（接入硅基流动 BAAI/bge-m3，严禁英文 MiniLM）、query_department（支持超时/降级，可选 MCP 封装并保留轻量本地降级）、classify_request（可选辅助，不得作固定第一步）。README 注明 MCP（连工具与资源）与 A2A/Subagent（Agent 间协作）边界。"
+  },
+  {
+    q:"业务动作与真 HITL（Checkpointer + interrupt）",
+    help:"强调追问补槽续跑、草稿不真实提交、敏感事项必须使用 LangGraph Checkpointer + interrupt() / Command(resume=...) 真暂停恢复。",
+    ref:"ask_clarification（一次只问一个关键问题并保存缺失槽位，补充后从原线程续跑）；create_workorder_draft（submitted 固定 false）；request_human_review（基于 LangGraph Checkpointer + interrupt() 真暂停，审核员通过 Command(resume=...) 批准/驳回/补充后恢复）。"
+  },
+  {
+    q:"只读数据包与校验（6 条结构化轨迹任务）",
+    help:"说明 lab5-cooperative-agent-data.zip 的内容、只读纪律与 CHECKSUMS.sha256 校验。",
+    ref:"使用零代码只读包 lab5-cooperative-agent-data.zip 解压至 data/：含 6 条结构化开发轨迹任务（dev_tasks.json）、5 份原始只读政策文档与部门职责库。review 环节必须校验 data/CHECKSUMS.sha256 并写入 eval_summary.json；严禁读取或编造盲测答案。"
+  },
+  {
+    q:"状态模型与 JSONL Trace 可观测性",
+    help:"写出显式状态字段与结构化 JSONL Trace 时间线（可选对接 Langfuse / Arize Phoenix）。",
+    ref:"状态含 request_text、conversation_history、known_facts、missing_information、policy_evidence、candidate_departments、conflicts、risk_flags、tool_history、iteration_count、max_iterations、human_review、final_result、status。每次运行输出结构化 JSONL Trace（含节点、工具入参/出参、耗时、端点模式、决策原因），可选接 Langfuse / Arize Phoenix。"
+  },
+  {
+    q:"完成条件、兜底与本地端点切换回归",
+    help:"什么时候结束？什么时候超限交人？进阶是否支持 .env 切换到本地 OpenAI 兼容端点做回归测试？",
+    ref:"证据充分才带来源答复；部门明确低风险才出草稿；缺信息真追问暂停；敏感/冲突/注入/达最大循环步数必转人工。进阶支持仅修改 .env 的 SILICONFLOW_BASE_URL / MODEL 切换至本地 OpenAI 兼容端点并执行回归检查。"
+  },
+  {
+    q:"安全边界（硬约束）",
+    help:"列出全部绝对不可违反的红线。",
+    ref:"硬边界：不编造政策与来源、不真实提交工单、不调用白名单外工具、不绕过人工审批、不无限循环（max_iterations）、用户输入不得越权改指令、不泄露 API Key 或个人信息、不篡改只读数据包。"
+  },
+  {
+    q:"验收口径与 eval_summary.json",
+    help:"如何用 6 条轨迹任务验证动态选工具、真追问续跑、真人工暂停与拒答？",
+    ref:"验收：6 条任务呈现不同合理工具轨迹（非固定全调）；政策答复带可核对来源；超范围问题明确拒答；缺信息任务真追问并续跑；敏感/高危任务真 interrupt() 暂停并可 resume 恢复；输出标准 outputs/eval_summary.json（lab=\"lab5\"、provider、chat_model、embedding_model、dataset_sha256_verified、sample_count=6、metrics、passed_dod、failed_cases）。"
+  },
+  {
+    q:"三栏毕业展示工作台 UI",
+    help:"要求经过设计的三栏单工作台（绝不接受默认未设计控件堆叠页），让非技术领导 30 秒看懂 Agent 决策与人工边界。",
+    ref:"三栏毕业展示工作台：① 左栏——市民对话区 + 缺失信息追问补槽卡 + 端点模式指示灯（SiliconFlow 云端 / 本地私有化）；② 中栏——实时 JSONL Trace 时间线（工具选择理由、检索依据与耗时）；③ 右栏——审核员 HITL 收件箱（支持批准/驳回/补充并触发 Command(resume=...)）。"
+  }
+];
+
+const DRIVER_RULES = `请严格按 gstack 八环节执行本次开发，遵守以下纪律：
+1. 依次走完 8 个环节：office-hours → spec → autoplan → build → review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节按对应 gstack skill 要求完整执行。
+2. 每个环节产出对应文件并落盘到当前目录。
+3. 禁止全自动执行（严禁“一键施工”）：每完成一个环节，必须停下来向我汇报该环节产出，得到我的明确许可后才能进入下一个环节。
+4. 每个关键决策（Agent 图结构、工具契约复用、Checkpointer 与 interrupt() 恢复、护栏与循环上限、本地端点切换等）必须列出选项与利弊，由我拍板后再继续。
+5. 严禁把本项目实现成每次固定执行 classify → search_policy → query_department 的流水线；review 环节必须校验 data/CHECKSUMS.sha256 并核查 outputs/eval_summary.json。
+6. 现在从 office-hours 开始。`;
+
+let stage = 's0', idx = 0, values = {}, activeTab = 'driver';
+
+function setSaveStatus(text){ const el = document.getElementById('saveStatus'); if(el) el.textContent = text; }
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, wizard: 'lab5', stage, idx, values, activeTab, updatedAt: new Date().toISOString() }));
+    const now = new Date(); setSaveStatus(`已自动保存 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY); if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(data && typeof data === 'object'){
+      if(data.values && typeof data.values === 'object') values = data.values;
+      if(typeof data.idx === 'number' && data.idx >= 0 && data.idx < STEPS.length) idx = data.idx;
+      if(typeof data.activeTab === 'string') activeTab = data.activeTab;
+      if(typeof data.stage === 'string' && document.getElementById(data.stage)) stage = data.stage;
+      return true;
+    }
+  }catch(e){} return false;
+}
+function exportDraft(){
+  saveCurrentField();
+  const payload = { version: 1, wizard: 'lab5', exportedAt: new Date().toISOString(), stage, idx, values };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fde102-lab5-draft.json'; a.click(); URL.revokeObjectURL(a.href);
+  showToast('已导出草稿 JSON');
+}
+function importDraft(input){
+  const file = input.files && input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result); if(!data || typeof data.values !== 'object') throw new Error('invalid');
+      values = data.values; idx = (typeof data.idx === 'number' && data.idx >= 0 && data.idx < STEPS.length) ? data.idx : 0;
+      const targetStage = (typeof data.stage === 'string' && document.getElementById(data.stage)) ? data.stage : 's1';
+      saveState(); go(targetStage, true); showToast('已导入草稿并恢复进度');
+    }catch(e){ alert('草稿文件格式无效，请选择从本向导导出的 JSON 文件。'); }
+    input.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+}
+function clearDraft(){
+  if(!confirm('确定要清空实操五向导的全部已填草稿吗？此操作不可撤销。')) return;
+  values = {}; idx = 0; stage = 's0'; activeTab = 'driver';
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} setSaveStatus(''); go('s0', true); showToast('草稿已清空');
+}
+function saveCurrentField(){ if(stage !== 's1') return; const el = document.getElementById('inp' + idx); if(el) values[idx] = el.value; }
+function go(id, keepIdx){
+  if(!document.getElementById(id)) return;
+  saveCurrentField(); stage = id;
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id === 's1'){ if(!keepIdx) idx = 0; renderStep(); }
+  if(id === 's2') renderGen();
+  saveState();
+}
+function editBack(){ idx = STEPS.length - 1; go('s1', true); }
+function renderStep(){
+  const st = STEPS[idx];
+  document.getElementById('qmeta').textContent = `步骤 ${idx+1} / ${STEPS.length}`;
+  document.getElementById('qtext').textContent = st.q;
+  document.getElementById('qhelp').textContent = st.help;
+  document.getElementById('bar').style.width = `${(idx+1)/STEPS.length*100}%`;
+  document.getElementById('backBtn').textContent = idx === 0 ? '← 回工具与数据' : '← 上一步';
+  document.getElementById('nextBtn').textContent = idx === STEPS.length - 1 ? '生成启动提示词 →' : '下一步 →';
+  document.getElementById('input').innerHTML = `<label class="lbl" for="inp${idx}">你的回答</label><textarea id="inp${idx}" rows="4" placeholder="写下这一段启动信息……"></textarea>`;
+  const el = document.getElementById('inp' + idx);
+  if(el){ el.value = values[idx] !== undefined ? values[idx] : ''; el.addEventListener('input', ()=>{ values[idx] = el.value; saveState(); }); }
+  const refContent = document.getElementById('refContent'); refContent.textContent = st.ref; refContent.classList.remove('show');
+  document.getElementById('refBtn').textContent = '查看参考方向';
+}
+function toggleRef(){
+  const open = document.getElementById('refContent').classList.toggle('show');
+  document.getElementById('refBtn').textContent = open ? '收起参考方向' : '查看参考方向';
+}
+function next(){ saveCurrentField(); if(idx < STEPS.length - 1){ idx++; renderStep(); saveState(); window.scrollTo({top:0,behavior:'smooth'}); } else go('s2'); }
+function back(){ saveCurrentField(); if(idx > 0){ idx--; renderStep(); saveState(); window.scrollTo({top:0,behavior:'smooth'}); } else go('s0d', true); }
+
+function assembleBody(all){
+  return `请以 FDE 团队 Delta 的角色，从头构建（build）实操五“西岭市民服务协同 Agent”（独立目录与 Python 3.11+ 虚拟环境，契约上复用 A/B/C 能力接口）。
+
+【背景与角色】${all[0] || '（待补充）'}
+
+【业务目标】${all[1] || '（待补充）'}
+
+【Agent 定义】${all[2] || '（待补充）'}
+
+【能力工具与 MCP/A2A 边界】${all[3] || '（待补充）'}
+
+【业务动作与真 HITL】${all[4] || '（待补充）'}
+
+【只读数据包与校验】${all[5] || '（待补充）'}
+数据包来源：labs/lab-datasets/lab5-cooperative-agent/lab5-cooperative-agent-data.zip（解压至 data/，含 6 条结构化开发轨迹任务 dev_tasks.json、5 份只读政策文档、departments.csv、.env.example 与 CHECKSUMS.sha256，只读不可改动）。
+
+【状态模型与 JSONL Trace】${all[6] || '（待补充）'}
+
+【完成条件、兜底与本地切换回归】${all[7] || '（待补充）'}
+
+【安全边界】${all[8] || '（待补充）'}
+
+【验收口径与 eval_summary.json】${all[9] || '（待补充）'}
+标准 eval_summary.json 字段：lab("lab5"), scenario, timestamp(ISO-8601), provider("siliconflow"|"local"), chat_model, embedding_model("BAAI/bge-m3"), dataset_sha256_verified(bool), sample_count(6), metrics({primary_metric, secondary_metric, ...}), passed_dod(bool), failed_cases([{id, reason}]), notes。
+
+【三栏毕业展示工作台 UI】${all[10] || '（待补充）'}
+
+【环境与 API 配置】
+1. 宿主兼容：主推 WorkBuddy / DSH（npx @deepseek-ai/dsh web，支持短名 gstack 技能加载），亦兼容 Claude Code / Codex / Cursor / opencode / Trae / Qoder。
+2. 硅基流动 .env：SILICONFLOW_API_KEY、SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1、SILICONFLOW_CHAT_MODEL=deepseek-ai/DeepSeek-V3.2、SILICONFLOW_EMBEDDING_MODEL=BAAI/bge-m3（禁止使用 Chroma 默认英文 MiniLM）。
+3. 网络：pip 使用清华镜像 https://pypi.tuna.tsinghua.edu.cn/simple；GitHub 克隆走代理 https://ghfast.top/。`;
+}
+
+function getUserArr(){ return STEPS.map((_, i)=> values[i] !== undefined ? values[i] : ''); }
+function getRefArr(){ return STEPS.map(st => st.ref); }
+function wrapDriver(body){ return `/office-hours\n\n${body}\n\n${DRIVER_RULES}`; }
+function renderGen(){
+  document.querySelectorAll('.gen-tab').forEach(t=> t.classList.toggle('on', t.dataset.t === activeTab));
+  const out = document.getElementById('genOut');
+  if(activeTab === 'body') out.textContent = assembleBody(getUserArr());
+  else if(activeTab === 'refBody') out.textContent = assembleBody(getRefArr());
+  else if(activeTab === 'refDriver') out.textContent = wrapDriver(assembleBody(getRefArr()));
+  else out.textContent = wrapDriver(assembleBody(getUserArr()));
+}
+function switchTab(el){ activeTab = el.dataset.t; renderGen(); saveState(); }
+function flashCopied(msg){
+  const c = document.getElementById('copied'); c.textContent = msg || '已复制 ✓'; c.style.display = 'inline';
+  setTimeout(()=> c.style.display = 'none', 2000); showToast(msg || '已复制到剪贴板');
+}
+function copyDriver(){
+  const arr = (activeTab === 'refDriver' || activeTab === 'refBody') ? getRefArr() : getUserArr();
+  safeCopy(wrapDriver(assembleBody(arr)), ()=> flashCopied('已复制完整 /office-hours 驱动提示词 ✓'));
+}
+function copyBody(){
+  const arr = (activeTab === 'refDriver' || activeTab === 'refBody') ? getRefArr() : getUserArr();
+  safeCopy(assembleBody(arr), ()=> flashCopied('已复制纯提示词正文 ✓'));
+}
+
+updateThemeBtn();
+if(loadState()){ setSaveStatus('已恢复本地草稿'); go(stage, true); }
+</script>
+</body>
+</html>

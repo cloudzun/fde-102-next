@@ -521,6 +521,22 @@
       </div>
     </div>
     <div class="scenes" id="scenes"></div>
+    <div style="margin-top:16px;padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+      <div style="font-weight:700;font-size:14.5px;color:var(--ink);margin-bottom:4px">成功标准八字段（教科书 5.8.3）</div>
+      <div style="font-size:12.5px;color:var(--mute);margin-bottom:10px">为每个场景填清验收底线；教材默认阈值需标注“教学初始值”，Prototype 后按证据校准。</div>
+      <div style="overflow-x:auto">
+        <table class="clue" style="min-width:600px">
+          <thead><tr><th style="width:110px">字段</th><th>场景 A</th><th>场景 B</th><th>场景 C</th></tr></thead>
+          <tbody id="eightBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding:15px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;background:var(--amber-bg)">
+      <div style="font-weight:700;font-size:14.5px;color:var(--ink);margin-bottom:4px">数据出域六类分级核查（教科书 14.2）</div>
+      <div style="font-size:12.5px;color:var(--tb-ink);margin-bottom:8px">勾选本项目涉及的“出域”情形（不得笼统称同一个“出域”），并写明一句合规方案：</div>
+      <div id="egressChecks" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px"></div>
+      <input type="text" id="egressNote" placeholder="一句话数据不出域方案（如：教学期用虚构数据走硅基流动，生产期切换本地/信创私有化）" style="width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit">
+    </div>
     <div class="foot">
       <button class="btn ghost" type="button" onclick="go('s5')">← 干系人图</button>
       <button class="btn" type="button" onclick="go('s7')">下一步：汇报话术 →</button>
@@ -551,7 +567,7 @@
       <label><input type="checkbox" data-c="2"> 提到了数据不出政务外网（合规）吗？</label>
       <label><input type="checkbox" data-c="3"> 让他知道“多久能看到效果”了吗？</label>
     </div>
-    <div class="done-banner">四个产出都完成了！导出《解决方案框架》作为你接下来实操二 / 三 / 四的输入。</div>
+    <div class="done-banner">四个产出都完成了！导出《解决方案框架》作为你接下来实操二 ~ 实操六全链路的输入。</div>
     <div class="center" style="margin-top:16px">
       <button class="btn copper" type="button" onclick="exportFramework()">导出解决方案框架（.md）</button>
     </div>
@@ -752,6 +768,13 @@ let sceneData = [
   ['','','','',''],
   ['','']
 ];
+const EIGHT_FIELDS = ['业务目标','成功指标','数据与样本','通过门槛','人工兜底','失败代价','责任人','待校准假设'];
+const EGRESS_TYPES = ['出本地设备','出客户内网','上公有云','向第三方提供','跨境传输','出批准安全域'];
+let eightData = EIGHT_FIELDS.map(()=>['','','']);
+let egressChecks = EGRESS_TYPES.map(()=>false);
+let egressNote = '';
+let eightBuilt = false, egressBuilt = false;
+
 let pitchText = '';
 let checks = [false,false,false,false];
 
@@ -763,7 +786,7 @@ function saveState(){
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       version: 1, wizard: 'lab1',
       stage, idx, score, quizFinished,
-      risks, shPlaced, shStrats, sceneData, pitchText, checks,
+      risks, shPlaced, shStrats, sceneData, eightData, egressChecks, egressNote, pitchText, checks,
       updatedAt: new Date().toISOString()
     }));
     const now = new Date();
@@ -785,6 +808,9 @@ function loadState(){
     if(d.shPlaced) shPlaced = Object.assign({chen:null,wang:null,li:null,data:null}, d.shPlaced);
     if(d.shStrats) shStrats = Object.assign({hh:'',hl:'',lh:'',ll:''}, d.shStrats);
     if(Array.isArray(d.sceneData) && d.sceneData.length === 4) sceneData = d.sceneData;
+    if(Array.isArray(d.eightData) && d.eightData.length === EIGHT_FIELDS.length) eightData = d.eightData;
+    if(Array.isArray(d.egressChecks)) egressChecks = EGRESS_TYPES.map((_,i)=>!!d.egressChecks[i]);
+    if(typeof d.egressNote === 'string') egressNote = d.egressNote;
     if(typeof d.pitchText === 'string') pitchText = d.pitchText;
     if(Array.isArray(d.checks)) checks = d.checks.slice(0,4);
     return true;
@@ -795,7 +821,7 @@ function exportDraft(){
   const payload = {
     version: 1, wizard: 'lab1', exportedAt: new Date().toISOString(),
     stage, idx, score, quizFinished,
-    risks, shPlaced, shStrats, sceneData, pitchText, checks
+    risks, shPlaced, shStrats, sceneData, eightData, egressChecks, egressNote, pitchText, checks
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
   const a = document.createElement('a');
@@ -818,6 +844,9 @@ function importDraft(input){
       if(d.shPlaced) shPlaced = Object.assign({chen:null,wang:null,li:null,data:null}, d.shPlaced);
       if(d.shStrats) shStrats = Object.assign({hh:'',hl:'',lh:'',ll:''}, d.shStrats);
       if(Array.isArray(d.sceneData) && d.sceneData.length === 4) sceneData = d.sceneData;
+      if(Array.isArray(d.eightData) && d.eightData.length === EIGHT_FIELDS.length) eightData = d.eightData;
+      if(Array.isArray(d.egressChecks)) egressChecks = EGRESS_TYPES.map((_,i)=>!!d.egressChecks[i]);
+      if(typeof d.egressNote === 'string') egressNote = d.egressNote;
       if(typeof d.pitchText === 'string') pitchText = d.pitchText;
       if(Array.isArray(d.checks)) checks = d.checks.slice(0,4);
       if(d.score) score = d.score;
@@ -843,6 +872,9 @@ function clearDraft(){
   shPlaced = {chen:null, wang:null, li:null, data:null};
   shStrats = {hh:'', hl:'', lh:'', ll:''};
   sceneData = [['','','','',''],['','','','',''],['','','','',''],['','']];
+  eightData = EIGHT_FIELDS.map(()=>['','','']);
+  egressChecks = EGRESS_TYPES.map(()=>false);
+  egressNote = '';
   pitchText = ''; checks = [false,false,false,false];
   try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
   setSaveStatus('');
@@ -868,7 +900,7 @@ function go(id){
   if(id === 's3') buildDossier();
   if(id === 's4') renderRisks();
   if(id === 's5'){ buildSH(); renderSH(); }
-  if(id === 's6'){ buildScenes(); renderScenes(); }
+  if(id === 's6'){ buildScenes(); renderScenes(); buildEightAndEgress(); renderEightAndEgress(); }
   if(id === 's7'){ renderPitch(); }
   const onProduct = ['s4','s5','s6','s7'].includes(id);
   document.getElementById('fabGroup').classList.toggle('show', onProduct);
@@ -929,20 +961,20 @@ function renderResult(){
     name = leanE ? 'Echo 偏向 · 双栖' : 'Delta 偏向 · 双栖';
     desc = '你在“挖需求”和“搞构建”两端都不排斥，能听懂业务也看懂技术，是天然的团队黏合剂。';
     advice = leanE
-      ? '实操一由你牵头需求调研，实操二三四参与代码审查，帮 Delta 队友判断“产出对不对”。'
-      : '实操二三四由你主导构建，实操一帮 Echo 队友补齐技术可行性判断。';
+      ? '实操一由你牵头需求调研，实操二~五参与代码与证据审查，帮 Delta 队友判断“产出对不对”。'
+      : '实操二~五由你主导构建，实操一帮 Echo 队友补齐技术可行性判断。';
   } else if(leanE){
     verdict = strong ? '你是典型的「Echo · 部署策略师」' : '你偏向「Echo · 部署策略师」';
     tag = 'STRATEGIST · 业务侦探';
     name = 'Echo 部署策略师';
     desc = '你习惯先搞清“客户到底要什么、谁会挡路”，擅长把模糊需求翻译成清晰方案框架。';
-    advice = '建议你主导【实操一：需求调研与方案框架】，实操二三四负责业务验收把关与汇报。';
+    advice = '建议你主导【实操一：需求调研与方案框架】，实操二~五负责业务验收把关，实操六牵头汇报。';
   } else {
     verdict = strong ? '你是典型的「Delta · 工程执行官」' : '你偏向「Delta · 工程执行官」';
     tag = 'ENGINEER · 手上沾泥';
     name = 'Delta 工程执行官';
     desc = '你擅长用一个能跑的 demo 说话，享受调通数据流、守住验收口径的成就感。';
-    advice = '建议你主导【实操二 / 三 / 四的构建】，实操一负责技术可行性评估。';
+    advice = '建议你主导【实操二 ~ 五的构建】，实操一负责技术可行性评估，实操六展示证据链。';
   }
   document.getElementById('verdict').textContent = verdict;
   document.getElementById('rtag').textContent = tag;
@@ -1175,10 +1207,54 @@ function checkPitch(){
   document.getElementById('banned').textContent = hit.length ? `⚠ 出现技术词：${hit.join('、')}` : '';
 }
 
+function buildEightAndEgress(){
+  if(!eightBuilt){
+    const tb = document.getElementById('eightBody');
+    EIGHT_FIELDS.forEach((fn, fi)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td style="font-weight:700;color:var(--ink)">${fn}</td>` +
+        [0,1,2].map(si=>`<td><input type="text" data-ef="${fi}" data-es="${si}" placeholder="${fn}…" style="width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font-size:12px;font-family:inherit"></td>`).join('');
+      tr.querySelectorAll('input').forEach(inp=>{
+        inp.addEventListener('input', ()=>{
+          eightData[Number(inp.dataset.ef)][Number(inp.dataset.es)] = inp.value;
+          saveState();
+        });
+      });
+      tb.appendChild(tr);
+    });
+    eightBuilt = true;
+  }
+  if(!egressBuilt){
+    const box = document.getElementById('egressChecks');
+    EGRESS_TYPES.forEach((lbl, i)=>{
+      const label = document.createElement('label');
+      label.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tb-ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer';
+      label.innerHTML = `<input type="checkbox" data-eg="${i}" style="accent-color:var(--amber)"><span>${lbl}</span>`;
+      label.querySelector('input').addEventListener('change', (e)=>{ egressChecks[i] = e.target.checked; saveState(); });
+      box.appendChild(label);
+    });
+    const noteEl = document.getElementById('egressNote');
+    noteEl.addEventListener('input', ()=>{ egressNote = noteEl.value; saveState(); });
+    egressBuilt = true;
+  }
+}
+function renderEightAndEgress(){
+  document.querySelectorAll('#eightBody input').forEach(inp=>{
+    const fi = Number(inp.dataset.ef), si = Number(inp.dataset.es);
+    inp.value = (eightData[fi] && eightData[fi][si]) || '';
+  });
+  document.querySelectorAll('#egressChecks input[type=checkbox]').forEach(cb=>{
+    cb.checked = !!egressChecks[Number(cb.dataset.eg)];
+  });
+  const noteEl = document.getElementById('egressNote');
+  if(noteEl) noteEl.value = egressNote || '';
+}
+
 function renderAllInputs(){
   renderRisks();
   buildSH(); renderSH();
   buildScenes(); renderScenes();
+  buildEightAndEgress(); renderEightAndEgress();
   renderPitch();
 }
 
@@ -1243,9 +1319,16 @@ function exportFramework(){
   }
   const prio = sceneData[3] || [];
   md += `### 施工优先级\n- 第一优先（快赢）：${prio[0]||'（未填）'}\n- 第二三顺序：${prio[1]||'（未填）'}\n\n`;
+  md += `## 四、成功标准八字段（教科书 5.8.3）\n\n| 字段 | 场景 A | 场景 B | 场景 C |\n|---|---|---|---|\n`;
+  EIGHT_FIELDS.forEach((fn, fi)=>{
+    const r = eightData[fi] || ['','',''];
+    md += `| ${fn} | ${r[0]||'—'} | ${r[1]||'—'} | ${r[2]||'—'} |\n`;
+  });
+  const egList = EGRESS_TYPES.filter((_,i)=>egressChecks[i]).join('、') || '（未勾选）';
+  md += `\n## 五、数据出域六类分级核查（教科书 14.2）\n\n- 涉及情形：${egList}\n- 合规方案：${egressNote||'（未填）'}\n\n`;
   const pitch = (pitchText || '').trim() || '（未填写）';
   const plen = [...pitch.replace(/\s/g,'')].length;
-  md += `## 四、汇报话术（面向陈主任）\n\n> ${pitch}\n\n（字数：${plen}，要求 ≤150 字、全业务语言）\n`;
+  md += `## 六、汇报话术（面向陈主任）\n\n> ${pitch}\n\n（字数：${plen}，要求 ≤150 字、全业务语言）\n`;
   const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

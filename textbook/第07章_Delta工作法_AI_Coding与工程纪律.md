@@ -71,7 +71,9 @@ Delta（对标 Palantir Delta / FDSE，技术执行工程师）是驻扎客户�
 - **对 Delta（本章主体）**：既要有“**获得 AI 赋能**”的能力（会用 coding agent 交付），也要有“**驾驭 AI**”的能力（懂选型、能防翻车、守质量闭环）。
 - **对 Echo（点到）**：获得 AI 赋能与驾驭 AI 同样重要——Echo 用 AI 做访谈分析、痛点聚类、方案速读提速，同时要审 AI 洞察是不是“真痛点”，不被 AI 的“看似合理”带偏。Echo 侧重“判断”，但也要会用 AI 工具提效。
 
-> **由此引出本书的两种训练模式**（承第 4 章）：Echo 侧判断型实操（实操一 / 实操五）**关键判断不用 AI**（AI 仅可辅助整理/润色/红队），练判断力；Delta 侧实操（实操二三四）用 opencode + gstack，练施工力。**“人会判断、AI 会执行”是 FDE 交付的核心引擎**，本章教 Delta 如何驾驭这一引擎。
+> **由此引出本书的两种训练模式**（承第 4 章）：Echo 侧判断型实操（实操一 / 实操六）**关键判断不用 AI**（AI 仅可辅助整理/润色/红队），练判断力；Delta 侧实操（实操二～五）首选 **WorkBuddy / DSH** + gstack 练施工力（亦完全支持 Claude Code、Codex、Cursor、opencode、Trae、Qoder 等工具）。
+
+“人会判断、AI 会执行”是 FDE 交付的核心引擎，本章教 Delta 如何驾驭这一引擎。
 
 **接力叙事：Echo 定方向 → Delta 定落地。** Echo 用 LLM 能力金字塔为每个场景“选层”（该用提示词、RAG 还是 Agent——这是**方向**决策）；Delta 从本章开始“建层”——用 **AI Coding** 把选定的那一层真正建出来（这是**落地**方式）。
 
@@ -168,15 +170,31 @@ coding agent（AI 编码代理）是驱动层的载体——**你把意图描述
 
 | 概念 | 是什么 | 例子 |
 |------|--------|------|
-| **coding agent（工具类）** | 一类 AI 编码工具：厂商绑定或独立开源，纯 coding 或全能型 | Claude Code、Codex、Cursor、opencode；Trae、Qoder、WorkBuddy |
+| **coding agent（工具类）** | 一类 AI 编码工具：厂商绑定或独立开源，纯 coding 或全能型 | **DSH（DeepSeek Harness）**、**WorkBuddy（腾讯）**；opencode、Claude Code、Codex、Cursor、Trae、Qoder |
 | **harness（开发约束层）** | 开发期把 coding agent 的产出约束进受控工程流程（流水线、护栏） | gstack（本书演示）、OpenSpec |
 | **应用运行时编排框架（区分项）** | 运行在交付给客户的业务系统里，编排状态、条件分支与人工中断，**不是**开发期 coding-agent harness | LangGraph（第 11 章详述） |
 
 **coding agent 怎么分类：**
 
-- **按归属**：厂商绑定（Claude Code 属 Anthropic、Codex 属 OpenAI）vs **独立开源**（opencode：MIT 开源、模型无关、不绑定大模型厂商）；
-- **按能力侧重**：纯 coding（Codex、Cursor、CodeGeeX）vs **全能型**（编程 + 办公双线：Trae、WorkBuddy、千问办公）；
-- **按形态**：CLI agent（Claude Code、Codex CLI、opencode 终端版）／ Agentic IDE 与桌面端（Cursor、opencode 桌面版、Trae IDE、Qoder IDE/插件/CLI）／ 平台智能体（WorkBuddy、千问办公）。
+- **按归属**：厂商绑定（Claude Code 属 Anthropic、Codex 属 OpenAI）vs **独立开源**（**DSH**、opencode：MIT 开源、模型无关、不绑定大模型厂商）；
+- **按能力侧重**：纯 coding（Codex、Cursor、CodeGeeX）vs **全能型**（编程 + 办公双线：**WorkBuddy**、Trae、千问办公）；
+- **按形态**：Web / CLI agent（DSH `npx @deepseek-ai/dsh web`、Claude Code、Codex CLI、opencode 终端版）／ Agentic IDE 与桌面端（Cursor、opencode 桌面版、Trae IDE、Qoder IDE/插件/CLI）／ 全场景数字同事（WorkBuddy、千问办公）。
+
+> [!IMPORTANT] 工具自由，纪律不变
+> 本书实操二～五以 **DSH（DeepSeek Harness）** 与 **WorkBuddy（腾讯）** 作为国内优先的默认演示宿主，但 **Claude Code / Codex / Cursor / opencode / Trae / Qoder 等工具均完全支持**。FDE 方法论与 gstack 八环节工程纪律与工具解耦——换工具不换纪律。
+
+### 7.3.3 推荐首选：国产双主力与统一 API 底座
+
+为降低国内学员的网络、合规与多账号配置摩擦，本书默认推荐“**国产双主力 Coding Agent + 硅基流动统一运行时 API**”组合：
+
+| 组件 | 定位 | 核心能力 | 使用要点 |
+|------|------|---------|---------|
+| **DSH（DeepSeek Harness）** | 开源 Agent Harness（MIT） | `Agent = Model + Harness` 架构，基于 **Cordis 插件体系**；自带 Web UI、子代理任务看板与**短名 gstack skill 加载** | 一键启动：`npx @deepseek-ai/dsh web`；支持接入兼容 OpenAI 的模型服务 |
+| **WorkBuddy（腾讯）** | 全场景职场 AI Agent（“数字同事”） | **Windows / macOS** 桌面端 + 微信/企微联动；**办公 + 编程双模式**、本地文件操作、并行代理与专家技能（Skills） | 适合“方案整理 + 代码施工 + 汇报产出”一体化场景，国内直连可用 |
+| **硅基流动（SiliconFlow）** | **运行时统一模型 API 底座** | 一把 `SILICONFLOW_API_KEY` 同时提供 **Chat 模型 + Embedding（`BAAI/bge-m3`）+ Rerank（`BAAI/bge-reranker-v2-m3`）** | `BASE_URL=https://api.siliconflow.cn/v1`；可按需切换 DeepSeek / Qwen / GLM 等可用模型 ID |
+
+> [!NOTE] 区分“开发期宿主”与“运行时 API”
+> **DSH / WorkBuddy** 是你开发时驱动的 **coding agent**（帮你写代码、跑测试、走 gstack）；**硅基流动（SiliconFlow）** 是你**交付给客户的业务系统**在运行时调用的大模型与向量化 API 底座（实操二～五统一使用，第 14 章演示平滑切换到本地私有化端点）。
 
 **共性（海内外都一样）：** 无论厂商绑定还是独立开源、无论纯 coding 还是全能型，coding agent 除了本身能力，都通过**技能 / 插件（Skills / Plugins）**获得增强能力。
 
@@ -204,7 +222,7 @@ Anthropic 于 2025 年 10 月发布 Agent Skills 开放标准（SKILL.md：技�
 | **opencode** | **独立开源（MIT）· 终端 + 桌面双形态** | **模型无关**：支持 200+ 模型提供商（含 Ollama 本地模型）；支持 Skills / MCP；可叠 gstack | 免费开源 |
 
 > [!NOTE] 绑定 vs 中立
-> Claude Code / Codex 绑定各自厂商模型生态（Anthropic / OpenAI）；Cursor 属多模型 Agentic IDE；**opencode 独立开源（MIT）、与大模型厂商不绑定（模型无关）**——本书默认演示选 opencode，正是看中它的中立性 + 可接国产 / 本地模型（呼应“数据不出域”红线）。订阅价格以官网为准（[Claude Code Pricing](https://www.morphllm.com/claude-code-pricing)、[Codex Pricing](https://www.morphllm.com/codex-pricing)），订阅结构会变，落地前以官方页为准。**工具清单与最新定价以官网为准。**
+> Claude Code / Codex 绑定各自厂商模型生态（Anthropic / OpenAI）；Cursor 属多模型 Agentic IDE；**DSH 与 opencode 均为独立开源（MIT）、与大模型厂商不绑定（模型无关）**——可自由接入国产或本地模型（呼应“数据不出域”红线）。订阅价格以官网为准（[Claude Code Pricing](https://www.morphllm.com/claude-code-pricing)、[Codex Pricing](https://www.morphllm.com/codex-pricing)），落地前以官方页为准。
 
 ### 7.3.4 国内 AI Coding 工具生态
 
@@ -214,7 +232,7 @@ Anthropic 于 2025 年 10 月发布 Agent Skills 开放标准（SKILL.md：技�
 |------|------|---------|--------------------------|
 | **Trae（字节）** | 全能型（IDE + 自主模式 + 开源代理） | **Trae IDE** + **Trae Solo** 自主模式 + 开源 **Trae Agent**；国内直连可用 | 免费版 0元/月 / 速通 Pro 99元/月 / 速通 Ultra 699元/月 |
 | **Qoder（阿里）** | 编程为主（多形态 + 增强上下文） | **IDE / JetBrains 插件 / CLI**；增强上下文工程与 **RepoWiki**（面向大型代码库） | 社区版免费 / 专业版 59元/月 / 旗舰版 559元/月 |
-| **WorkBuddy（腾讯）** | 办公为主 + 编程 | 办公智能体 + 代码能力 | 体验版免费 / 标准版 99元/月 / 旗舰版 999元/月 |
+| **WorkBuddy（腾讯）** | 全场景职场 AI Agent（“数字同事”） | Windows/macOS + 微信/企微；办公 + 编程双模式、本地文件操作、并行代理与专家技能 | 体验版免费 / 标准版 99元/月 / 旗舰版 999元/月 |
 | **CodeGeeX 系（智谱）** | 编程 | 代码补全 / 生成（开源系） | 个人免费；Coding Plan Pro 149元/月起 |
 | **千问办公 / 豆包办公** | 办公线 | 文档 / 表格 / 工作流智能体 | 千问高级会员 19元/月；豆包标准版 68元/月 |
 
@@ -223,12 +241,12 @@ Anthropic 于 2025 年 10 月发布 Agent Skills 开放标准（SKILL.md：技�
 
 ### 7.3.5 怎么选工具
 
-1. **能否连境外服务？** 不能/内网 → 国产工具或自部署开源；能 → Claude Code / Codex / opencode 也可用。
-2. **编程为主还是办公为主？** 编程 → CLI agent / IDE 助手；办公 → 千问办公 / 豆包办公 / WorkBuddy。
-3. **数据合规要求？** 内网/不出域 → 国产 + 自部署开源模型。
+1. **能否连境外服务？** 不能/内网 → 国产工具（**WorkBuddy / DSH** / Trae / Qoder）或自部署开源；能 → Claude Code / Codex / Cursor / opencode 也可用。
+2. **编程为主还是办公为主？** 编程 → CLI / Web agent / IDE 助手；办公 + 编程一体化 → **WorkBuddy** / 千问办公 / 豆包办公。
+3. **数据合规要求？** 内网/不出域 → 国产宿主 + **硅基流动 / 自部署开源模型**。
 
 > [!IMPORTANT] 工具是手段，纪律是根本
-> 无论你用 Claude Code、Codex、opencode，还是 WorkBuddy/Qoder/Trae，“描述意图 → AI 执行 → 人把关 → 质量闭环”这套纪律不变。
+> 无论你用 **WorkBuddy、DSH**，还是 Claude Code、Codex、Cursor、opencode、Qoder、Trae，“描述意图 → AI 执行 → 人把关 → 质量闭环”这套纪律不变。
 
 ---
 
@@ -319,9 +337,9 @@ flowchart TB
 
 本书演示的工具是 **gstack**——Garry Tan（YC CEO）开源的 AI 开发工作流框架，官方口径是“**23 个 opinionated tools**”（[GitHub: garrytan/gstack](https://github.com/garrytan/gstack)，把单次 AI 会话扩成“虚拟团队流水线”）。
 
-**gstack 只是 harness 类里的一个具体开源实现**——就像 opencode 只是 coding agent 类里的一个工具，并不代表整个类别。
+**gstack 只是 harness 类里的一个具体开源实现**——就像 DSH 或 opencode 只是 coding agent 类里的一个工具，并不代表整个类别。
 
-本书教学统一用 opencode + gstack 演示，是为了“一套能跑通”；实践中 coding agent 与 harness 的选型（甚至自建流水线）可以很灵活——纪律比工具更重要。
+本书教学默认用 **WorkBuddy / DSH + gstack** 演示，是为了“一套国内开箱能跑通”；实践中 coding agent 与 harness 的选型（甚至自建流水线）可以很灵活——纪律比工具更重要。
 
 **gstack 把通用八环节落成命令**（注意：以下八环节是对官方 23 tools 主干命令链的归纳，非官方编号；落地以官方仓库为准）：
 
@@ -336,7 +354,7 @@ flowchart TB
 | 7 收尾 | `/ship` |
 | 8 复盘 | `/retro` |
 
-**gstack 支持跨 agent 运行**——官方提供接入不同 host（agent）的机制，Claude Code、Codex、opencode 等都可作为 host 跑同一套 gstack 流程；这是 harness“方法不绑定工具”的另一面。
+**gstack 支持跨 agent 运行**——官方提供接入不同 host（agent）的机制，**DSH（短名 skill 加载）、WorkBuddy、Claude Code、Codex、opencode** 等都可作为 host 跑同一套 gstack 流程；这是 harness“方法不绑定工具”的另一面。
 
 ### 7.4.5 最小 gstack 演练：15 分钟可选动手
 
@@ -416,15 +434,15 @@ AI Coding（coding agent × harness，本书以 gstack 演示）是 Delta 释放
 > [!CAUTION] 反模式
 > 把“开发集调出的结果”当“最终验收结果”上报；偷偷改了测试数据却说没改；评测文件没有版本、说不清谁改过——这些都会让验收失去意义。
 
-**实操四B（Lab4B）的工程纪律（预告）：** 无编号附加高级实验“西岭市民服务协同 Agent”同样基于 gstack，但它**从头构建独立项目、不复制前面三个实操的代码**；复用的是上一轮沉淀的**知识、数据与工具契约**（`classify_request` / `search_policy` / `query_department`）。实验五条纪律：
+**实操五（第 13 章）的工程纪律（预告）：** 综合实验“西岭市民服务协同 Agent”（原 Lab4B，现已扶正为正式第五个主实操）同样基于 gstack，但它**从头构建独立项目、不复制前面三个实操的代码**；复用的是上一轮沉淀的**知识、数据与工具契约**（`classify_request` / `search_policy` / `query_department`）。实验五条纪律：
 
 1. 独立项目、承接知识不承接代码；
-2. 先做 MVP 核心轨迹——至少两条不同任务走不同路径、信息不足会追问、敏感会交还给人；
-3. 不一步到位（工具冲突、故障注入、复杂评分、生产级安全放迭代挑战）；
-4. 界面达毕业展示标准（不得以未设计的默认 Streamlit 页交付）；
-5. gstack 一环一停、每环有产出。
+2. 先做 MVP 核心轨迹——不同任务走不同路径、信息不足会追问、敏感会真暂停交还给人；
+3. 不一步到位（复杂故障注入、生产级安全与本地切换作为进阶选做）；
+4. 界面达毕业展示标准（不得以未经设计的默认 Streamlit 页交付）；
+5. gstack 一环一停、每环有产出，验收输出统一 `eval_summary.json`。
 
-课程中实操四B 不要求全员必做（可课后完成），手册见《实验手册》`labs/lab4b-cooperative-agent.md`。
+完整实验手册见本书 **第 13 章 · 实操五：西岭市民服务协同 Agent**。
 
 ## 7.6 动态速查与环境
 
@@ -435,7 +453,7 @@ AI Coding（coding agent × harness，本书以 gstack 演示）是 Delta 释放
 **coding agent 工具清单与价格见上文工具表**（各档位代表值，落地前以各产品官网实时显示为准）。
 
 > [!NOTE] harness 工具生态（约束层，非订阅制，随官方资料维护）
-> - **开发期 coding-agent harness**：gstack（Garry Tan 开源，工作流流水线，[GitHub: garrytan/gstack](https://github.com/garrytan/gstack)）· OpenSpec（Spec-Driven 开发）· Magentic-One（微软开源通用代理 harness）· DeepSeek Agent Harness（开源）· Harness.io（企业平台：AI 安全流水线）。
+> - **开发期 coding-agent harness**：gstack（Garry Tan 开源，工作流流水线，[GitHub: garrytan/gstack](https://github.com/garrytan/gstack)）· DSH / DeepSeek Agent Harness（MIT 开源，Cordis 插件架构，`npx @deepseek-ai/dsh web`）· OpenSpec（Spec-Driven 开发）· Magentic-One（微软开源通用代理 harness）· Harness.io（企业平台：AI 安全流水线）。
 > - **区分：应用运行时编排框架**：LangGraph（见第 11 章）负责运行在交付系统内的状态图、条件分支与中断恢复，**不属**开发期 coding-agent harness。
 >
 > 本书以 gstack 演示；各条目以官方发布为准。换工具不换纪律，本节只负责让你随时查到当下有哪些可选项。

@@ -1,7 +1,7 @@
 # gstack 标准开发流程
 
-**版本**：V1（基于 AI Coding 企业实战训练营的实战经验总结）
-**适用范围**：任何使用 gstack + OpenCode（或其他兼容工具）进行 AI 辅助开发的团队
+**版本**：V2（Batch 4 升级：17 章 / 6 主线实操统一口径）
+**适用范围**：主推 **DSH（DeepSeek Harness）**（`npx @deepseek-ai/dsh web`）与 **WorkBuddy（腾讯）**；同时完全兼容 Claude Code、Codex、Cursor、opencode、Trae、Qoder 等任意支持 gstack 纪律的 Coding Agent。
 
 ---
 
@@ -14,8 +14,9 @@ office-hours → spec → autoplan → build → review → qa → ship → retr
 （要不要做） （做什么） （怎么拍板） （做出来） （找隐患） （测体验） （规范化收尾） （复盘改进）
 ```
 
-**关键原则**：
+**核心纪律（适用全部 6 个主线实操）：**
 
+- **工具自由，纪律不变**：无论是 DSH、WorkBuddy 还是其他 Coding Agent，都遵循同一套八环节流程。DSH 支持短名技能加载（如 `/office-hours`）；各实操的运行 API 统一使用硅基流动（`SILICONFLOW_API_KEY`）。
 - **不是所有改动都需要走完整流程**。部署配置、小范围文案调整等操作性工作，用提示词直接驱动即可。是否走完整流程的判断标准见下文“流程启动判断”。
 - **每一环的产出物都是文件**（Markdown 文档），不是口头结论。这保证了团队协作时可追溯、可复用。
 - **人的角色在每一环都不同**：office-hours 里人是提问者，spec 里人是追问者，autoplan 里人是决策者，review 里人是审查者——但**在任何环节，人的判断都是不可替代的**。
@@ -178,6 +179,7 @@ office-hours → spec → autoplan → build → review → qa → ship → retr
 - 所有用户可控文本渲染到页面上时，是否经过了转义处理？
 - 权限判断是否严格基于服务端数据（从 `req.session` 中读取），没有任何前端可伪造的字段？
 - 有没有 API 密钥、密码、Token 硬编码在代码中？
+- **数据完整性核验（本课必查）**：是否已运行 `CHECKSUMS.sha256` 校验，确认 `labs/lab-datasets/` 下冻结的测试集与政策语料未被篡改或由 coding agent 私自重写？
 - 越权检查：换个账号登录，能不能访问或操作不属于自己的数据？
 - 跨用户信息泄露：A 用户能不能通过修改请求参数看到 B 用户的订单或信息？
 
@@ -225,7 +227,7 @@ office-hours → spec → autoplan → build → review → qa → ship → retr
 
 **交叉验证原则**：每个权限检查点都要做“两遍”——一遍在浏览器里看 UI 是否做了隐藏，一遍用 curl 直接调 API 看后端是否真的返回了 401/403。只验证前者就判定通过是常见的“假安全”陷阱。
 
-**产出物**：一份 qa-report.md，包含：测试环境、测试场景及结果（通过/失败/备注）、发现的问题（含复现步骤）、总体通过判定
+**产出物**：一份 qa-report.md（含测试环境、场景及结果、发现的问题、总体通过判定），以及供实操六（第 17 章）汇聚评审的标准 **`eval_summary.json`**（字段契约见 [`lab-datasets/README.md`](lab-datasets/README.md)）。
 
 **常见错误**：
 
@@ -278,8 +280,8 @@ office-hours → spec → autoplan → build → review → qa → ship → retr
 - [ ] office-hours：需求本身的合理性确认了
 - [ ] spec：失败模式覆盖了、硬边界明确了、数据模型清晰了
 - [ ] autoplan：所有两可决策都有人拍板了、结论更新到 spec 了
-- [ ] 施工：按 spec 顺序实现了、每个模块测试通过了
-- [ ] review：第一遍致命检查跑完了、Fix List 分级了、有总体结论
-- [ ] qa：正常路径和异常路径都测了、权限用 curl 交叉验证了
+- [ ] build：按 spec 顺序实现了、每个模块测试通过了
+- [ ] review：第一遍致命检查跑完了、`CHECKSUMS.sha256` 校验通过了、Fix List 分级了、有总体结论
+- [ ] qa：正常路径和异常路径都测了、权限用 curl 交叉验证了、`eval_summary.json` 已导出
 - [ ] ship：版本号更新了、CHANGELOG 写了、README 同步了、代码提交了
 - [ ] retro：好的做法记录了、具体摩擦记录了、改进行动项明确了
