@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实操六 · 综合证据评审工作台 | FDE-102</title>
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('fde102_theme');
+    if(!t) t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    document.documentElement.dataset.theme=t;
+  }catch(e){}
+})();
+</script>
+<style>
+  :root{
+    --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    --font-mono:"Cascadia Mono","Consolas","SFMono-Regular","Courier New",monospace;
+    --bg:#f7f6f2; --bg2:#ffffff; --bg3:#eef1f5; --sunken:#eceff4;
+    --th-bg:#eef2f7; --tr-hover:#f4f7fb;
+    --line:#dce2ea; --line2:#bcc8d6;
+    --ink:#0f1822; --ink2:#364657; --tb-ink:#223040; --mute:#5b6b7c;
+    --blue:#0d5ea6; --blue-h:#094b86; --blue-d:#8abbe5; --blue-bg:rgba(13,94,166,.09); --blue-bd:rgba(13,94,166,.26); --blue-ink:#ffffff;
+    --green:#186f43; --green-h:#145c37; --green-bg:rgba(24,111,67,.09); --green-bd:rgba(24,111,67,.28); --green-ink:#ffffff;
+    --amber:#924d04; --amber-h:#783f03; --amber-bg:rgba(146,77,4,.09); --amber-bd:rgba(146,77,4,.28); --amber-ink:#ffffff;
+    --grid-line:rgba(13,94,166,.04);
+    --card:var(--bg2); --surface:var(--bg3); --border:var(--line); --border-strong:var(--line2);
+    --code-bg:var(--sunken); --code-ink:#2b3b4e; --code-border:var(--line);
+    --topbar-bg:rgba(247,246,242,.94);
+    --tb-btn-bg:#ffffff; --tb-btn-bd:var(--line); --tb-btn-ink:#364657;
+    --toast-bg:#0f1822; --toast-ink:#e6ecf3; --toast-bd:#1f2b3b;
+    --shadow:0 1px 3px rgba(15,24,34,.05),0 1px 2px rgba(15,24,34,.03);
+    --radius:10px;
+  }
+  [data-theme="dark"]{
+    --bg:#0c1118; --bg2:#111924; --bg3:#16202d; --sunken:#0a0f16;
+    --th-bg:#16202d; --tr-hover:rgba(95,176,214,.08);
+    --line:#1f2b3b; --line2:#2b3b51;
+    --ink:#e6ecf3; --ink2:#a9b5c3; --tb-ink:#c6d2df; --mute:#6c7a8c;
+    --blue:#5fb0d6; --blue-h:#7cc2e2; --blue-d:#5fb0d6; --blue-bg:rgba(95,176,214,.12); --blue-bd:rgba(95,176,214,.32); --blue-ink:#0c1118;
+    --green:#7db38e; --green-h:#96c5a5; --green-bg:rgba(125,179,142,.12); --green-bd:rgba(125,179,142,.32); --green-ink:#0c1118;
+    --amber:#d6a04a; --amber-h:#e2b468; --amber-bg:rgba(214,160,74,.12); --amber-bd:rgba(214,160,74,.32); --amber-ink:#0c1118;
+    --grid-line:rgba(95,176,214,.04);
+    --code-bg:var(--sunken); --code-ink:#c6d2df; --code-border:var(--line);
+    --topbar-bg:rgba(12,17,24,.94);
+    --tb-btn-bg:#16202d; --tb-btn-bd:#2b3b51; --tb-btn-ink:#e6ecf3;
+    --toast-bg:#16202d; --toast-ink:#e6ecf3; --toast-bd:#2b3b51;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-sans);background-color:var(--bg);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:34px 34px;color:var(--ink);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  .topbar{position:sticky;top:0;z-index:50;background:var(--topbar-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 20px}
+  .topbar-in{max-width:1060px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .tb-dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex-shrink:0}
+  .tb-title{font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tb-link,.tb-btn{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--tb-btn-ink);text-decoration:none;background:var(--tb-btn-bg);border:1px solid var(--tb-btn-bd);padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s;white-space:nowrap}
+  .tb-link:hover,.tb-btn:hover{border-color:var(--blue);color:var(--blue)}
+  .tb-btn.danger:hover{border-color:var(--amber);color:var(--amber)}
+  .tb-sep{width:1px;height:16px;background:var(--line);margin:0 2px}
+  .save-pill{font-size:11.5px;color:var(--mute);padding:0 4px;white-space:nowrap}
+
+  .wrap{width:100%;max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px 34px;box-shadow:var(--shadow)}
+  .stage{display:none}
+  .stage.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--green);background:var(--green-bg);border:1px solid var(--green-bd);padding:3px 10px;border-radius:999px;letter-spacing:.3px;margin-bottom:12px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  h1{color:var(--ink);font-size:24px;font-weight:700;margin:0 0 8px;line-height:1.35}
+  .sub{color:var(--tb-ink);font-size:14.5px;line-height:1.78;margin-bottom:18px}
+  .sub code{font-family:var(--font-mono);font-size:12.5px;background:var(--sunken);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--blue)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--blue);color:var(--blue-ink);border:1px solid transparent;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+  .btn:hover{background:var(--blue-h)}
+  .btn.green{background:var(--green);color:var(--green-ink)}
+  .btn.green:hover{background:var(--green-h)}
+  .btn.ghost{background:var(--tb-btn-bg);border:1px solid var(--tb-btn-bd);color:var(--tb-btn-ink)}
+  .btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.small{padding:7px 13px;font-size:12.5px;border-radius:7px}
+  .center{text-align:center}
+  .foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 20px}
+  .tab{padding:10px 12px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;background:var(--tb-btn-bg);color:var(--tb-btn-ink);border:1px solid var(--tb-btn-bd);transition:all .15s;font-family:inherit;text-align:left}
+  .tab:hover{border-color:var(--blue);color:var(--blue)}
+  .tab.on{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+  .tab .tnum{display:block;font-size:10.5px;font-weight:500;opacity:.85}
+  .pane{display:none}
+  .pane.on{display:block;animation:fade .18s ease}
+
+  .sec-head{background:var(--blue-bg);border-left:3px solid var(--blue);border-radius:0 7px 7px 0;padding:13px 16px;margin-bottom:16px}
+  .sec-head b{color:var(--ink);font-size:15.5px}
+  .sec-head p{color:var(--tb-ink);font-size:13px;line-height:1.68;margin-top:4px}
+
+  .import-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--green-bg);border-left:3px solid var(--green);border-radius:0 7px 7px 0;padding:13px 16px;margin-bottom:16px}
+  .import-bar b{color:var(--ink);font-size:13.5px}
+  .import-bar p{color:var(--tb-ink);font-size:12.5px;margin-top:2px}
+  .ev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  .ev-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line2);border-radius:8px;padding:11px 13px;font-size:12.5px}
+  .ev-card.pass{border-top-color:var(--green)}
+  .ev-card.fail{border-top-color:var(--amber)}
+  .ev-card b{color:var(--ink);font-size:13px;display:block;margin-bottom:4px}
+  .ev-card .meta{color:var(--mute);line-height:1.6}
+  .ev-card .badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px}
+  .ev-card .badge.ok{background:var(--green-bg);color:var(--green)}
+  .ev-card .badge.warn{background:var(--amber-bg);color:var(--amber)}
+
+  .out-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+  .out-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .out-sub{font-size:12.5px;color:var(--mute);margin-bottom:12px}
+  label.lbl{display:block;font-size:12px;color:var(--tb-ink);font-weight:600;margin:12px 0 5px}
+  input[type=text],input[type=number],textarea,select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:7px;padding:8px 11px;font-size:13.5px;font-family:inherit;line-height:1.55}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+  textarea{resize:vertical;min-height:60px}
+  textarea.auto{min-height:74px}
+
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .row2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .metric label{font-size:11.5px;color:var(--mute);font-weight:600;display:block;margin-bottom:4px}
+
+  .tbl-wrap{overflow-x:auto}
+  .gate-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
+  .gate-tbl th{background:var(--th-bg);color:var(--ink);border:1px solid var(--line);padding:8px 9px;text-align:left;font-weight:700}
+  .gate-tbl td{border:1px solid var(--line);padding:7px 8px;vertical-align:top;background:var(--card)}
+  .gate-tbl td.name{font-weight:700;color:var(--ink);white-space:nowrap}
+  .gate-tbl td input,.gate-tbl td select{font-size:12px;padding:5px 7px}
+
+  .roi-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 6px}
+  .roi-tile{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:8px;padding:10px;text-align:center}
+  .roi-tile.ok{border-top-color:var(--green)}
+  .roi-tile.warn{border-top-color:var(--amber)}
+  .roi-tile span{display:block;font-size:11px;color:var(--mute);font-weight:600}
+  .roi-tile strong{display:block;font-size:17px;color:var(--ink);margin-top:3px;font-family:var(--font-mono)}
+
+  .qa-block{border:1px solid var(--line);border-radius:9px;margin-bottom:16px;overflow:hidden;background:var(--card)}
+  .qa-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;cursor:pointer;background:var(--surface);font-size:13.5px;font-weight:700;color:var(--ink)}
+  .qa-arrow{color:var(--mute);font-size:12px;transition:transform .2s}
+  .qa-block.open .qa-arrow{transform:rotate(90deg)}
+  .qa-body{display:none;padding:6px 16px 16px;border-top:1px solid var(--line)}
+  .qa-block.open .qa-body{display:block}
+  .qa-q{font-size:13px;font-weight:700;color:var(--ink);margin:10px 0 3px}
+  .qa-a{font-size:12.5px;color:var(--tb-ink);line-height:1.68;border-left:2px solid var(--line2);padding:2px 0 2px 11px}
+
+  .copied{color:var(--green);font-weight:700;font-size:13px;display:none;margin-left:8px}
+  .tip{color:var(--mute);font-size:13px;line-height:1.7;margin-top:10px;text-align:center}
+  .warn-inline{color:var(--amber);font-weight:700}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--toast-bd);padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:860px){
+    .tabs{grid-template-columns:repeat(2,1fr)}
+    .roi-summary{grid-template-columns:repeat(2,1fr)}
+    .ev-grid,.row3,.row4,.row2{grid-template-columns:1fr}
+    .card{padding:22px 16px}
+    .tb-sep{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-left">
+      <span class="tb-dot"></span>
+      <span class="tb-title">实操六 · 综合证据评审工作台</span>
+      <span class="save-pill" id="saveStatus"></span>
+    </div>
+    <div class="tb-links">
+      <a class="tb-link" href="../">← 返回首页</a>
+      <a class="tb-link" href="./">全部向导</a>
+      <span class="tb-sep"></span>
+      <button class="tb-btn" type="button" onclick="exportDraft()">导出草稿 JSON</button>
+      <button class="tb-btn" type="button" onclick="document.getElementById('importFile').click()">导入草稿 JSON</button>
+      <button class="tb-btn danger" type="button" onclick="clearDraft()">清空草稿</button>
+      <button class="tb-btn" type="button" id="themeBtn" onclick="toggleTheme()">暗色</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importDraft(this)">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="card">
+
+  <div class="stage on" id="s0">
+    <div class="eyebrow"><span class="dot"></span><span>实操六 · 第 17 章 · 全团队综合评审</span></div>
+    <h1>综合证据评审工作台</h1>
+    <p class="sub">
+      汇总<strong>实操二（分类器）/ 实操三（政策 RAG）/ 实操四（路由工作流）/ 实操五（协同 Agent）</strong>的全部证据：<br>
+      支持<strong>一键导入实操二~五 <code>eval_summary.json</code></strong>，内置 <strong>8 项 FDE 生产准入 Gate（第 15 章）</strong>、<strong>ROI 五口径算账器（第 16 章）</strong>、<strong>西岭最小业务本体</strong>及<strong>硅基流动 → 本地私有化回填方案</strong>。<br>
+      <span class="warn-inline">演示能跑 ≠ 生产能接管</span>——请用证据而非界面美观度做 Go / Conditional Go / Continue Pilot / No-Go 决策。
+    </p>
+    <div class="center" style="margin-top:20px">
+      <button class="btn" type="button" onclick="go('s1')">开始 → 导入证据并开始评审</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s1">
+    <div class="eyebrow"><span class="dot"></span><span>实操六 · 5 个工作区自由切换</span></div>
+    <h1>综合证据评审工作台</h1>
+    <div class="tabs">
+      <button class="tab on" type="button" data-p="p1" onclick="sw(this)"><span class="tnum">评审一</span>证据导入与两层验收</button>
+      <button class="tab" type="button" data-p="p2" onclick="sw(this)"><span class="tnum">评审二</span>8 项生产准入 Gate</button>
+      <button class="tab" type="button" data-p="p3" onclick="sw(this)"><span class="tnum">评审三</span>ROI 五口径与本体</button>
+      <button class="tab" type="button" data-p="p4" onclick="sw(this)"><span class="tnum">评审四</span>五项交付决策</button>
+      <button class="tab" type="button" data-p="p5" onclick="sw(this)"><span class="tnum">评审五</span>汇报稿与导出</button>
+    </div>
+
+    <!-- P1: 证据导入与两层验收 -->
+    <div class="pane on" id="p1">
+      <div class="sec-head">
+        <b>评审一：证据导入与两层验收</b>
+        <p>导入实操二~五各自生成的 <code>eval_summary.json</code>，系统会自动填充指标、样本量、SHA-256 状态与失败样本（导入后仍可人工修订）。</p>
+      </div>
+
+      <div class="import-bar">
+        <div>
+          <b>一键导入实操二~五 <code>eval_summary.json</code>（支持多选）</b>
+          <p>可同时选择 1~4 个 <code>eval_summary.json</code>，按 <code>lab</code> 字段（<code>lab2 / lab3 / lab4 / lab5</code>）自动匹配填入。</p>
+        </div>
+        <div>
+          <button class="btn green small" type="button" onclick="document.getElementById('evalFiles').click()">选择 JSON 文件导入</button>
+          <input type="file" id="evalFiles" accept=".json,application/json" multiple style="display:none" onchange="importEvalSummaries(this)">
+        </div>
+      </div>
+
+      <div class="ev-grid" id="evalCards"></div>
+
+      <div class="out-box">
+        <div class="out-title">输出物 1：实操二~五两层验收表</div>
+        <label class="lbl">实操二 · 场景 A 分类器</label>
+        <div class="row3">
+          <div class="metric"><label>满足度</label><select id="a2_st"><option>✅ 满足</option><option>⚠️ 部分满足</option><option>❌ 未满足</option></select></div>
+          <div class="metric" style="grid-column:span 2"><label>指标摘要 / SHA-256 / 失败样本与差距</label><input type="text" id="a2_rs" placeholder="可手动填写或由 eval_summary.json 自动填充"></div>
+        </div>
+        <label class="lbl">实操三 · 场景 B 政策 RAG</label>
+        <div class="row3">
+          <div class="metric"><label>满足度</label><select id="a3_st"><option>✅ 满足</option><option>⚠️ 部分满足</option><option>❌ 未满足</option></select></div>
+          <div class="metric" style="grid-column:span 2"><label>指标摘要 / SHA-256 / 失败样本与差距</label><input type="text" id="a3_rs" placeholder="答案准确率、溯源率、4 条必拒答率……"></div>
+        </div>
+        <label class="lbl">实操四 · 场景 C 路由工作流</label>
+        <div class="row3">
+          <div class="metric"><label>满足度</label><select id="a4_st"><option>✅ 满足</option><option>⚠️ 部分满足</option><option>❌ 未满足</option></select></div>
+          <div class="metric" style="grid-column:span 2"><label>指标摘要 / SHA-256 / 失败样本与差距</label><input type="text" id="a4_rs" placeholder="路由正确率、敏感零漏判、注入拦截……"></div>
+        </div>
+        <label class="lbl">实操五 · 综合协同 Agent（第二层闭环）</label>
+        <div class="row3">
+          <div class="metric"><label>满足度</label><select id="a5_st"><option>✅ 满足</option><option>⚠️ 部分满足</option><option>❌ 未满足</option></select></div>
+          <div class="metric" style="grid-column:span 2"><label>轨迹差异 / interrupt 恢复 / Trace 证据</label><input type="text" id="a5_rs" placeholder="6 条轨迹是否不同、真暂停恢复、JSONL Trace……"></div>
+        </div>
+        <label class="lbl">硅基流动 → 本地私有化回填方案（合规必答，对应第 14 章）</label>
+        <textarea id="a_backfill" class="auto" placeholder="说明演示期为何可用公网硅基流动（仅虚构/教学数据），以及真实上线如何通过 OpenAI 兼容端点切换至本地私有化/信创昇腾算力栈，需过哪五项切换 Gate。"></textarea>
+      </div>
+    </div>
+
+    <!-- P2: 8 项生产准入 Gate -->
+    <div class="pane" id="p2">
+      <div class="sec-head">
+        <b>评审二：8 项 FDE 生产准入 Gate（第 15 章）</b>
+        <p>每项 Gate 必须填写状态、客户现场证据、未关闭风险与责任人。允许“未通过”或“返回 Prototype / Discovery”，严禁掩盖风险。</p>
+      </div>
+      <div class="out-box">
+        <div class="tbl-wrap">
+          <table class="gate-tbl">
+            <thead><tr><th style="width:104px">Gate</th><th style="width:130px">当前状态</th><th>现场证据</th><th>未关闭风险与动作</th><th style="width:96px">责任人</th></tr></thead>
+            <tbody id="gateBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- P3: ROI 五口径与本体 -->
+    <div class="pane" id="p3">
+      <div class="sec-head">
+        <b>评审三：ROI 五口径算账器 &amp; 西岭最小业务本体（第 16 章）</b>
+        <p>五个财务口径分开算，不要混着叫 ROI；所有输入参数标明来源（已实测 / 客户确认 / 教学假设 / 待验证）。</p>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">ROI 五口径互动算账器（单位：元 / 天 / 分钟）</div>
+        <div class="out-sub">年度价值 = 效率 + 质量 + 收入 + 风险避免；年净收益 = 年度价值 − 年增量运营成本；TCO = 建设 + 运行 + 维护 + 人工审核成本（首年）。</div>
+        <div class="row4">
+          <div class="metric"><label>日均诉求量（件）</label><input type="number" id="roi_vol" value="2000" min="0"></div>
+          <div class="metric"><label>年运行天数</label><input type="number" id="roi_days" value="250" min="0"></div>
+          <div class="metric"><label>AI 覆盖比例（%）</label><input type="number" id="roi_cov" value="60" min="0" max="100"></div>
+          <div class="metric"><label>每件省时（分钟）</label><input type="number" id="roi_min" value="1.5" step="0.1" min="0"></div>
+          <div class="metric"><label>单位时薪（元/小时）</label><input type="number" id="roi_wage" value="40" min="0"></div>
+          <div class="metric"><label>其他年收益（质量/风险等，万元）</label><input type="number" id="roi_other" value="0" step="1" min="0"></div>
+          <div class="metric"><label>一次性建设投入（万元）</label><input type="number" id="roi_capex" value="25" step="1" min="0"></div>
+          <div class="metric"><label>年运营增量+维护+人工成本（万元）</label><input type="number" id="roi_opex" value="12" step="1" min="0"></div>
+        </div>
+        <div class="roi-summary">
+          <div class="roi-tile"><span>① 年度价值</span><strong id="out_val">0 万</strong></div>
+          <div class="roi-tile ok"><span>② 年净收益</span><strong id="out_net">0 万</strong></div>
+          <div class="roi-tile"><span>③ 首年 TCO</span><strong id="out_tco">0 万</strong></div>
+          <div class="roi-tile ok"><span>④ 首年 ROI</span><strong id="out_roi">0%</strong></div>
+          <div class="roi-tile warn"><span>⑤ 投资回收期</span><strong id="out_pay">—</strong></div>
+        </div>
+        <label class="lbl">参数来源与保守 / 基准 / 乐观区间备注</label>
+        <input type="text" id="roi_note" placeholder="如：以上为教学假设初始值；上线后 4 周用真实运营数据复核锁定口径">
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">西岭最小业务本体与四层能力回注（第 16 章 16.4）</div>
+        <div class="out-sub">内容层不回注；经第二场景验证的语义层（对象/属性/关系/状态）、动作层与治理层才可沉淀为平台能力。</div>
+        <div class="row2">
+          <div class="metric"><label>核心对象（市民诉求 / 政策文件 / 条款 / 责任部门 / 工单 / 审核任务）</label><textarea id="ont_obj" placeholder="哪些对象属性换个政务客户依然成立？"></textarea></div>
+          <div class="metric"><label>关系、状态与动作治理</label><textarea id="ont_rel" placeholder="诉求→依据→条款、工单→分派→部门、触发→人工审核；谁批准/如何追责？"></textarea></div>
+        </div>
+        <label class="lbl">四层能力回注清单（候选能力 | 层次 | 去掉什么客户专属 | 第二场景验证 | 维护人）</label>
+        <textarea id="reinject_list" class="auto" placeholder="例：search_policy 工具契约 | 工具/动作层 | 去掉西岭 5 份政策文本 | 某区人社局问答 | 平台组张三"></textarea>
+      </div>
+    </div>
+
+    <!-- P4: 五项交付决策 -->
+    <div class="pane" id="p4">
+      <div class="sec-head">
+        <b>评审四：五项交付决策</b>
+        <p>状态：<code>Go / Conditional Go / Continue Pilot / No-Go</code>。每项写清：依据证据 / 剩余风险 / 补齐责任人 / 下一 Gate。</p>
+      </div>
+      <div class="out-box">
+        <label class="lbl">实操二 · 场景 A 分类器</label>
+        <textarea id="d_2" class="auto" placeholder="决策：___&#10;依据证据：___&#10;剩余风险：___&#10;责任人 / 下一 Gate：___"></textarea>
+        <label class="lbl">实操三 · 场景 B 政策 RAG</label>
+        <textarea id="d_3" class="auto" placeholder="同上格式"></textarea>
+        <label class="lbl">实操四 · 场景 C 路由工作流</label>
+        <textarea id="d_4" class="auto" placeholder="同上格式"></textarea>
+        <label class="lbl">实操五 · 综合协同 Agent</label>
+        <textarea id="d_5" class="auto" placeholder="同上格式"></textarea>
+        <label class="lbl">整体项目决策</label>
+        <textarea id="d_all" class="auto" placeholder="同上格式"></textarea>
+      </div>
+    </div>
+
+    <!-- P5: 汇报稿与导出 -->
+    <div class="pane" id="p5">
+      <div class="sec-head">
+        <b>评审五：10 段决策层汇报稿与导出</b>
+        <p>面对陈主任讲价值与可汇报性，面对市数据局讲合规与“硅基流动验证 → 本地回填”，导出完整 Markdown 成果包。</p>
+      </div>
+      <div class="qa-block" id="qa5">
+        <div class="qa-head" onclick="this.parentElement.classList.toggle('open')"><span>10 段汇报结构参考</span><span class="qa-arrow">▶</span></div>
+        <div class="qa-body">
+          <div class="qa-q">1 封面与目标 · 2 总结论（五项决策） · 3 场景 A 分类器 · 4 场景 B 政策 RAG · 5 场景 C 路由工作流</div>
+          <div class="qa-a">用业务指标与证据摘要说话，避免术语堆砌。</div>
+          <div class="qa-q">6 实操五协同 Agent 现场演示 · 7 8 项生产准入 Gate 现状 · 8 硅基流动→本地回填方案 · 9 ROI 五口径与本体回注 · 10 下一步资源请求</div>
+          <div class="qa-a">至少现场演示两条 Agent 轨迹（政策带来源 / 追问或敏感真暂停），并给出明确下一步 Gate 时间点。</div>
+        </div>
+      </div>
+      <div class="out-box">
+        <label class="lbl">10 段决策层汇报要点</label>
+        <textarea id="c_rep" class="auto" style="min-height:110px" placeholder="按 1~10 段逐行写出核心结论、证据与决策请求……"></textarea>
+        <label class="lbl">现场演示轨迹记录（至少两条）</label>
+        <textarea id="c_traj" class="auto" placeholder="轨迹 1（政策带来源）：输入 / 工具 / 依据 / 结论&#10;轨迹 2（追问续跑或敏感真暂停）：输入 / 暂停点 / 人工动作 / 恢复结果"></textarea>
+        <label class="lbl">讲演三句话（5 分钟收尾）</label>
+        <textarea id="c_talk" class="auto" placeholder="① 两层验收结论与最大差距&#10;② 最先铺的公路（回注能力）&#10;③ 整体决策与下一步请求"></textarea>
+      </div>
+      <div class="center" style="margin:18px 0 6px">
+        <button class="btn green" type="button" onclick="exportAll()">导出全部评审成果（.md）</button>
+        <span class="copied" id="copied">已导出 ✓</span>
+      </div>
+      <p class="tip">导出文件为 <code>实操六-综合评审成果.md</code>，包含导入的实操二~五指标摘要、8 项 Gate、ROI 五口径、最小本体、五项决策与汇报稿。</p>
+      <div class="foot">
+        <button class="btn ghost" type="button" onclick="go('s0')">回到开头</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'fde102_wizard_lab6';
+const THEME_KEY = 'fde102_theme';
+
+const GATES = [
+  ['data', '数据接入'], ['integ', '系统集成'], ['perm', '权限责任'], ['fallback', '异常兜底'],
+  ['trace', '过程追溯'], ['rollback', '发布回退'], ['handover', '客户接管'], ['reinject', '回注准备']
+];
+const FIELD_IDS = [
+  'a2_st','a2_rs','a3_st','a3_rs','a4_st','a4_rs','a5_st','a5_rs','a_backfill',
+  'roi_vol','roi_days','roi_cov','roi_min','roi_wage','roi_other','roi_capex','roi_opex','roi_note',
+  'ont_obj','ont_rel','reinject_list',
+  'd_2','d_3','d_4','d_5','d_all',
+  'c_rep','c_traj','c_talk'
+];
+
+let stage = 's0', activePane = 'p1';
+let evalSummaries = {}; // { lab2: {...}, lab3: {...}, lab4: {...}, lab5: {...} }
+let gateData = {};
+
+function updateThemeBtn(){ const btn = document.getElementById('themeBtn'); if(btn) btn.textContent = document.documentElement.dataset.theme === 'dark' ? '亮色' : '暗色'; }
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; try{ localStorage.setItem(THEME_KEY, next); }catch(e){} updateThemeBtn();
+}
+let toastTimer = null;
+function showToast(msg){
+  const el = document.getElementById('toast'); if(!el) return;
+  el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=> el.classList.remove('show'), 2200);
+}
+function setSaveStatus(text){ const el = document.getElementById('saveStatus'); if(el) el.textContent = text; }
+
+function buildGates(){
+  const tbody = document.getElementById('gateBody');
+  tbody.innerHTML = '';
+  GATES.forEach(([k, label])=>{
+    const d = gateData[k] || {st:'待评审', ev:'', risk:'', owner:''};
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="name">${label}</td>
+      <td><select data-g="${k}" data-f="st">
+        <option>待评审</option><option>通过</option><option>有条件通过</option>
+        <option>继续试点</option><option>返回 Prototype</option><option>返回 Discovery</option><option>停止</option>
+      </select></td>
+      <td><input type="text" data-g="${k}" data-f="ev" placeholder="现场证据"></td>
+      <td><input type="text" data-g="${k}" data-f="risk" placeholder="未关闭风险/降级动作"></td>
+      <td><input type="text" data-g="${k}" data-f="owner" placeholder="责任人"></td>`;
+    tr.querySelector('select').value = d.st || '待评审';
+    tr.querySelector('[data-f="ev"]').value = d.ev || '';
+    tr.querySelector('[data-f="risk"]').value = d.risk || '';
+    tr.querySelector('[data-f="owner"]').value = d.owner || '';
+    tr.querySelectorAll('select,input').forEach(el=>{
+      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', ()=>{
+        if(!gateData[k]) gateData[k] = {st:'待评审', ev:'', risk:'', owner:''};
+        gateData[k][el.dataset.f] = el.value;
+        saveState();
+      });
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function renderEvalCards(){
+  const box = document.getElementById('evalCards');
+  box.innerHTML = '';
+  const labs = [
+    ['lab2', '实操二 · 分类器'], ['lab3', '实操三 · 政策 RAG'],
+    ['lab4', '实操四 · 路由工作流'], ['lab5', '实操五 · 协同 Agent']
+  ];
+  labs.forEach(([key, title])=>{
+    const d = evalSummaries[key];
+    const div = document.createElement('div');
+    if(!d){
+      div.className = 'ev-card';
+      div.innerHTML = `<b>${title}</b><div class="meta">尚未导入 <code>eval_summary.json</code></div>`;
+    } else {
+      const ok = !!d.passed_dod;
+      const metrics = d.metrics ? Object.entries(d.metrics).map(([mk,mv])=>`${mk}: ${mv}`).join(' / ') : '无';
+      const failed = Array.isArray(d.failed_cases) ? d.failed_cases.length : 0;
+      div.className = 'ev-card ' + (ok ? 'pass' : 'fail');
+      div.innerHTML = `<b>${title}<span class="badge ${ok?'ok':'warn'}">${ok?'DoD 通过':'待补强'}</span></b>
+        <div class="meta">
+          模型：${d.chat_model || '—'}${d.embedding_model ? ' + ' + d.embedding_model : ''}（${d.provider || '—'}）<br>
+          样本：${d.sample_count ?? '—'} 条 · SHA-256：${d.dataset_sha256_verified ? '✓ 已校验' : '✗ 未校验'} · 失败样本：${failed}<br>
+          指标：${metrics}
+        </div>`;
+    }
+    box.appendChild(div);
+  });
+}
+
+function importEvalSummaries(input){
+  const files = Array.from(input.files || []);
+  if(!files.length) return;
+  let loaded = 0, skipped = 0;
+  Promise.all(files.map(file => new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const obj = JSON.parse(reader.result);
+        const lab = (obj && obj.lab || '').toLowerCase();
+        if(['lab2','lab3','lab4','lab5'].includes(lab)){
+          evalSummaries[lab] = obj;
+          // 同步填充可编辑验收字段
+          const num = lab.slice(3);
+          const stEl = document.getElementById('a' + num + '_st');
+          const rsEl = document.getElementById('a' + num + '_rs');
+          if(stEl) stEl.value = obj.passed_dod ? '✅ 满足' : '⚠️ 部分满足';
+          if(rsEl){
+            const m = obj.metrics ? Object.entries(obj.metrics).map(([k,v])=>`${k}=${v}`).join(', ') : '';
+            const fc = Array.isArray(obj.failed_cases) ? obj.failed_cases.map(x=>x.id).join(',') : '';
+            rsEl.value = `[已导入] 样本 ${obj.sample_count??'—'} | SHA-256:${obj.dataset_sha256_verified?'通过':'未过'} | ${m}${fc?' | 失败ID:'+fc:''}`;
+          }
+          loaded++;
+        } else skipped++;
+      }catch(e){ skipped++; }
+      resolve();
+    };
+    reader.readAsText(file, 'utf-8');
+  }))).then(()=>{
+    renderEvalCards();
+    saveState();
+    showToast(`已导入 ${loaded} 个 eval_summary.json${skipped ? `（跳过 ${skipped} 个无效文件）` : ''}`);
+    input.value = '';
+  });
+}
+
+function calcROI(){
+  const n = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+  const effWan = (n('roi_vol') * n('roi_days') * (n('roi_cov')/100) * (n('roi_min')/60) * n('roi_wage')) / 10000;
+  const totalVal = effWan + n('roi_other');
+  const opex = n('roi_opex');
+  const capex = n('roi_capex');
+  const net = totalVal - opex;
+  const tco = capex + opex;
+  const roi = tco > 0 ? ((net - capex) / tco * 100) : 0;
+  const payback = net > 0 ? (capex / (net / 12)) : null;
+
+  document.getElementById('out_val').textContent = totalVal.toFixed(1) + ' 万';
+  document.getElementById('out_net').textContent = net.toFixed(1) + ' 万';
+  document.getElementById('out_tco').textContent = tco.toFixed(1) + ' 万';
+  document.getElementById('out_roi').textContent = roi.toFixed(0) + '%';
+  document.getElementById('out_pay').textContent = payback !== null ? payback.toFixed(1) + ' 个月' : '无法回收';
+}
+
+function collectFields(){
+  const out = {};
+  FIELD_IDS.forEach(id=>{ const el = document.getElementById(id); if(el) out[id] = el.value; });
+  return out;
+}
+function applyFields(data){
+  if(!data || typeof data !== 'object') return;
+  FIELD_IDS.forEach(id=>{ const el = document.getElementById(id); if(el && data[id] !== undefined) el.value = data[id]; });
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: 1, wizard: 'lab6', stage, activePane,
+      fields: collectFields(), evalSummaries, gateData, updatedAt: new Date().toISOString()
+    }));
+    const now = new Date(); setSaveStatus(`已自动保存 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY); if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(data && typeof data === 'object'){
+      if(data.fields) applyFields(data.fields);
+      if(data.evalSummaries && typeof data.evalSummaries === 'object') evalSummaries = data.evalSummaries;
+      if(data.gateData && typeof data.gateData === 'object') gateData = data.gateData;
+      if(typeof data.stage === 'string' && document.getElementById(data.stage)) stage = data.stage;
+      if(typeof data.activePane === 'string' && document.getElementById(data.activePane)) activePane = data.activePane;
+      return true;
+    }
+  }catch(e){} return false;
+}
+function exportDraft(){
+  const payload = { version: 1, wizard: 'lab6', exportedAt: new Date().toISOString(), stage, activePane, fields: collectFields(), evalSummaries, gateData };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fde102-lab6-draft.json'; a.click(); URL.revokeObjectURL(a.href);
+  showToast('已导出草稿 JSON');
+}
+function importDraft(input){
+  const file = input.files && input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result); if(!data || typeof data.fields !== 'object') throw new Error('invalid');
+      applyFields(data.fields);
+      evalSummaries = data.evalSummaries || {};
+      gateData = data.gateData || {};
+      renderEvalCards(); buildGates(); calcROI();
+      if(typeof data.activePane === 'string' && document.getElementById(data.activePane)) activatePane(data.activePane);
+      go((typeof data.stage === 'string' && document.getElementById(data.stage)) ? data.stage : 's1');
+      saveState(); showToast('已导入草稿并恢复进度');
+    }catch(e){ alert('草稿文件格式无效，请选择从本工作台导出的 JSON 文件。'); }
+    input.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+}
+function clearDraft(){
+  if(!confirm('确定要清空实操六工作台的全部已填内容吗？此操作不可撤销。')) return;
+  evalSummaries = {}; gateData = {};
+  FIELD_IDS.forEach(id=>{
+    const el = document.getElementById(id); if(!el) return;
+    if(el.tagName === 'SELECT') el.selectedIndex = 0;
+    else if(!id.startsWith('roi_') || id === 'roi_note') el.value = '';
+  });
+  stage = 's0'; activePane = 'p1';
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  setSaveStatus(''); renderEvalCards(); buildGates(); calcROI(); activatePane('p1'); go('s0'); showToast('草稿已清空');
+}
+function activatePane(paneId){
+  activePane = paneId;
+  document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('on', t.dataset.p === paneId));
+  document.querySelectorAll('.pane').forEach(p=> p.classList.toggle('on', p.id === paneId));
+}
+function sw(el){ activatePane(el.dataset.p); saveState(); }
+function go(id){
+  if(!document.getElementById(id)) return;
+  stage = id; document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on'); window.scrollTo({top:0,behavior:'smooth'}); saveState();
+}
+function V(id){ const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function exportAll(){
+  let md = `# 实操六 · 综合证据评审成果\n\n> 导出时间 ${new Date().toLocaleString('zh-CN')}\n\n`;
+  md += `## 一、实操二~五两层验收表\n\n| 实操 | 满足度 | 证据摘要 / 差距 |\n|---|---|---|\n`;
+  md += `| 实操二 分类器 | ${V('a2_st')} | ${V('a2_rs')||'—'} |\n`;
+  md += `| 实操三 政策 RAG | ${V('a3_st')} | ${V('a3_rs')||'—'} |\n`;
+  md += `| 实操四 路由工作流 | ${V('a4_st')} | ${V('a4_rs')||'—'} |\n`;
+  md += `| 实操五 协同 Agent | ${V('a5_st')} | ${V('a5_rs')||'—'} |\n\n`;
+  md += `### 硅基流动 → 本地私有化回填方案\n${V('a_backfill')||'（未填写）'}\n\n`;
+
+  md += `## 二、8 项 FDE 生产准入 Gate（第 15 章）\n\n| Gate | 状态 | 现场证据 | 未关闭风险与动作 | 责任人 |\n|---|---|---|---|---|\n`;
+  GATES.forEach(([k, label])=>{
+    const d = gateData[k] || {};
+    md += `| ${label} | ${d.st||'待评审'} | ${d.ev||'—'} | ${d.risk||'—'} | ${d.owner||'—'} |\n`;
+  });
+
+  md += `\n## 三、ROI 五口径与最小业务本体（第 16 章）\n\n`;
+  md += `- 年度价值：${document.getElementById('out_val').textContent}\n`;
+  md += `- 年净收益：${document.getElementById('out_net').textContent}\n`;
+  md += `- 首年 TCO：${document.getElementById('out_tco').textContent}\n`;
+  md += `- 首年 ROI：${document.getElementById('out_roi').textContent}\n`;
+  md += `- 投资回收期：${document.getElementById('out_pay').textContent}\n`;
+  md += `- 参数来源备注：${V('roi_note')||'（未填写）'}\n\n`;
+  md += `### 西岭最小业务本体\n- 核心对象：${V('ont_obj')||'（未填写）'}\n- 关系与治理：${V('ont_rel')||'（未填写）'}\n\n`;
+  md += `### 四层能力回注清单\n${V('reinject_list')||'（未填写）'}\n\n`;
+
+  md += `## 四、五项交付决策\n\n`;
+  md += `### 实操二 分类器\n${V('d_2')||'（未填写）'}\n\n`;
+  md += `### 实操三 政策 RAG\n${V('d_3')||'（未填写）'}\n\n`;
+  md += `### 实操四 路由工作流\n${V('d_4')||'（未填写）'}\n\n`;
+  md += `### 实操五 协同 Agent\n${V('d_5')||'（未填写）'}\n\n`;
+  md += `### 整体项目\n${V('d_all')||'（未填写）'}\n\n`;
+
+  md += `## 五、决策层汇报稿与演示轨迹\n\n${V('c_rep')||'（未填写）'}\n\n`;
+  md += `### 现场演示轨迹\n${V('c_traj')||'（未填写）'}\n\n`;
+  md += `### 讲演三句话\n${V('c_talk')||'（未填写）'}\n`;
+
+  const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '实操六-综合评审成果.md'; a.click(); URL.revokeObjectURL(a.href);
+  const c = document.getElementById('copied'); c.style.display = 'inline'; setTimeout(()=> c.style.display = 'none', 2000);
+  showToast('已导出 实操六-综合评审成果.md');
+}
+
+FIELD_IDS.forEach(id=>{
+  const el = document.getElementById(id); if(!el) return;
+  el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', ()=>{
+    if(id.startsWith('roi_') && id !== 'roi_note') calcROI();
+    saveState();
+  });
+});
+
+updateThemeBtn();
+if(loadState()){ setSaveStatus('已恢复本地草稿'); activatePane(activePane); document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on')); document.getElementById(stage).classList.add('on'); }
+renderEvalCards();
+buildGates();
+calcROI();
+</script>
+</body>
+</html>

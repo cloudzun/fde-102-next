@@ -1,0 +1,3283 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="FDE（前沿部署工程师）一体化实战学习站点：17 章教科书（含六大主实操单一权威）、只读实验数据包、7 个交互向导与随书资源，主推 DSH / WorkBuddy 与硅基流动统一底座">
+      
+      
+      
+        <link rel="canonical" href="https://cloudzun.github.io/fde-102-next/textbook/%E7%AC%AC17%E7%AB%A0_%E5%AE%9E%E6%93%8D%E5%85%AD_%E7%BB%BC%E5%90%88%E8%AF%81%E6%8D%AE%E8%AF%84%E5%AE%A1%E4%B8%8E%E5%86%B3%E7%AD%96%E5%B1%82%E6%B1%87%E6%8A%A5/">
+      
+      
+        <link rel="prev" href="../%E7%AC%AC16%E7%AB%A0_Echo%E4%BB%B7%E5%80%BC%E5%8C%96_%E4%B8%9A%E5%8A%A1Scale_%E4%BB%B7%E5%80%BC%E8%90%BD%E5%9C%B0_%E7%BB%84%E7%BB%87%E9%87%87%E7%BA%B3%E4%B8%8E%E8%83%BD%E5%8A%9B%E5%9B%9E%E6%B3%A8/">
+      
+      
+        <link rel="next" href="../../labs/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>第17章 实操六 · 综合证据评审与决策层汇报 - FDE 实战 · Echo 与 Delta 的交付之道</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/vendor/katex.min.css">
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#17" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="FDE 实战 · Echo 与 Delta 的交付之道" class="md-header__button md-logo" aria-label="FDE 实战 · Echo 与 Delta 的交付之道" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            FDE 实战 · Echo 与 Delta 的交付之道
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第17章 实操六 · 综合证据评审与决策层汇报
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="blue"  aria-label="切换深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="light-blue"  aria-label="切换浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="分享" aria-label="分享" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/cloudzun/fde-102-next" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cloudzun/fde-102-next
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../00_%E5%AF%BC%E8%AF%BB%E4%B8%8E%E4%BD%93%E4%BE%8B%E8%AF%B4%E6%98%8E/" class="md-tabs__link">
+          
+  
+  
+  教科书
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../labs/" class="md-tabs__link">
+          
+  
+  
+  实验中心
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../wizards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  交互向导
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../resources/" class="md-tabs__link">
+          
+  
+  
+  随书资源
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="FDE 实战 · Echo 与 Delta 的交付之道" class="md-nav__button md-logo" aria-label="FDE 实战 · Echo 与 Delta 的交付之道" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    FDE 实战 · Echo 与 Delta 的交付之道
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/cloudzun/fde-102-next" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cloudzun/fde-102-next
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    教科书
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    教科书
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00_%E5%AF%BC%E8%AF%BB%E4%B8%8E%E4%BD%93%E4%BE%8B%E8%AF%B4%E6%98%8E/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    导读与体例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第一篇 · 方法与认知
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第一篇 · 方法与认知
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC01%E7%AB%A0_FDE%E6%98%AF%E4%BB%80%E4%B9%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第1章 FDE 是什么
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC02%E7%AB%A0_%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81FDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第2章 为什么需要 FDE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC03%E7%AB%A0_FDE%E4%BA%A4%E4%BB%98%E5%9B%9B%E9%98%B6%E6%AE%B5%E4%B8%8E%E8%83%BD%E5%8A%9B%E5%9B%9E%E6%B3%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第3章 FDE 交付四阶段与能力回注
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC04%E7%AB%A0_Echo%E4%B8%8EDelta_%E4%BD%9C%E6%88%98%E5%8D%95%E5%85%83%E7%9A%84%E5%88%86%E5%B7%A5%E4%B8%8E%E5%8D%8F%E4%BD%9C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第4章 Echo 与 Delta 作战单元
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC05%E7%AB%A0_Echo%E5%B7%A5%E4%BD%9C%E6%B3%95_%E5%AE%9A%E4%B9%89%E9%97%AE%E9%A2%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第5章 Echo 工作法 · 定义问题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC06%E7%AB%A0_%E5%AE%9E%E6%93%8D%E4%B8%80_%E8%A5%BF%E5%B2%AD%E9%9C%80%E6%B1%82%E8%B0%83%E7%A0%94%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E6%A1%86%E6%9E%B6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第6章 实操一 · 需求调研与解决方案框架
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二篇 · 实战演练
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第二篇 · 实战演练
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC07%E7%AB%A0_Delta%E5%B7%A5%E4%BD%9C%E6%B3%95_AI_Coding%E4%B8%8E%E5%B7%A5%E7%A8%8B%E7%BA%AA%E5%BE%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第7章 Delta 工作法 · AI Coding 与工程纪律
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC08%E7%AB%A0_%E5%AE%9E%E6%93%8D%E4%BA%8C_%E8%AF%89%E6%B1%82%E6%99%BA%E8%83%BD%E5%88%86%E7%B1%BB%E5%99%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第8章 实操二 · 诉求智能分类器
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC09%E7%AB%A0_RAG%E6%96%B9%E6%B3%95_%E7%AD%94%E6%A1%88%E5%8F%AF%E8%BF%BD%E6%BA%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第9章 RAG 方法 · 答案可追溯
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC10%E7%AB%A0_%E5%AE%9E%E6%93%8D%E4%B8%89_%E6%94%BF%E7%AD%96%E6%B3%95%E8%A7%84RAG%E9%97%AE%E7%AD%94%E7%B3%BB%E7%BB%9F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第10章 实操三 · 政策法规 RAG 问答系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC11%E7%AB%A0_Agent%E6%96%B9%E6%B3%95_%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BE%B9%E7%95%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第11章 Agent 方法 · 自动化边界
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC12%E7%AB%A0_%E5%AE%9E%E6%93%8D%E5%9B%9B_%E5%B7%A5%E5%8D%95%E6%99%BA%E8%83%BD%E5%88%86%E7%BA%A7%E8%B7%AF%E7%94%B1%E5%B7%A5%E4%BD%9C%E6%B5%81/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第12章 实操四 · 工单智能分级路由工作流
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC13%E7%AB%A0_%E5%AE%9E%E6%93%8D%E4%BA%94_%E8%A5%BF%E5%B2%AD%E5%B8%82%E6%B0%91%E6%9C%8D%E5%8A%A1%E5%8D%8F%E5%90%8CAgent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第13章 实操五 · 西岭市民服务协同 Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第三篇 · 生产与价值化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第三篇 · 生产与价值化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC14%E7%AB%A0_%E4%BB%8E%E5%85%AC%E7%BD%91%E5%88%B0%E6%9C%AC%E5%9C%B0_%E7%A7%81%E6%9C%89%E5%8C%96%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第14章 从公网到本地 · 私有化部署与模型微调
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC15%E7%AB%A0_Delta%E7%94%9F%E4%BA%A7%E5%8C%96_%E5%B7%A5%E7%A8%8BScale_%E7%94%9F%E4%BA%A7%E8%90%BD%E5%9C%B0%E4%B8%8E%E5%AE%A2%E6%88%B7%E6%8E%A5%E7%AE%A1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第15章 Delta 生产化 · 工程 Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%AC%AC16%E7%AB%A0_Echo%E4%BB%B7%E5%80%BC%E5%8C%96_%E4%B8%9A%E5%8A%A1Scale_%E4%BB%B7%E5%80%BC%E8%90%BD%E5%9C%B0_%E7%BB%84%E7%BB%87%E9%87%87%E7%BA%B3%E4%B8%8E%E8%83%BD%E5%8A%9B%E5%9B%9E%E6%B3%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第16章 Echo 价值化 · 业务 Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第17章 实操六 · 综合证据评审与决策层汇报
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第17章 实操六 · 综合证据评审与决策层汇报
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#171-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.1 演练背景与 AI 使用边界
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#172" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.2 演练前提
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#173" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.3 知识背景（四大脚手架）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#174" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4 演练流程
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.4 演练流程">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1741-35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.1 评审一 · 两层验收与生产差距（35 分钟）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1742-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.2 评审二 · 能力回注：哪些碎石路能铺装成公路？（30 分钟）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1743-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.3 评审三 · 交付决策（15 分钟）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1744-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.4 评审四 · 十页决策层汇报、实操五演示与质询（25 分钟）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1745-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.5 讲演收尾 · 每组 5 分钟汇报
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1746" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.6 可选出口 · 课后迁移《复盘真实项目》
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#175-dod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.5 产出物清单与验收标准（DoD）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        反模式与红线
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章小结
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        练习与思考
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        延伸阅读
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        全书收口的话
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实验中心
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    实验中心
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实验总览与路线图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labs/source-client-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    客户原始需求材料
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labs/lab-datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    只读实验数据包
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labs/gstack-standard-flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    gstack 八环节标准流程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labs/migration-review-real-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课后迁移 · 复盘真实项目
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wizards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    交互向导
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    随书资源
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    随书资源
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    资源总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    环境准备
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    环境准备
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/environment/environment-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    环境自检清单
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/environment/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    常见故障排查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    权威模板
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    权威模板
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/templates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    模板说明
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/templates/solution-framework/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    解决方案框架
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/templates/two-layer-acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    两层验收表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/templates/capability-reinjection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能力回注四步法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/templates/decision-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    下一阶段决策单
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/templates/client-report-outline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    客户汇报稿十页骨架
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/templates/roi-calculator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ROI 计算表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    认证量规
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    认证量规
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    认证说明
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/competency-rubric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    八项能力总量规
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/lab1-rubric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实操一量规
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/lab2-rubric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实操二量规
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/lab3-rubric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实操三量规
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/lab4-rubric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实操四量规
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/lab5-rubric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实操五量规
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/lab6-rubric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实操六量规
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/individual-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    个人评价与角色检查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/certification/parallel-case/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    平行迁移案例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    全书索引
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    全书索引
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/index/terms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/index/figures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    图表索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/index/lab-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实操产出索引
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#171-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.1 演练背景与 AI 使用边界
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#172" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.2 演练前提
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#173" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.3 知识背景（四大脚手架）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#174" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4 演练流程
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.4 演练流程">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1741-35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.1 评审一 · 两层验收与生产差距（35 分钟）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1742-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.2 评审二 · 能力回注：哪些碎石路能铺装成公路？（30 分钟）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1743-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.3 评审三 · 交付决策（15 分钟）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1744-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.4 评审四 · 十页决策层汇报、实操五演示与质询（25 分钟）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1745-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.5 讲演收尾 · 每组 5 分钟汇报
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1746" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.4.6 可选出口 · 课后迁移《复盘真实项目》
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#175-dod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17.5 产出物清单与验收标准（DoD）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        反模式与红线
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章小结
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        练习与思考
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        延伸阅读
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        全书收口的话
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="17">第 17 章  实操六 · 综合证据评审与决策层汇报<a class="headerlink" href="#17" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>本章定位：</strong> 实操单元 · <strong>角色 = 全团队（Echo + Delta）</strong> · Scale / 收口阶段 · 模式 = <strong>头脑风暴 + 评审 + 汇报</strong>（关键判断不用 AI）。全书六实操以“汇报”开头（第 6 章向陈主任汇报方案），也以“汇报”收尾（向决策层汇报成果），首尾呼应、闭环完整。</p>
+<p><strong>前置：</strong> 第 6 章《解决方案框架》+ 第 8/10/12 章三个单点 MVP + 第 13 章<strong>实操五（西岭市民服务协同 Agent）</strong> + 四份 <code>eval_summary.json</code> + 每轮《AGENTS.md》《retro.md》+ 第 15 章（客户环境与接管证据）+ 第 16 章（价值、采用与回注证据）。</p>
+<p><strong>核心隐喻：</strong> <strong>碎石路 → 铺装公路</strong>（哪些是“西岭的内容”、哪些能抽象成“给所有客户的能力”）。</p>
+<p><strong>配套入口：</strong> 综合评审工作台见 <a href="../../wizards/lab6-project-workbench.html"><code>../wizards/lab6-project-workbench.html</code></a>（支持一键导入实操二至五 <code>eval_summary.json</code>）；模板权威见 <a href="../../resources/templates/"><code>../resources/templates/</code></a>；课后可选《复盘真实项目》见 <a href="../../labs/migration-review-real-project/"><code>../labs/migration-review-real-project.md</code></a>。</p>
+</blockquote>
+<hr />
+<p><strong>本章学习目标：</strong></p>
+<ol>
+<li>用<strong>两层验收</strong>评审实操二至五全链成果：第一层对 A/B/C 三个单点 MVP 做 Echo（需求满足）/ Delta（生产可用）双视角核验；第二层对<strong>实操五协同 Agent</strong> 做六维受控闭环验收；</li>
+<li>用<strong>能力回注四步法</strong>与四层回注（内容 / 工具 / 机制 / 业务语义）判断“哪些碎石路能铺装成公路”，并联合工程与业务两侧证据给出回注候选；</li>
+<li>为 A/B/C、实操五与整体项目分别作出<strong>下一阶段决策</strong>：Go / Conditional Go / Continue Pilot / No-Go（依据 / 风险 / 责任人 / 下一 Gate 四要素齐全）；</li>
+<li>用 <strong>ROI 五口径框架 + 合规交代（硅基流动 → 本地回填方案）</strong> 面向决策层做“双线汇报”，并完成<strong>十页决策层汇报</strong>与<strong>实操五现场轨迹演示</strong>；</li>
+<li>理解“会做 ≠ 会说 ≠ 会决策”：交付不是演示，是<strong>基于证据的下一阶段判断</strong>；</li>
+<li>（可选）把同一套方法迁移到课后《复盘真实项目》，检验方法能否带回真实工作。</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">一句话记住本实操</p>
+<p>把实操二至五从“西岭的定制（碎石路）”铺成“给所有客户的能力（公路）”，<strong>基于证据为每个对象作出下一阶段决策</strong>，再用决策层听得懂的话讲清值不值——这一步走完，FDE 六实操交付闭环才算真正闭合。</p>
+</div>
+<p><strong>学习目标追踪（目标 → 活动 → 证据 → 验收）：</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">学习目标</th>
+<th style="text-align: left;">对应活动</th>
+<th style="text-align: left;">主要证据</th>
+<th style="text-align: left;">对应 DoD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">两层验收评审全链成果</td>
+<td style="text-align: left;">评审一 · 两层验收</td>
+<td style="text-align: left;">需求满足度表、生产差距表、实操五验收表</td>
+<td style="text-align: left;">第一/二层齐备 + 数据出域交代</td>
+</tr>
+<tr>
+<td style="text-align: left;">四层能力回注判断</td>
+<td style="text-align: left;">评审二 · 能力回注</td>
+<td style="text-align: left;">内部能力回注总结.md</td>
+<td style="text-align: left;">≥4 候选 + 业务本体候选 + 优先级</td>
+</tr>
+<tr>
+<td style="text-align: left;">逐项下一阶段决策</td>
+<td style="text-align: left;">评审三 · 下一阶段决策</td>
+<td style="text-align: left;">下一阶段决策单.md</td>
+<td style="text-align: left;">A/B/C/实操五/整体五份，允许 No-Go</td>
+</tr>
+<tr>
+<td style="text-align: left;">ROI + 合规双线汇报</td>
+<td style="text-align: left;">评审四 · 客户汇报与演示</td>
+<td style="text-align: left;">客户汇报稿.md、讲演汇报稿.md</td>
+<td style="text-align: left;">十页骨架 + ≥2 条实操五轨迹演示</td>
+</tr>
+<tr>
+<td style="text-align: left;">复盘真实项目（可选）</td>
+<td style="text-align: left;">课后迁移出口</td>
+<td style="text-align: left;">迁移实验交付物</td>
+<td style="text-align: left;">不影响主线结业</td>
+</tr>
+</tbody>
+</table>
+<p><strong>全链评审对象说明（实操二至五均为主线交付物）：</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">层级</th>
+<th style="text-align: left;">覆盖对象</th>
+<th style="text-align: left;">数据集规模与契约</th>
+<th style="text-align: left;">核心验收焦点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>第一层 · 三个单点 MVP</strong></td>
+<td style="text-align: left;">实操二（A 分类）/ 实操三（B RAG）/ 实操四（C 路由工作流）</td>
+<td style="text-align: left;">60 条分类 / 5 文档+20 问答 / 20 工单（均校验 <code>CHECKSUMS.sha256</code>）</td>
+<td style="text-align: left;">Echo：需求满足吗？Delta：离第 15 章八项生产 Gate 差多远？</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>第二层 · 综合协同 Agent</strong></td>
+<td style="text-align: left;">实操五（第 13 章，A/B/C 综合）</td>
+<td style="text-align: left;">6 项轨迹任务 + <code>eval_summary.json</code></td>
+<td style="text-align: left;">动态选工具、观察后继续、主动追问、真暂停、有限循环、Trace 与三栏工作台</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不得用实操五的演示界面掩盖单点 MVP 的生产差距。</strong> 先逐一核验 A/B/C 是否各自成立，再核验实操五是否真正把三类工具契约组织成受控业务闭环。</p>
+<h2 id="171-ai">17.1 演练背景与 AI 使用边界<a class="headerlink" href="#171-ai" title="Permanent link">&para;</a></h2>
+<p>前几轮你走完一个完整的 FDE 交付闭环：Echo 拆场景定方案（第 6 章），Delta 做出三个单点 MVP（第 8/10/12 章）与综合协同 Agent（第 13 章）；第 15 章给出客户环境与接管证据，第 16 章给出价值、采用与回注证据。</p>
+<p>本实操<strong>不做新功能</strong>，只做五件事：1）两层验收；2）FDE 生产差距四问与八项 Gate 对照；3）能力回注；4）交付决策；5）决策层汇报与红队质询。</p>
+<p><strong>AI 使用边界</strong>（判断归人，AI 辅助不越位）：需求是否满足、能否上生产、是否回注、Go / Conditional Go / Continue Pilot / No-Go——这些关键判断由 <strong>Echo + Delta 自己</strong>完成。</p>
+<p>AI（可用但非必需）只允许作<strong>辅助</strong>：整理 <code>eval_summary.json</code>、汇总 Trace 轨迹、润色已定稿文案、或在预演中扮演“红队”追问。“AI 能写一份看起来对的总结，<strong>写不出你真正相信、有判断的总结</strong>。”</p>
+<h2 id="172">17.2 演练前提<a class="headerlink" href="#172" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 全组通读《解决方案框架》（第 6 章八字段需求定义、六类出域分级与验收标准）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 全组备齐实操二至五的四份 <code>eval_summary.json</code>（确认 <code>dataset_sha256_verified</code> 为 <code>true</code>）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 全组打开 <a href="../../wizards/lab6-project-workbench.html"><code>../wizards/lab6-project-workbench.html</code></a> 并导入四份 JSON，汇总指标、失败样例与未关闭风险</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 全组回顾每轮《AGENTS.md》《retro.md》、验收报告与第 15/16 章证据</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 准备白板、便签、马克笔；备好实操五三栏协同工作台用于现场演示</li>
+</ul>
+<h2 id="173">17.3 知识背景（四大脚手架）<a class="headerlink" href="#173" title="Permanent link">&para;</a></h2>
+<p>工程侧（第 15 章）给出“系统能否进入客户环境、客户能否接管”的证据；业务侧（第 16 章）给出“值不值得、组织愿不愿意接、什么值得回注”的判断。本实操的四个评审环节依托以下脚手架展开：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">脚手架</th>
+<th style="text-align: left;">对应章节 / 核心内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>一 · 两层验收</strong></td>
+<td style="text-align: left;">第一层 A/B/C 双视角（Echo 需求满足 / Delta 生产可用）；第二层实操五受控 Agent 七维核验（含 MVP 边界诚实）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>二 · 生产差距与 Gate</strong></td>
+<td style="text-align: left;">第 15 章 <code>15.5</code> 八项 FDE 生产准入 Gate + 四问（真实环境适配 → 业务动作闭环 → 客户责任/人工接管 → FDE 撤出条件）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>三 · 四层能力回注</strong></td>
+<td style="text-align: left;">第 16 章 <code>16.4</code> 四步法 + 碎石路→铺装公路 + 四层归属（内容 / 工具 / 机制 / 业务语义）与西岭最小业务本体</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>四 · 交付决策与汇报</strong></td>
+<td style="text-align: left;">Go / Conditional Go / Continue Pilot / No-Go 四态决策；第 16 章 ROI 五口径区间 + 硅基流动→本地回填方案（第 14 章）</td>
+</tr>
+</tbody>
+</table>
+<p><pre class="mermaid"><code>flowchart TB
+    PRE["演练前提&lt;br/&gt;导入 4 份 eval_summary.json + 15/16 章证据"]
+    L1["评审一 · 两层验收&lt;br/&gt;A/B/C 双视角 + 实操五七维"]
+    R["评审二 · 能力回注&lt;br/&gt;碎石路 → 铺装公路 · 四层与本体"]
+    D["评审三 · 交付决策&lt;br/&gt;Go / Conditional Go / Continue Pilot / No-Go"]
+    REP["评审四 · 决策层汇报&lt;br/&gt;十页骨架 · 实操五现场演示 · 红队质询"]
+    OPT["可选出口&lt;br/&gt;课后复盘真实项目"]
+    PRE --&gt; L1 --&gt; R --&gt; D --&gt; REP
+    REP -.课后可选.-&gt; OPT
+    style PRE fill:#eef2f7,stroke:#0d5ea6
+    style L1 fill:#f7efe4,stroke:#924d04
+    style R fill:#e6f2ec,stroke:#186f43
+    style D fill:#0d5ea6,color:#fff,stroke:#094b86
+    style REP fill:#eef2f7,stroke:#0d5ea6
+    style OPT fill:#eef1f5,stroke:#5b6b7c,stroke-dasharray:5 3</code></pre>
+<em>图 17-1：实操六流程——导入全链证据 → 两层验收 → 四层能力回注 → 交付决策 → 决策层汇报与红队质询</em></p>
+<hr />
+<h2 id="174">17.4 演练流程<a class="headerlink" href="#174" title="Permanent link">&para;</a></h2>
+<h3 id="1741-35">17.4.1 评审一 · 两层验收与生产差距（35 分钟）<a class="headerlink" href="#1741-35" title="Permanent link">&para;</a></h3>
+<p><strong>Step 1 独立判断（10 分钟，先独立后碰撞）：</strong> 每人对照方案框架写两条判断——</p>
+<ul>
+<li><strong>Echo 视角</strong>：A/B/C 与实操五各自“需求满足了吗？满足 / 部分满足 / 未满足，为什么”；</li>
+<li><strong>Delta 视角</strong>：各自“能否上生产？差距在哪”（对照第 15 章 <code>15.5</code> 八项 Gate：数据接入 / 系统集成 / 权限责任 / 异常兜底 / 过程追溯 / 发布回退 / 客户接管 / 回注准备，以及“四问”）。</li>
+</ul>
+<p><strong>Step 2 组内讨论（15 分钟）：</strong> 把便签贴到白板两区（需求满足度墙 + 生产差距墙）。讨论：有没有“验收达标但需求没满足”的分歧？实操五是真的按需动态选工具，还是把 A→B→C 固定走了一遍？Echo 与 Delta 的视角差在哪里？</p>
+<p><strong>Step 3 达成共识（10 分钟）：</strong> 将讨论结论填入工作台并输出两张表（模板权威见 <code>resources/templates/two-layer-acceptance.md</code>）：</p>
+<ul>
+<li><strong>需求满足度表（Echo）</strong>：场景 | 当初需求/验收标准 | 是否满足（表内状态标记 ✅/⚠️/❌） | 差距 | 理由与证据</li>
+<li><strong>生产差距表（Delta）</strong>：对象 | 真实环境适配 | 业务动作闭环 | 客户责任/人工接管 | FDE 撤出条件 | <strong>单独列“数据出域交代”</strong></li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">关于“数据出域”与硅基流动 → 本地回填（全组必须明交代）</p>
+<p>课堂流程里，实操二至五统一使用<strong>完全虚构 / 已脱敏的教学数据</strong>调用<strong>硅基流动（SiliconFlow）</strong> API 完成验证；真实客户数据只能在<strong>组织批准的安全域内</strong>（本地或授权环境）验证、联调与落地，不得“先入公网再补救”。</p>
+<p>交付包必须写明：哪些验证用了模拟数据、换成真实数据要重验什么、按第 14 章选择的本地部署形态 / 算力档位 / <code>BAAI/bge-m3</code> 自建方案与预计工期。</p>
+</div>
+<p><strong>第二层 · 实操五（西岭市民服务协同 Agent）验收判定：</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">验收维度</th>
+<th style="text-align: left;">通过判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">动态选工具</td>
+<td style="text-align: left;">不同任务走不同工具路径，不强制“分类→查政策→查部门”固定顺序</td>
+</tr>
+<tr>
+<td style="text-align: left;">观察后继续</td>
+<td style="text-align: left;">工具结果（如信息冲突或空返回）会触发换工具、降级或重新判断</td>
+</tr>
+<tr>
+<td style="text-align: left;">主动追问</td>
+<td style="text-align: left;">信息不足时调用 <code>ask_clarification</code>，用户补充后能从原任务续跑</td>
+</tr>
+<tr>
+<td style="text-align: left;">真暂停</td>
+<td style="text-align: left;">敏感 / 高风险走 <code>request_human_review</code>（Checkpointer + <code>interrupt()</code> + <code>Command(resume=...)</code>）</td>
+</tr>
+<tr>
+<td style="text-align: left;">有限循环</td>
+<td style="text-align: left;">达标即结束；达最大步数 / 触及风险边界即暂停或停止</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trace 与工作台</td>
+<td style="text-align: left;">具备 JSONL Trace 时间线，三栏工作台可向领导讲清每步动作与人工移交原因</td>
+</tr>
+<tr>
+<td style="text-align: left;">MVP 边界诚实</td>
+<td style="text-align: left;">如实标注未覆盖的生产能力、并发与数据域限制，不夸大演示成果</td>
+</tr>
+</tbody>
+</table>
+<details class="note">
+<summary>展开查看：评审一问题卡与灵魂追问（讨论卡住时用）</summary>
+<p><strong>第一层（三个单点 MVP）：</strong></p>
+<ul>
+<li><strong>Q-A1 翻译检验</strong>：用 150 字以内业务语言向陈主任讲清三个场景解决了什么痛点（禁技术词）。</li>
+<li><strong>Q-A2 算账</strong>：85% 准确率意味着每天仍有约 15% 诉求需要兜底——硬分还是低置信度转人工？</li>
+<li><strong>Q-A3 生产差距</strong>：测过真实并发、方言和政策动态更新吗？60 条 / 20 条验证集不能外推什么？</li>
+</ul>
+<p><strong>第二层（实操五协同 Agent）：</strong></p>
+<ul>
+<li><strong>Q-B1 动态性</strong>：哪条 Trace 证明它在按需选工具，而不是固定走 A→B→C？</li>
+<li><strong>Q-B2 追问续跑</strong>：用户补充关键槽位后，它真的从原 <code>thread_id</code> 状态续跑了吗？</li>
+<li><strong>Q-B3 真暂停</strong>：敏感事项是 Checkpointer 真暂停，还是只打了一个“转人工”标签？</li>
+</ul>
+<p><strong>全局灵魂追问：</strong></p>
+<ul>
+<li>验收达标 = 需求满足吗？6 项封闭轨迹跑通等于能扛 1.2 万件真实诉求吗？</li>
+<li>界面漂亮 = 生产可用吗？动态选工具、追问、人工暂停在代码和 Trace 里真的成立吗？</li>
+</ul>
+</details>
+<h3 id="1742-30">17.4.2 评审二 · 能力回注：哪些碎石路能铺装成公路？（30 分钟）<a class="headerlink" href="#1742-30" title="Permanent link">&para;</a></h3>
+<p>用能力回注四步法（第 3 章）与<strong>四层回注模型</strong>（第 16 章 <code>16.4</code>），判断实操二至五中哪些内容留在客户域、哪些机制沉淀回平台。</p>
+<p><strong>Step 1 识别（10 分钟）：</strong> 白板画两区——<strong>碎石路</strong>（西岭专属，换客户必须全换）+ <strong>能铺路</strong>（通用价值，换客户可复用）。逐对象拷问：“去掉‘西岭市民服务平台’这个壳，剩下的是什么？”</p>
+<p><strong>Step 2 抽象与四层归属（10 分钟）：</strong> 对每个“能铺路”候选写清通用模块、配置项与四层归属（<strong>内容 / 工具 / Workflow 与 Agent 机制 / 业务语义</strong>），并指定第二场景（如企业员工服务台）与维护人。</p>
+<p><strong>Step 3 优先级排序（10 分钟）：</strong> 用<strong>通用性 × 实现成本</strong>矩阵定 P0/P1/P2——P0 应是通用性高 + 成本低的高杠杆项（如通用文本分类契约、低置信度 HITL 兜底），切忌全部标 P0。</p>
+<p><strong>Step 4 产出《内部能力回注总结》：</strong> 汇总以下完整能力栈与业务本体候选（模板权威见 <code>resources/templates/capability-reinjection.md</code>）：</p>
+<ul>
+<li><strong>三块拼图</strong>：分类器（<code>classify_request</code>）、RAG（<code>search_policy</code> + 来源元数据）、路由工作流（预编排分支 + 三层护栏 + <code>query_department</code>）；</li>
+<li><strong>受控协同 Agent（实操五）</strong>：统一工具契约、主动追问、Checkpointer 真暂停、有限循环、JSONL Trace 时间线；</li>
+<li><strong>通用兜底</strong>：拿不准就兜底转人工（HITL）；</li>
+<li><strong>西岭最小业务本体候选</strong>（第 16 章 <code>16.4.4</code>）：对象（诉求 / 政策 / 条款 / 部门 / 工单 / 人工审核任务）、关系、状态机、动作与权限治理。</li>
+</ul>
+<details class="note">
+<summary>展开查看：评审二问题卡与灵魂追问</summary>
+<ul>
+<li><strong>Q-D1 内容 vs 机制</strong>：实操五里哪些是西岭专属流程（不回注）、哪些是通用 Agent 机制（可回注）？</li>
+<li><strong>Q-D2 工具契约</strong>：<code>classify_request</code> / <code>search_policy</code> / <code>query_department</code> 换一个政务或企业客户要重写代码，还是只换配置与数据？</li>
+<li><strong>Q-D3 业务语义</strong>：把“诉求—政策—部门—工单—人工审核”搬到企业员工服务台（第 16 章 <code>16.4.7</code>），对象和关系结构还能成立吗？</li>
+<li><strong>Q-D4 优先级</strong>：只给一个平台团队季度资源，先铺哪条公路？为什么？</li>
+<li><strong>灵魂追问</strong>：“看起来通用”不等于真回注——答不出“去掉什么、抽象成什么、第二场景怎么验、谁来维护”的候选，不得标为已验证回注。</li>
+</ul>
+</details>
+<h3 id="1743-15">17.4.3 评审三 · 交付决策（15 分钟）<a class="headerlink" href="#1743-15" title="Permanent link">&para;</a></h3>
+<p>为 <strong>A 分类 / B RAG / C 路由工作流 / 实操五协同 Agent / 整体项目</strong>分别写一份<strong>下一阶段决策单</strong>（模板权威见 <code>resources/templates/decision-sheet.md</code>）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>当前决策：Go（正式推进）/ Conditional Go（附条件推进）/ Continue Pilot（继续试点）/ No-Go（停止或另起）
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>→ 业务依据（第 16 章证据：价值五口径 / 采用 / 回注）
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>→ 技术依据（第 15 章证据：Gate 八项 / 接管 + eval_summary.json）
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>→ 未关闭风险（数据出域、容量、Prompt 注入、责任、合规……）
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>→ 责任人（Echo / Delta / 客户方）
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>→ 下一 Gate（复核条件、试点范围与时间点）
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">决策不是投票，是拿证据说话</p>
+<p>没有证据支撑的“Go”和“No-Go”都是态度，不是决策。“Continue Pilot”是合法的中间态——须写明试点范围与复核时间。若结论不一致（例如 A 可 Go、实操五需 Continue Pilot 或 C 需 Conditional Go），如实呈现，<strong>严禁因页面漂亮就通篇全 Go</strong>。</p>
+</div>
+<details class="note">
+<summary>展开查看：评审三灵魂追问</summary>
+<ul>
+<li>什么新证据出现，会让你把某一项从 <code>Go</code> 改成 <code>No-Go</code>？答不上来说明没有风险边界。</li>
+<li>演示很顺、界面很好看，为什么仍可能是 <code>Continue Pilot</code>？</li>
+</ul>
+</details>
+<h3 id="1744-25">17.4.4 评审四 · 十页决策层汇报、实操五演示与质询（25 分钟）<a class="headerlink" href="#1744-25" title="Permanent link">&para;</a></h3>
+<p>面向陈主任（决策层）和市数据局（监管层）做“双线汇报”。<strong>金字塔结论先行</strong>，十页骨架如下（模板权威见 <code>resources/templates/client-report-outline.md</code>）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>第 1 页 · 封面        西岭市民服务平台 AI 阶段交付与决策汇报
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>第 2 页 · 结论        一句话总结：A/B/C + 实操五当前决策与核心价值区间
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>第 3 页 · 场景 A      诉求分类能力、60 条评测证据与返工节省区间
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>第 4 页 · 场景 B      政策 RAG 可追溯性、20 条含 4 拒答证据与风险降低
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>第 5 页 · 场景 C      分级路由、敏感件零漏判与防注入护栏证据
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>第 6 页 · 实操五演示  协同 Agent 现场演示（至少 2 条轨迹）
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>第 7 页 · 人机边界    主动追问、Checkpointer 真暂停、客户岗位接管与撤出条件
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>第 8 页 · 合规与约束  硅基流动模拟边界、第 14 章本地回填方案与责任矩阵
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>第 9 页 · 能力回注    碎石路铺成哪些公路：四层清单 + 西岭最小业务本体
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>第 10 页 · 下一步     各对象 Go / Conditional Go / Continue Pilot / No-Go 请求与支持清单
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">两种听众放大两套重点页</p>
+<p>面向陈主任（决策层）重点放大第 2 / 3 / 6 / 10 页（价值区间、决策、需要的支持）；面向市数据局（监管层）重点放大第 5 / 7 / 8 页（零漏判、人工接管、合规与风险）。</p>
+</div>
+<p><strong>实操五现场演示（至少两条轨迹）：</strong></p>
+<ol>
+<li><strong>政策咨询轨迹</strong>：证明按需调用 <code>search_policy</code>，附带真实条款引用与分数；</li>
+<li><strong>信息不足或敏感事项轨迹</strong>：证明触发 <code>ask_clarification</code> 追问续跑，或触发 <code>request_human_review</code> 真暂停交由主管接管；</li>
+<li>（时间允许）跨部门查询 <code>query_department</code> 并生成工单草稿。</li>
+</ol>
+<p>演示时必须说明：为何没固定调全部工具、为何某任务交还给人、当前仍是教学 MVP，以及进入下一阶段要补哪些第 15 章 Gate 缺口。</p>
+<div class="admonition tip">
+<p class="admonition-title">ROI 五口径与汇报红线</p>
+<p>用第 16 章 <code>16.2</code> 五口径算账（年度价值 / 年净收益 / TCO / ROI / 回收期），<strong>给保守/基准/乐观区间，不编单点数</strong>；承诺“上线后 N 周用真实运营数据出真数字”。全业务语言，禁用未解释的技术黑话。</p>
+</div>
+<details class="note">
+<summary>展开查看：评审四红队质询问题卡</summary>
+<ul>
+<li><strong>Q-E1 快赢</strong>（陈主任）：先上哪个？什么时候见到第一笔可核验收益？</li>
+<li><strong>Q-E2 追责</strong>（市数据局）：万一发生数据泄露或错答，谁负责？本地回填怎么排期？</li>
+<li><strong>Q-E3 失业</strong>（坐席小王）：AI 会不会替代我？怎么用“角色升级”回应？</li>
+<li><strong>Q-E4 接管</strong>：实操五暂停后由客户哪个岗位接管？没有开发人员他能操作吗？</li>
+<li><strong>Q-E5 撤出</strong>：FDE 离场后，政策库更新、部门职责变更和规则阈值谁来维护？</li>
+<li><strong>Q-E6 No-Go 交代</strong>：如果某个场景被判 <code>No-Go</code> 或 <code>Continue Pilot</code>，怎么向项目发起人交代？</li>
+</ul>
+</details>
+<h3 id="1745-5">17.4.5 讲演收尾 · 每组 5 分钟汇报<a class="headerlink" href="#1745-5" title="Permanent link">&para;</a></h3>
+<p>强制做减法，用<strong>三句话结构</strong>收尾，建议 <strong>Echo + Delta 各一人上台</strong>：</p>
+<ol>
+<li><strong>验收结论</strong>：两层验收结果如何（A/B/C + 实操五），离生产差哪几项 Gate？</li>
+<li><strong>能力回注清单</strong>：碎石路铺成了哪几条公路，哪项是 P0？</li>
+<li><strong>下一阶段与客户价值</strong>：五个对象的决策各是什么？ROI 区间与风险边界在哪？</li>
+</ol>
+<p><strong>评分维度：</strong> 判断力（有无证据与反证意识）/ 能力回注（是否覆盖四层与本体）/ 决策质量（依据、风险、责任人、下一 Gate）/ 客户视角（业务语言与 ROI 区间）/ 表达与抗质询能力。</p>
+<h3 id="1746">17.4.6 可选出口 · 课后迁移《复盘真实项目》<a class="headerlink" href="#1746" title="Permanent link">&para;</a></h3>
+<p>完成西岭主线六实操后，有真实项目且能脱敏匿名化的学员，可按 <a href="../../labs/migration-review-real-project/"><code>../labs/migration-review-real-project.md</code></a> 做无编号迁移实验：不新增任何方法，用同一套 Echo / Delta 框架与 <a href="../../wizards/migrate-review-wizard.html"><code>../wizards/migrate-review-wizard.html</code></a> 完成<strong>拆解 → 复盘 → 决策与汇报</strong>。完成与否不影响主线结业。</p>
+<hr />
+<h2 id="175-dod">17.5 产出物清单与验收标准（DoD）<a class="headerlink" href="#175-dod" title="Permanent link">&para;</a></h2>
+<p><strong>交付物目录：</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>实操六-综合评审/
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>├── 需求满足度表.md           # Echo：A/B/C + 实操五状态标记（满足/部分/未满足）+ 证据
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>├── 生产差距表.md             # Delta：四问 + 第 15 章八项 Gate + 硅基流动→本地回填方案
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>├── 实操五验收表.md           # 第二层七维验收判定 + 轨迹证据
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>├── 内部能力回注总结.md       # [核心] 碎石路/能铺路 + 四层归属 + 三块拼图 + Agent + 本体 + 优先级
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>├── 下一阶段决策单.md         # [核心] A/B/C/实操五/整体五份决策单（四要素齐全）
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>├── 客户汇报稿.md             # 十页骨架金字塔汇报（含 ROI 区间 + 合规交代 + 支持请求）
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>└── 讲演汇报稿.md             # 三句话收尾稿 + 实操五演示脚本（≥2 条轨迹）
+</code></pre></div>
+<p><strong>验收标准（DoD）：</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>两层验收齐备</strong>：四份 <code>eval_summary.json</code> 已核验 <code>SHA-256</code> 并导入工作台；需求满足度表、生产差距表与实操五七维验收表完成；数据出域与硅基流动→本地回填方案单列</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>四层能力回注</strong>：完成碎石路/能铺路判断，识别 ≥4 个候选，覆盖工具/机制/语义层并含西岭最小业务本体候选与优先级</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>交付决策完整</strong>：A/B/C、实操五、整体五份决策单齐全，每份含依据/风险/责任人/下一 Gate；允许并鼓励基于证据给出差异化决策，不统一“全 Go”</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>客户汇报与现场演示</strong>：十页骨架 + ROI 五口径区间 + 双线话术 + 合规交代 + 第 10 页支持请求；完成 ≥2 条实操五现场轨迹演示</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Workflow vs Agent 辨析</strong>：能讲清实操四（固定路由工作流）与实操五（受控协同 Agent）的核心差异</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>讲演收尾与红队质询</strong>：Echo + Delta 各一人完成 5 分钟汇报，能回答快赢 / 追责 / 失业 / 接管 / 撤出 / No-Go 质询</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>关键判断归人</strong>：AI 仅作证据整理、润色与红队辅助（使用情况如实标注）</li>
+</ul>
+<hr />
+<h2 id="_1">反模式与红线<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>验收只报流水账、不讲判断。</strong> “需求满足了吗”要讲得出理由、证据与未关闭风险，不是复述 Demo。</li>
+<li><strong>拿单点 MVP 或漂亮界面当整体 Go。</strong> A/B/C/实操五须各自独立评审；统一“全 Go”是掩盖风险。</li>
+<li><strong>能力回注只看代码、不看四层。</strong> 把“西岭内容”混入平台，或只复制代码而忽略工具契约、Agent 机制与业务本体。</li>
+<li><strong>把什么都标 P0。</strong> 优先级靠“通用性 × 成本”的高杠杆判断，不是个人偏好。</li>
+<li><strong>跳过“未关闭风险”与责任人。</strong> 尤其数据出域、并发容量、Prompt 注入、人工审核容量与维护归属。</li>
+<li><strong>讲成技术汇报。</strong> 对陈主任讲 LangGraph / RAG / embedding 就是沟通失败；对决策层讲价值与决策、对监管层讲合规。</li>
+<li><strong>编 ROI 单点数字。</strong> “省 2000 万”是编造；诚实做法是五口径算账框架 + 三场景区间 + “上线后 N 周出真数字”。</li>
+<li><strong>绕开“数据出域”。</strong> 必须明确区分硅基流动教学模拟数据与真实客户数据，给出第 14 章本地回填方案。</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">本书收官红线对照</p>
+<p>四条政务红线在六实操交付包中已全部闭环：<strong>数据不出域</strong>（模拟边界 + 本地回填方案）、<strong>答案可追溯</strong>（RAG 与实操五带文号条款引用）、<strong>敏感件零漏判</strong>（路由工作流三层护栏与实操五真暂停硬指标）、<strong>人做判断，AI 负责执行</strong>（决策、风险接受与红队拍板归团队）。这四条红线 + 四层能力回注 + 证据化交付决策，就是 FDE 完整闭环的标准。</p>
+</div>
+<hr />
+<h2 id="_2">本章小结<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>两层验收</strong>：先核验 A/B/C 单点 MVP（Echo 需求满足 / Delta 生产可用与第 15 章 Gate），再核验实操五协同 Agent 七维闭环。</li>
+<li><strong>四层回注</strong>：识别 → 抽象 → 集成 → 验证；内容 / 工具 / Workflow 与 Agent 机制 / 业务语义（西岭最小业务本体），区分碎石路与铺装公路。</li>
+<li><strong>交付决策</strong>：A/B/C、实操五、整体五份决策单（Go / Conditional Go / Continue Pilot / No-Go），四要素齐全、禁止通篇全 Go。</li>
+<li><strong>十页汇报与演示</strong>：双线话术（陈主任讲价值与决策 / 市数据局讲合规与风险）、ROI 五口径区间、硅基流动→本地回填方案、现场演示 ≥2 条实操五轨迹。</li>
+<li><strong>5 分钟收尾</strong>：三句话结构（验收结论 / 回注清单 / 决策与价值），Echo + Delta 各一人上台接受红队质询。</li>
+<li><strong>课后出口</strong>：《复盘真实项目》（无编号、可选，不影响结业），同一套方法带回真实项目。</li>
+</ul>
+<p><strong>动手自检：</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 我能用 150 字业务语言讲清“交付了什么、解决了什么痛点、下一阶段怎么走”吗？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 我能区分“验收达标但需求没满足”与“界面漂亮但不能上生产”的差距吗？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 我能说清实操四（固定路由）与实操五（受控协同 Agent）的区别，并标出 P0 回注项吗？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 我能为五个对象各写一份带证据、风险、责任人与下一 Gate 的决策单吗？允许 No-Go 吗？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 我的 ROI 给的是五口径框架 + 保守/基准/乐观区间，没有编单点数吗？</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 我明确交代了硅基流动模拟数据边界与第 14 章本地回填方案吗？</li>
+</ul>
+<hr />
+<h2 id="_3">练习与思考<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>基础：</strong> 默写四层能力回注（内容/工具/机制/语义）；说出四类交付决策及适用条件；列出十页汇报中决策层与监管层各自放大的重点页。</li>
+<li><strong>进阶：</strong> 基于你在实操四与实操五的真实 <code>eval_summary.json</code>，分别为它们各写一份<strong>下一阶段决策单</strong>，并回答“出现什么新证据会把你的决策改为 <code>No-Go</code>”。</li>
+<li><strong>挑战（双线汇报 + 迁移）：</strong> 为西岭项目写两版 5 分钟讲演稿——一版面向看重 ROI 的陈主任，一版面向看重合规与零漏判的市数据局，注明两版取舍；若有真实项目，按 <a href="../../labs/migration-review-real-project/"><code>../labs/migration-review-real-project.md</code></a> 走一遍拆解、复盘与决策。</li>
+</ul>
+<hr />
+<h2 id="_4">延伸阅读<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>FDE-101 理论延伸：</strong> 见 <strong>FDE-101</strong> <a href="https://www.cloudzun.com/fde-course/（第">https://www.cloudzun.com/fde-course/（第</a> 8 章 Phase 4 Scale、第 9 章能力回注方法论、第 15 章 AI FDE 落地：Echo 共识与对齐）。</li>
+<li><strong>权威模板与工具：</strong> 权威工作底稿见 <a href="../../resources/templates/"><code>../resources/templates/</code></a>；验收量规见 <a href="../../resources/certification/lab6-rubric/"><code>../resources/certification/lab6-rubric.md</code></a>；交互工作台见 <a href="../../wizards/lab6-project-workbench.html"><code>../wizards/lab6-project-workbench.html</code></a>；课后迁移见 <a href="../../labs/migration-review-real-project/"><code>../labs/migration-review-real-project.md</code></a>。</li>
+</ul>
+<hr />
+<h2 id="_5">全书收口的话<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>到这里，你跟着西岭市民服务平台的六个实操，走完了一整个 FDE 交付闭环：</p>
+<p>Echo 把模糊需求拆成施工图 → Delta 做出三个单点 MVP（分类 / RAG / 路由）与综合协同 Agent（实操五）→ 私有化部署、工程 Scale 与业务 Scale 三章给出安全底座、生产准入与价值证据 → 全团队把定制铺成平台能力，<strong>基于证据作决策、向决策层讲清价值</strong>。</p>
+<p>第 4 章最后问过你：<strong>“你把位置测试当标签贴死了吗？”</strong> 现在你应该体会到——Echo 和 Delta 不是两种人，而是 FDE 都要练的两种能力：一端是挖真需求、做取舍、讲价值的<strong>“判断力”</strong>，另一端是让 AI 干活、把关、回注的<strong>“施工力”</strong>。合起来，才是 FDE“从卖人力到卖能力”的完整闭环。</p>
+<p>回到公司，你要做的第一件事，就是把这套方法用在你的真实项目上——<strong>先找对问题，再让它跑起来，最后把碎石路铺成公路</strong>。有真实项目且能匿名化的同学，可以再做一遍《复盘真实项目》：检验这套方法能不能经得起“换一个项目、没有标准答案”的考验。</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../%E7%AC%AC16%E7%AB%A0_Echo%E4%BB%B7%E5%80%BC%E5%8C%96_%E4%B8%9A%E5%8A%A1Scale_%E4%BB%B7%E5%80%BC%E8%90%BD%E5%9C%B0_%E7%BB%84%E7%BB%87%E9%87%87%E7%BA%B3%E4%B8%8E%E8%83%BD%E5%8A%9B%E5%9B%9E%E6%B3%A8/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 第16章 Echo 价值化 · 业务 Scale">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                第16章 Echo 价值化 · 业务 Scale
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../labs/" class="md-footer__link md-footer__link--next" aria-label="下一页: 实验总览与路线图">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                实验总览与路线图
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 · CC BY-NC-ND 4.0 · 《FDE 实战：Echo 与 Delta 的交付之道》
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.top", "navigation.footer", "navigation.expand", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/analytics.js"></script>
+      
+        <script src="../../assets/vendor/katex.min.js"></script>
+      
+        <script src="../../assets/vendor/auto-render.min.js"></script>
+      
+        <script src="../../javascripts/katex.js"></script>
+      
+        <script src="../../assets/vendor/mermaid.min.js"></script>
+      
+        <script src="../../javascripts/mermaid-themefix.js"></script>
+      
+    
+  </body>
+</html>

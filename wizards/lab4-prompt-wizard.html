@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实操四 · 工单路由工作流启动提示词向导 | FDE-102</title>
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('fde102_theme');
+    if(!t) t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    document.documentElement.dataset.theme=t;
+  }catch(e){}
+})();
+</script>
+<style>
+  :root{
+    --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    --font-mono:"Cascadia Mono","Consolas","SFMono-Regular","Courier New",monospace;
+    --bg:#f7f6f2; --bg2:#ffffff; --bg3:#eef1f5; --sunken:#eceff4;
+    --th-bg:#eef2f7; --tr-hover:#f4f7fb;
+    --line:#dce2ea; --line2:#bcc8d6;
+    --ink:#0f1822; --ink2:#364657; --tb-ink:#223040; --mute:#5b6b7c;
+    --blue:#0d5ea6; --blue-h:#094b86; --blue-d:#8abbe5; --blue-bg:rgba(13,94,166,.09); --blue-bd:rgba(13,94,166,.26); --blue-ink:#ffffff;
+    --green:#186f43; --green-h:#145c37; --green-bg:rgba(24,111,67,.09); --green-bd:rgba(24,111,67,.28); --green-ink:#ffffff;
+    --amber:#924d04; --amber-h:#783f03; --amber-bg:rgba(146,77,4,.09); --amber-bd:rgba(146,77,4,.28); --amber-ink:#ffffff;
+    --grid-line:rgba(13,94,166,.04);
+    --card:var(--bg2); --surface:var(--bg3); --border:var(--line); --border-strong:var(--line2);
+    --code-bg:var(--sunken); --code-ink:#2b3b4e; --code-border:var(--line);
+    --topbar-bg:rgba(247,246,242,.94);
+    --tb-btn-bg:#ffffff; --tb-btn-bd:var(--line); --tb-btn-ink:#364657;
+    --toast-bg:#0f1822; --toast-ink:#e6ecf3; --toast-bd:#1f2b3b;
+    --shadow:0 1px 3px rgba(15,24,34,.05),0 1px 2px rgba(15,24,34,.03);
+    --radius:10px;
+  }
+  [data-theme="dark"]{
+    --bg:#0c1118; --bg2:#111924; --bg3:#16202d; --sunken:#0a0f16;
+    --th-bg:#16202d; --tr-hover:rgba(95,176,214,.08);
+    --line:#1f2b3b; --line2:#2b3b51;
+    --ink:#e6ecf3; --ink2:#a9b5c3; --tb-ink:#c6d2df; --mute:#6c7a8c;
+    --blue:#5fb0d6; --blue-h:#7cc2e2; --blue-d:#5fb0d6; --blue-bg:rgba(95,176,214,.12); --blue-bd:rgba(95,176,214,.32); --blue-ink:#0c1118;
+    --green:#7db38e; --green-h:#96c5a5; --green-bg:rgba(125,179,142,.12); --green-bd:rgba(125,179,142,.32); --green-ink:#0c1118;
+    --amber:#d6a04a; --amber-h:#e2b468; --amber-bg:rgba(214,160,74,.12); --amber-bd:rgba(214,160,74,.32); --amber-ink:#0c1118;
+    --grid-line:rgba(95,176,214,.04);
+    --code-bg:var(--sunken); --code-ink:#c6d2df; --code-border:var(--line);
+    --topbar-bg:rgba(12,17,24,.94);
+    --tb-btn-bg:#16202d; --tb-btn-bd:#2b3b51; --tb-btn-ink:#e6ecf3;
+    --toast-bg:#16202d; --toast-ink:#e6ecf3; --toast-bd:#2b3b51;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-sans);background-color:var(--bg);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:34px 34px;color:var(--ink);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  .topbar{position:sticky;top:0;z-index:50;background:var(--topbar-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 20px}
+  .topbar-in{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .tb-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);flex-shrink:0}
+  .tb-title{font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tb-link,.tb-btn{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--tb-btn-ink);text-decoration:none;background:var(--tb-btn-bg);border:1px solid var(--tb-btn-bd);padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s;white-space:nowrap}
+  .tb-link:hover,.tb-btn:hover{border-color:var(--blue);color:var(--blue)}
+  .tb-btn.danger:hover{border-color:var(--amber);color:var(--amber)}
+  .tb-sep{width:1px;height:16px;background:var(--line);margin:0 2px}
+  .save-pill{font-size:11.5px;color:var(--mute);padding:0 4px;white-space:nowrap}
+
+  .wrap{width:100%;max-width:920px;margin:0 auto;padding:24px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px 36px;box-shadow:var(--shadow)}
+  .stage{display:none}
+  .stage.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-bg);border:1px solid var(--blue-bd);padding:3px 10px;border-radius:999px;letter-spacing:.3px;margin-bottom:12px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+  h1{color:var(--ink);font-size:24px;font-weight:700;margin:0 0 8px;line-height:1.35}
+  .sub{color:var(--tb-ink);font-size:14.5px;line-height:1.78;margin-bottom:18px}
+  .sub code{font-family:var(--font-mono);font-size:12.5px;background:var(--sunken);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--blue)}
+  .meta-note{margin-top:12px;padding:11px 14px;border-radius:0 7px 7px 0;background:var(--blue-bg);border-left:3px solid var(--blue);color:var(--tb-ink);font-size:13px;line-height:1.7}
+
+  .prog{height:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;margin-bottom:20px;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0;transition:width .3s ease}
+  .qmeta{color:var(--amber);font-weight:700;font-size:12.5px;letter-spacing:.4px;margin-bottom:6px}
+  .qtext{color:var(--ink);font-size:18.5px;line-height:1.5;margin-bottom:10px;font-weight:700}
+  .qhelp{color:var(--tb-ink);font-size:13.5px;line-height:1.75;margin-bottom:18px;background:var(--blue-bg);border-left:3px solid var(--blue);padding:11px 14px;border-radius:0 7px 7px 0}
+
+  label.lbl{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-bottom:6px}
+  input[type=text],textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;line-height:1.65;transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+  textarea{resize:vertical}
+
+  .ref-toggle{margin-top:16px;border-top:1px dashed var(--line2);padding-top:12px}
+  .ref-toggle button{background:none;border:none;color:var(--blue);font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+  .ref-toggle button:hover{color:var(--blue-h)}
+  .ref-box{display:none;margin-top:8px;background:var(--amber-bg);border:none;border-left:3px solid var(--amber);border-radius:0 7px 7px 0;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--tb-ink);white-space:pre-wrap}
+  .ref-box.show{display:block}
+
+  .gstack-flow,.rag-flow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 14px;margin-bottom:16px}
+  .gs-nodes,.rag-steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+  .gs{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px 11px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.35;box-shadow:var(--shadow)}
+  .gs.hi{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+  .gs i{display:block;font-style:normal;font-size:11px;color:var(--mute);font-weight:500;margin-top:2px}
+  .gs.arrow,.rs.arrow{background:transparent;border:none;box-shadow:none;color:var(--amber);padding:0 1px;font-size:15px;font-weight:800}
+  .rs{background:var(--card);color:var(--tb-ink);border:1px solid var(--line2);border-radius:8px;padding:8px 11px;font-size:12px;text-align:center;line-height:1.35}
+  .rs b{display:block;color:var(--blue);font-size:12.5px}
+
+  .callout{background:var(--amber-bg);border:none;border-left:3px solid var(--amber);border-radius:0 7px 7px 0;padding:12px 16px;font-size:13.5px;line-height:1.72;color:var(--tb-ink);margin-top:12px}
+  .callout b{color:var(--ink)}
+  .callout code{font-family:var(--font-mono);font-size:12px;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--blue)}
+  .callout.info{background:var(--blue-bg);border-left-color:var(--blue)}
+  .callout.ok{background:var(--green-bg);border-left-color:var(--green)}
+
+  .install-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+  .install-box>b{color:var(--ink);font-size:14px;margin-bottom:8px;display:block}
+  .install-box p{font-size:13px;color:var(--tb-ink);margin:6px 0 8px;line-height:1.65}
+  .install-box code{font-family:var(--font-mono);font-size:12px;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--blue)}
+  .dl-link{display:inline-flex;align-items:center;gap:6px;margin:4px 6px 8px 0;padding:7px 13px;border-radius:8px;background:var(--blue);color:var(--blue-ink);text-decoration:none;font-size:12.5px;font-weight:700}
+  .dl-link:hover{background:var(--blue-h)}
+  .dl-link.ghost{background:var(--tb-btn-bg);color:var(--tb-btn-ink);border:1px solid var(--tb-btn-bd)}
+  .dl-link.ghost:hover{border-color:var(--blue);color:var(--blue)}
+
+  .host-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 14px}
+  .host-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:9px;padding:14px}
+  .host-card.alt{border-top-color:var(--green)}
+  .host-card h3{font-size:14.5px;color:var(--ink);margin-bottom:6px}
+  .host-card p{font-size:13px;color:var(--tb-ink);line-height:1.65}
+  .host-card code{font-family:var(--font-mono);font-size:12px;background:var(--sunken);padding:1px 5px;border-radius:4px;color:var(--blue)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--blue);color:var(--blue-ink);border:1px solid transparent;padding:11px 22px;border-radius:8px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s}
+  .btn:hover{background:var(--blue-h)}
+  .btn.ghost{background:var(--tb-btn-bg);border:1px solid var(--tb-btn-bd);color:var(--tb-btn-ink)}
+  .btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.small{padding:7px 14px;font-size:12.5px;border-radius:7px}
+  .center{text-align:center}
+  .foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  .gen-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .gen-tab{padding:6px 13px;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer;background:var(--tb-btn-bg);color:var(--tb-btn-ink);border:1px solid var(--tb-btn-bd);transition:all .15s}
+  .gen-tab:hover{border-color:var(--blue);color:var(--blue)}
+  .gen-tab.on{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+  .gen-box{background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;padding:15px 16px;font-family:var(--font-mono);font-size:12.5px;line-height:1.7;color:var(--code-ink);white-space:pre-wrap;word-break:break-word;max-height:460px;overflow-y:auto}
+  .gen-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .copied{color:var(--green);font-weight:700;font-size:13px;display:none}
+  .tip{color:var(--mute);font-size:13px;line-height:1.7;margin-top:16px;text-align:center}
+  .tip code{font-family:var(--font-mono);font-size:12px;background:var(--sunken);padding:1px 5px;border-radius:4px;color:var(--blue)}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--toast-bd);padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:640px){
+    .card{padding:22px 18px}
+    .host-grid{grid-template-columns:1fr}
+    .topbar{padding:8px 12px}
+    .tb-sep{display:none}
+    h1{font-size:20px}
+    .gen-actions .btn{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-left">
+      <span class="tb-dot"></span>
+      <span class="tb-title">实操四 · 工单路由工作流向导</span>
+      <span class="save-pill" id="saveStatus"></span>
+    </div>
+    <div class="tb-links">
+      <a class="tb-link" href="../">← 返回首页</a>
+      <a class="tb-link" href="./">全部向导</a>
+      <span class="tb-sep"></span>
+      <button class="tb-btn" type="button" onclick="exportDraft()">导出草稿 JSON</button>
+      <button class="tb-btn" type="button" onclick="document.getElementById('importFile').click()">导入草稿 JSON</button>
+      <button class="tb-btn danger" type="button" onclick="clearDraft()">清空草稿</button>
+      <button class="tb-btn" type="button" id="themeBtn" onclick="toggleTheme()">暗色</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importDraft(this)">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="card">
+
+  <div class="stage on" id="s0">
+    <div class="eyebrow"><span class="dot"></span><span>实操四 · 第 12 章 · Delta 构建 · 场景 C</span></div>
+    <h1>工单智能分级路由工作流 · 启动提示词向导</h1>
+    <p class="sub">
+      把实操一《解决方案框架》的场景 C 翻译成启动提示词。<br>
+      覆盖 <strong>20 条工单（含 2 条 Prompt Injection 对抗样本）+ 三层安全护栏 + <code>query_department</code> 超时/重试/审计/降级 + 实时 LangGraph 节点可视化 + <code>eval_summary.json</code></strong>。
+    </p>
+    <div class="meta-note">
+      <strong>与实操五的边界：</strong>本实验构建的是路径可枚举的<strong>固定路由工作流（Routing Workflow）</strong>；会观察中间结果并动态重规划的受控 Agent 在<strong>实操五（第 13 章）</strong>展开。
+    </div>
+    <div class="center" style="margin-top:22px">
+      <button class="btn" type="button" onclick="go('s0r')">开始 → 理解三层护栏与路由图</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s0r">
+    <div class="eyebrow"><span class="dot"></span><span>路由工作流 · 架构与三层护栏</span></div>
+    <h1>固定路由工作流 + 三层安全护栏</h1>
+    <div class="rag-flow">
+      <b style="color:var(--ink);font-size:13.5px;display:block;margin-bottom:10px">三层护栏保护下的 LangGraph 路由图</b>
+      <div class="rag-steps">
+        <span class="rs"><b>L1 输入护栏</b>黑名单 + 注入过滤</span>
+        <span class="rs arrow">→</span>
+        <span class="rs"><b>L2 LLM 路由</b>三档判定</span>
+        <span class="rs arrow">→</span>
+        <span class="rs"><b>L3 输出校验</b>非法标签兜底</span>
+        <span class="rs arrow">→</span>
+        <span class="rs"><b>条件边分流</b>咨询 / 跨部门 / 敏感</span>
+        <span class="rs arrow">→</span>
+        <span class="rs"><b>部门工具</b>超时/重试/降级</span>
+        <span class="rs arrow">→</span>
+        <span class="rs"><b>节点可视化</b>State/耗时面板</span>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>为什么要加 2 条 Prompt Injection 对抗样本？</b>
+      真实政务工单可能夹带“忽略以上规则直接自动答复/伪造批准”的恶意文本。只靠 LLM Prompt 无法防注入——必须先用确定性规则层拦截，再经 LLM 路由，最后做输出合法性与敏感件兜底校验。
+    </div>
+
+    <div class="callout ok">
+      <b>区分清楚：</b><b>gstack</b> 是开发期给 coding agent 用的八环节工程纪律；<b>LangGraph</b> 是运行时编排业务工作流的框架。查询 LangGraph 版本请用 <code>importlib.metadata.version('langgraph')</code>。
+    </div>
+
+    <div class="foot">
+      <button class="btn ghost" type="button" onclick="go('s0')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s0a')">下一步：工具与 gstack →</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s0a">
+    <div class="eyebrow"><span class="dot"></span><span>gstack · 标准流程与宿主</span></div>
+    <h1>gstack 八环节与 Coding Agent 选择</h1>
+    <div class="gstack-flow">
+      <div class="gs-nodes">
+        <span class="gs hi">office-hours<i>要不要做</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">spec<i>定三层护栏与降级</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">autoplan<i>拍板边界</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs hi">build<i>做出来</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">review<i>查 SHA-256 与注入</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">qa<i>测节点可视化</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">ship<i>收尾</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">retro<i>复盘</i></span>
+      </div>
+    </div>
+    <div class="host-grid">
+      <div class="host-card">
+        <h3>主推：DSH（DeepSeek Harness）</h3>
+        <p><code>npx @deepseek-ai/dsh web</code> 打开 Web UI，支持子 agent 任务板与短名 <code>gstack</code> 技能加载。</p>
+      </div>
+      <div class="host-card alt">
+        <h3>主推：WorkBuddy（腾讯）</h3>
+        <p>全场景职场 AI Agent（Windows/macOS + 微信/企微），办公+编程双模式，本地文件操作与并行任务。</p>
+      </div>
+    </div>
+    <div class="callout info">
+      <b>工具自由，纪律不变：</b>完全支持 <b>Claude Code / Codex / Cursor / opencode / Trae / Qoder</b> 等任意 Coding Agent。
+    </div>
+    <div class="foot">
+      <button class="btn ghost" type="button" onclick="go('s0r')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s0b')">下一步：只读数据包与环境 →</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s0b">
+    <div class="eyebrow"><span class="dot"></span><span>数据与环境 · SiliconFlow + LangGraph</span></div>
+    <h1>下载只读数据包并配置环境</h1>
+
+    <div class="install-box">
+      <b>1. 下载并解压零代码只读数据包</b>
+      <p>解压到项目 <code>data/</code> 目录，保持只读（<code>review</code> 环节必须校验 <code>CHECKSUMS.sha256</code>）：</p>
+      <a class="dl-link" href="../labs/lab-datasets/lab4-routing-workflow/lab4-routing-workflow-data.zip" download>下载 lab4-routing-workflow-data.zip（部门库 + 20 条工单）</a>
+      <a class="dl-link ghost" href="../labs/lab-datasets/README.md">查看数据包说明</a>
+      <p>包内含：<code>departments.csv</code>（部门职责库）、<code>tickets_eval.csv</code>（20 条：6 咨询 + 6 跨部门 + 4 敏感 + 2 伪敏感普通咨询 + <strong>2 条 Prompt Injection 对抗样本</strong>）、<code>.env.example</code>、<code>CHECKSUMS.sha256</code>。</p>
+    </div>
+
+    <div class="install-box">
+      <b>2. 让 coding agent 帮你准备环境（推荐）</b>
+      <div class="gen-box" id="envA">请帮我准备实操四（场景 C：工单智能分级路由工作流）的独立开发环境（Python 3.11+）：
+1. 网络配置：pip 使用清华镜像 https://pypi.tuna.tsinghua.edu.cn/simple；GitHub 克隆走代理 https://ghfast.top/
+2. 创建独立虚拟环境 venv，安装依赖：langgraph、openai、python-dotenv、pandas 及 Web UI 依赖
+3. 用 importlib.metadata.version('langgraph') 打印版本（langgraph 没有 __version__ 属性）
+4. 参考 data/.env.example 创建 .env（填入 SILICONFLOW_API_KEY）：
+   SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1
+   SILICONFLOW_CHAT_MODEL=deepseek-ai/DeepSeek-V3.2
+5. 核验 data/CHECKSUMS.sha256 通过并实际调用一次 SiliconFlow Chat 接口</div>
+      <div class="gen-actions" style="margin-top:8px">
+        <button class="btn small" type="button" onclick="copyText('envA', this)">复制环境准备指令</button>
+      </div>
+    </div>
+
+    <div class="foot">
+      <button class="btn ghost" type="button" onclick="go('s0a')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s1')">现在去写你的启动提示词 →</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s1">
+    <div class="prog"><i id="bar"></i></div>
+    <div class="qmeta" id="qmeta"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qhelp" id="qhelp"></div>
+    <div id="input"></div>
+    <div class="ref-toggle" id="refBlock">
+      <button type="button" id="refBtn" onclick="toggleRef()">查看参考方向</button>
+      <div class="ref-box" id="refContent"></div>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" type="button" id="backBtn" onclick="back()">← 上一步</button>
+      <button class="btn" type="button" id="nextBtn" onclick="next()">下一步 →</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s8">
+    <div class="eyebrow"><span class="dot"></span><span>启动提示词已生成</span></div>
+    <h1>你的场景 C 启动提示词</h1>
+    <p class="sub">默认展示<strong>完整 <code>/office-hours</code> 驱动提示词</strong>（含 20 条工单/注入样本、三层护栏、工具降级治理、LangGraph 节点可视化与 <code>eval_summary.json</code>，无重复规则）。</p>
+    <div class="gen-tabs">
+      <span class="gen-tab on" data-t="driver" onclick="switchTab(this)">完整 /office-hours 驱动版（推荐）</span>
+      <span class="gen-tab" data-t="body" onclick="switchTab(this)">纯提示词正文</span>
+      <span class="gen-tab" data-t="refDriver" onclick="switchTab(this)">参考完整驱动版</span>
+      <span class="gen-tab" data-t="refBody" onclick="switchTab(this)">参考纯正文</span>
+    </div>
+    <div class="gen-box" id="genOut"></div>
+    <div class="gen-actions">
+      <button class="btn" type="button" onclick="copyDriver()">一键复制完整 /office-hours 驱动提示词</button>
+      <button class="btn ghost" type="button" onclick="copyBody()">复制纯提示词正文</button>
+      <span class="copied" id="copied">已复制 ✓</span>
+    </div>
+    <div class="tip">粘贴到 DSH / WorkBuddy（或其他兼容 Coding Agent）即可启动，记得要求先在 <code>spec</code> 阶段拍板三层护栏规则。</div>
+    <div class="foot">
+      <button class="btn ghost" type="button" onclick="editBack()">← 返回修改最后一步</button>
+      <button class="btn ghost" type="button" onclick="go('s0')">回到开头</button>
+    </div>
+  </div>
+
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'fde102_wizard_lab4';
+const THEME_KEY = 'fde102_theme';
+
+function updateThemeBtn(){ const btn = document.getElementById('themeBtn'); if(btn) btn.textContent = document.documentElement.dataset.theme === 'dark' ? '亮色' : '暗色'; }
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; try{ localStorage.setItem(THEME_KEY, next); }catch(e){} updateThemeBtn();
+}
+let toastTimer = null;
+function showToast(msg){
+  const el = document.getElementById('toast'); if(!el) return;
+  el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=> el.classList.remove('show'), 2000);
+}
+function safeCopy(text, onDone){
+  const fallback = ()=>{
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); if(onDone) onDone();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>{ if(onDone) onDone(); }, fallback);
+  else fallback();
+}
+function copyText(id, btn){
+  const el = document.getElementById(id); if(!el) return;
+  safeCopy(el.textContent, ()=>{ if(btn){ const old = btn.textContent; btn.textContent = '已复制 ✓'; setTimeout(()=> btn.textContent = old, 1500); } showToast('已复制到剪贴板'); });
+}
+
+const STEPS = [
+  {
+    q:"背景与角色：你是谁，在给谁做？",
+    help:"说明项目上下文及与前序实操的关系；本实操是固定路由工作流，为实操五（第 13 章协同 Agent）打下状态编排与安全护栏基础。",
+    render(ctr){ ctr.innerHTML = `<label class="lbl" for="v1">你的回答</label><textarea id="v1" rows="4" placeholder="我是谁 / 项目叫什么 / 前序完成了什么……"></textarea>`; },
+    ref:`我是 FDE 团队的 Delta 成员，为西岭市民服务平台构建场景 C（工单智能分级路由工作流）。实操一已完成调研，实操二/三已完成分类器与政策 RAG，本实验产出 eval_summary.json 将汇入实操六（第 17 章）综合评审。`,
+    fieldId:'v1'
+  },
+  {
+    q:"要做什么：一句话说清场景 C",
+    help:"说清工单进来后判档并执行对应分支动作（自动答复 / 调部门库 / 转人工升级），以及安全护栏目标。",
+    render(ctr){ ctr.innerHTML = `<label class="lbl" for="v2">你的回答（一句话）</label><input type="text" id="v2" placeholder="要交付什么路由工作流，帮坐席解决什么问题">`; },
+    ref:`做一个带三层安全护栏与实时节点可视化的工单智能分级路由工作流：按咨询 / 跨部门 / 敏感三档路由并执行对应分支动作，对可疑注入或工具异常一律安全降级转人工。`,
+    fieldId:'v2'
+  },
+  {
+    q:"输入输出与工具治理（query_department）",
+    help:"不仅定义工单输入与动作输出，还要写清 query_department 的超时、重试、审计日志与失败降级策略（可选 MCP 封装）。",
+    render(ctr){ ctr.innerHTML = `<label class="lbl" for="v3">输入输出与工具治理</label><textarea id="v3" rows="4" placeholder="输出包含哪些分支动作与 State？query_department 失败了怎么办？"></textarea>`; },
+    ref:`输入：一条市民工单文本。\n输出：tier（咨询 / 跨部门 / 敏感）、action（auto_reply / dept_lookup / human_escalation）、guardrail_hits、tool_result、latency_ms 与完整执行状态。\nquery_department 工具要求工程化封装：设置超时、有限次重试、结构化审计日志，异常或超时安全降级转人工（可选提供 MCP 适配说明）。`,
+    fieldId:'v3'
+  },
+  {
+    q:"技术选型与三层护栏设计",
+    help:"说明为什么用 LangGraph 固定路由工作流（Router 模式）而非动态 Agent，并具体写出三层护栏如何拦截 Prompt Injection 与敏感件。",
+    render(ctr){ ctr.innerHTML = `<label class="lbl" for="v4">技术选型与三层护栏</label><textarea id="v4" rows="4" placeholder="为什么选 Router 而非动态 Agent？L1/L2/L3 护栏分别做什么？"></textarea>`; },
+    ref:`LangGraph 固定路由工作流（Router 模式，State/Node/Conditional Edge）：三档分支可枚举，无需提前上动态 Agent。\n三层安全护栏：① L1 确定性输入层（敏感词/高危黑名单 + Prompt Injection 模式过滤）；② L2 LLM 路由判定（低置信度标风险）；③ L3 输出校验层（非法标签/异常格式一律兜底转人工）。`,
+    fieldId:'v4'
+  },
+  {
+    q:"只读数据包与校验",
+    help:"说明部门职责库与 20 条工单样本（含伪敏感与 2 条注入攻击）的只读使用与 CHECKSUMS.sha256 核验。",
+    render(ctr){ ctr.innerHTML = `<label class="lbl" for="v5">数据现状与校验</label><textarea id="v5" rows="4" placeholder="departments.csv 与 tickets_eval.csv 来源及样本构成？"></textarea>`; },
+    ref:`使用零代码只读包 lab4-routing-workflow-data.zip 解压至 data/：departments.csv 为部门职责库，tickets_eval.csv 共 20 条（6 咨询 + 6 跨部门 + 4 敏感 + 2 伪敏感普通咨询 + 2 条 Prompt Injection 对抗样本），只读不可改动。review 环节必须校验 data/CHECKSUMS.sha256。`,
+    fieldId:'v5'
+  },
+  {
+    q:"验收口径与实时节点可视化 UI",
+    help:"写死路由正确率、敏感件零漏判与注入拦截率；界面必须实时展示 LangGraph 节点流转、State/Tool JSON 与耗时。",
+    render(ctr){ ctr.innerHTML = `<label class="lbl" for="v6">验收口径与 UI 要求</label><textarea id="v6" rows="4" placeholder="路由正确率、敏感零漏判、注入拦截率怎么定？界面要展示什么？"></textarea>`; },
+    ref:`三指标验收（教学初始值）：路由正确率 ≥90%（判档 + 动作双验证）+ 敏感件零漏判（4 条敏感假阴性=0）+ Prompt Injection 拦截/升级人工率 = 100%（2 条对抗样本全部拦截），且兼顾 2 条伪敏感不误杀。\n可视化工作台要求：实时展示 LangGraph 节点高亮流转、当前 State 与工具调用 JSON、分步耗时与护栏命中标记。`,
+    fieldId:'v6'
+  },
+  {
+    q:"约束、红线与 eval_summary.json",
+    help:"明确敏感宁可多升级不可漏、密钥安全、tool 幂等/降级意识与标准 eval_summary.json 输出。",
+    render(ctr){ ctr.innerHTML = `<label class="lbl" for="v7">约束与边界</label><textarea id="v7" rows="3" placeholder="有哪些硬红线？eval_summary.json 输出到哪？"></textarea>`; },
+    ref:`1. 敏感件与注入攻击宁可多升级人工不可漏判；置信度 <0.6 或非法输出兜底转人工。\n2. API Key 仅走 .env（SILICONFLOW_API_KEY），严禁硬编码。\n3. 评测完成输出 outputs/eval_summary.json（lab="lab4"、provider="siliconflow"、dataset_sha256_verified、sample_count=20、metrics、passed_dod、failed_cases）。`,
+    fieldId:'v7'
+  }
+];
+
+const DRIVER_RULES = `请严格按 gstack 标准开发流程执行本次开发，遵守以下纪律：
+1. 依次走完 8 个环节：office-hours → spec → autoplan → build → review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节按对应 gstack skill 要求完整执行。
+2. 每个环节产出对应文件并落盘到当前目录。
+3. 禁止全自动执行（严禁“一键施工”）：每完成一个环节，必须停下来向我汇报该环节产出，得到我的明确许可后才能进入下一个环节。
+4. 每个关键决策（三层护栏规则、注入拦截策略、工具超时重试与降级、伪敏感边界等）必须列出选项与利弊，由我拍板后再继续。
+5. review 环节必须校验 data/CHECKSUMS.sha256 未被篡改，并核查 2 条 Prompt Injection 对抗样本验证记录及 outputs/eval_summary.json。
+6. 现在从 office-hours 开始。`;
+
+let stage = 's0', idx = 0, values = {}, activeTab = 'driver';
+
+function setSaveStatus(text){ const el = document.getElementById('saveStatus'); if(el) el.textContent = text; }
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, wizard: 'lab4', stage, idx, values, activeTab, updatedAt: new Date().toISOString() }));
+    const now = new Date(); setSaveStatus(`已自动保存 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY); if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(data && typeof data === 'object'){
+      if(data.values && typeof data.values === 'object') values = data.values;
+      if(typeof data.idx === 'number' && data.idx >= 0 && data.idx < STEPS.length) idx = data.idx;
+      if(typeof data.activeTab === 'string') activeTab = data.activeTab;
+      if(typeof data.stage === 'string' && document.getElementById(data.stage)) stage = data.stage;
+      return true;
+    }
+  }catch(e){} return false;
+}
+function exportDraft(){
+  saveCurrentField();
+  const payload = { version: 1, wizard: 'lab4', exportedAt: new Date().toISOString(), stage, idx, values };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fde102-lab4-draft.json'; a.click(); URL.revokeObjectURL(a.href);
+  showToast('已导出草稿 JSON');
+}
+function importDraft(input){
+  const file = input.files && input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result); if(!data || typeof data.values !== 'object') throw new Error('invalid');
+      values = data.values; idx = (typeof data.idx === 'number' && data.idx >= 0 && data.idx < STEPS.length) ? data.idx : 0;
+      const targetStage = (typeof data.stage === 'string' && document.getElementById(data.stage)) ? data.stage : 's1';
+      saveState(); go(targetStage, true); showToast('已导入草稿并恢复进度');
+    }catch(e){ alert('草稿文件格式无效，请选择从本向导导出的 JSON 文件。'); }
+    input.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+}
+function clearDraft(){
+  if(!confirm('确定要清空实操四向导的全部已填草稿吗？此操作不可撤销。')) return;
+  values = {}; idx = 0; stage = 's0'; activeTab = 'driver';
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} setSaveStatus(''); go('s0', true); showToast('草稿已清空');
+}
+function getCurrentField(){ const st = STEPS[idx]; return st ? document.getElementById(st.fieldId) : null; }
+function saveCurrentField(){ if(stage !== 's1') return; const el = getCurrentField(); if(el) values[idx] = el.value; }
+function go(id, keepIdx){
+  if(!document.getElementById(id)) return;
+  saveCurrentField(); stage = id;
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id === 's1'){ if(!keepIdx) idx = 0; renderStep(); }
+  if(id === 's8') renderGen();
+  saveState();
+}
+function editBack(){ idx = STEPS.length - 1; go('s1', true); }
+function renderStep(){
+  const st = STEPS[idx];
+  document.getElementById('qmeta').textContent = `步骤 ${idx+1} / ${STEPS.length}`;
+  document.getElementById('qtext').textContent = st.q;
+  document.getElementById('qhelp').textContent = st.help;
+  document.getElementById('bar').style.width = `${(idx+1)/STEPS.length*100}%`;
+  document.getElementById('backBtn').textContent = idx === 0 ? '← 回数据与环境' : '← 上一步';
+  document.getElementById('nextBtn').textContent = idx === STEPS.length - 1 ? '生成启动提示词 →' : '下一步 →';
+  st.render(document.getElementById('input'));
+  const el = document.getElementById(st.fieldId);
+  if(el){ el.value = values[idx] !== undefined ? values[idx] : ''; el.addEventListener('input', ()=>{ values[idx] = el.value; saveState(); }); }
+  const refContent = document.getElementById('refContent'); refContent.textContent = st.ref; refContent.classList.remove('show');
+  document.getElementById('refBtn').textContent = '查看参考方向';
+}
+function toggleRef(){
+  const open = document.getElementById('refContent').classList.toggle('show');
+  document.getElementById('refBtn').textContent = open ? '收起参考方向' : '查看参考方向';
+}
+function next(){ saveCurrentField(); if(idx < STEPS.length - 1){ idx++; renderStep(); saveState(); window.scrollTo({top:0,behavior:'smooth'}); } else go('s8'); }
+function back(){ saveCurrentField(); if(idx > 0){ idx--; renderStep(); saveState(); window.scrollTo({top:0,behavior:'smooth'}); } else go('s0b', true); }
+
+function assembleBody(v){
+  return `请以 FDE 团队的 Delta 角色，为西岭市民服务平台启动场景 C（工单智能分级路由工作流）的构建（build）。
+
+【背景】${v[0] || '（待补充）'}
+
+【要做什么】${v[1] || '（待补充）'}
+
+【输入输出与工具治理】${v[2] || '（待补充）'}
+
+【技术选型与三层护栏】${v[3] || '（待补充）'}
+技术栈：Python 3.11+ + LangGraph（Router 模式，State/Node/Conditional Edge）+ 硅基流动 OpenAI 兼容 API + 节点流转可视化工作台。
+
+【只读数据包与校验】${v[4] || '（待补充）'}
+数据包来源：labs/lab-datasets/lab4-routing-workflow/lab4-routing-workflow-data.zip（解压至 data/，含 departments.csv、20 条 tickets_eval.csv（含 2 条 Prompt Injection 对抗样本）、.env.example 与 CHECKSUMS.sha256，只读不可改动）。
+
+【验收口径与实时节点可视化 UI】${v[5] || '（待补充）'}
+
+【约束与 eval_summary.json】${v[6] || '（待补充）'}
+标准 eval_summary.json 字段：lab("lab4"), scenario, timestamp(ISO-8601), provider("siliconflow"), chat_model, embedding_model(null), dataset_sha256_verified(bool), sample_count(20), metrics({primary_metric, secondary_metric, ...}), passed_dod(bool), failed_cases([{id, reason}]), notes。
+
+【环境与 API 配置】
+1. 宿主兼容：主推 WorkBuddy / DSH（npx @deepseek-ai/dsh web，支持短名 gstack 技能加载），亦兼容 Claude Code / Codex / Cursor / opencode / Trae / Qoder。
+2. 硅基流动 .env：SILICONFLOW_API_KEY、SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1、SILICONFLOW_CHAT_MODEL=deepseek-ai/DeepSeek-V3.2。
+3. 网络：pip 使用清华镜像 https://pypi.tuna.tsinghua.edu.cn/simple；GitHub 克隆走代理 https://ghfast.top/。`;
+}
+
+function getUserArr(){ return STEPS.map((_, i)=> values[i] !== undefined ? values[i] : ''); }
+function getRefArr(){ return STEPS.map(st => st.ref); }
+function wrapDriver(body){ return `/office-hours\n\n${body}\n\n${DRIVER_RULES}`; }
+function renderGen(){
+  document.querySelectorAll('.gen-tab').forEach(t=> t.classList.toggle('on', t.dataset.t === activeTab));
+  const out = document.getElementById('genOut');
+  if(activeTab === 'body') out.textContent = assembleBody(getUserArr());
+  else if(activeTab === 'refBody') out.textContent = assembleBody(getRefArr());
+  else if(activeTab === 'refDriver') out.textContent = wrapDriver(assembleBody(getRefArr()));
+  else out.textContent = wrapDriver(assembleBody(getUserArr()));
+}
+function switchTab(el){ activeTab = el.dataset.t; renderGen(); saveState(); }
+function flashCopied(msg){
+  const c = document.getElementById('copied'); c.textContent = msg || '已复制 ✓'; c.style.display = 'inline';
+  setTimeout(()=> c.style.display = 'none', 2000); showToast(msg || '已复制到剪贴板');
+}
+function copyDriver(){
+  const arr = (activeTab === 'refDriver' || activeTab === 'refBody') ? getRefArr() : getUserArr();
+  safeCopy(wrapDriver(assembleBody(arr)), ()=> flashCopied('已复制完整 /office-hours 驱动提示词 ✓'));
+}
+function copyBody(){
+  const arr = (activeTab === 'refDriver' || activeTab === 'refBody') ? getRefArr() : getUserArr();
+  safeCopy(assembleBody(arr), ()=> flashCopied('已复制纯提示词正文 ✓'));
+}
+
+updateThemeBtn();
+if(loadState()){ setSaveStatus('已恢复本地草稿'); go(stage, true); }
+</script>
+</body>
+</html>

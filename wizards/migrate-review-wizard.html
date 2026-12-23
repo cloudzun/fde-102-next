@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>迁移 · 复盘真实项目 FDE 工作台 | FDE-102</title>
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('fde102_theme');
+    if(!t) t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    document.documentElement.dataset.theme=t;
+  }catch(e){}
+})();
+</script>
+<style>
+  :root{
+    --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    --font-mono:"Cascadia Mono","Consolas","SFMono-Regular","Courier New",monospace;
+    --bg:#f7f6f2; --bg2:#ffffff; --bg3:#eef1f5; --sunken:#eceff4;
+    --th-bg:#eef2f7; --tr-hover:#f4f7fb;
+    --line:#dce2ea; --line2:#bcc8d6;
+    --ink:#0f1822; --ink2:#364657; --tb-ink:#223040; --mute:#5b6b7c;
+    --blue:#0d5ea6; --blue-h:#094b86; --blue-d:#8abbe5; --blue-bg:rgba(13,94,166,.09); --blue-bd:rgba(13,94,166,.26); --blue-ink:#ffffff;
+    --green:#186f43; --green-h:#145c37; --green-bg:rgba(24,111,67,.09); --green-bd:rgba(24,111,67,.28); --green-ink:#ffffff;
+    --amber:#924d04; --amber-h:#783f03; --amber-bg:rgba(146,77,4,.09); --amber-bd:rgba(146,77,4,.28); --amber-ink:#ffffff;
+    --grid-line:rgba(13,94,166,.04);
+    --card:var(--bg2); --surface:var(--bg3); --border:var(--line); --border-strong:var(--line2);
+    --code-bg:var(--sunken); --code-ink:#2b3b4e; --code-border:var(--line);
+    --topbar-bg:rgba(247,246,242,.94);
+    --tb-btn-bg:#ffffff; --tb-btn-bd:var(--line); --tb-btn-ink:#364657;
+    --toast-bg:#0f1822; --toast-ink:#e6ecf3; --toast-bd:#1f2b3b;
+    --shadow:0 1px 3px rgba(15,24,34,.05),0 1px 2px rgba(15,24,34,.03);
+    --radius:10px;
+  }
+  [data-theme="dark"]{
+    --bg:#0c1118; --bg2:#111924; --bg3:#16202d; --sunken:#0a0f16;
+    --th-bg:#16202d; --tr-hover:rgba(95,176,214,.08);
+    --line:#1f2b3b; --line2:#2b3b51;
+    --ink:#e6ecf3; --ink2:#a9b5c3; --tb-ink:#c6d2df; --mute:#6c7a8c;
+    --blue:#5fb0d6; --blue-h:#7cc2e2; --blue-d:#5fb0d6; --blue-bg:rgba(95,176,214,.12); --blue-bd:rgba(95,176,214,.32); --blue-ink:#0c1118;
+    --green:#7db38e; --green-h:#96c5a5; --green-bg:rgba(125,179,142,.12); --green-bd:rgba(125,179,142,.32); --green-ink:#0c1118;
+    --amber:#d6a04a; --amber-h:#e2b468; --amber-bg:rgba(214,160,74,.12); --amber-bd:rgba(214,160,74,.32); --amber-ink:#0c1118;
+    --grid-line:rgba(95,176,214,.04);
+    --code-bg:var(--sunken); --code-ink:#c6d2df; --code-border:var(--line);
+    --topbar-bg:rgba(12,17,24,.94);
+    --tb-btn-bg:#16202d; --tb-btn-bd:#2b3b51; --tb-btn-ink:#e6ecf3;
+    --toast-bg:#16202d; --toast-ink:#e6ecf3; --toast-bd:#2b3b51;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-sans);background-color:var(--bg);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:34px 34px;color:var(--ink);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  .topbar{position:sticky;top:0;z-index:50;background:var(--topbar-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 20px}
+  .topbar-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .tb-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);flex-shrink:0}
+  .tb-title{font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tb-link,.tb-btn{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--tb-btn-ink);text-decoration:none;background:var(--tb-btn-bg);border:1px solid var(--tb-btn-bd);padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s;white-space:nowrap}
+  .tb-link:hover,.tb-btn:hover{border-color:var(--blue);color:var(--blue)}
+  .tb-btn.danger:hover{border-color:var(--amber);color:var(--amber)}
+  .tb-sep{width:1px;height:16px;background:var(--line);margin:0 2px}
+  .save-pill{font-size:11.5px;color:var(--mute);padding:0 4px;white-space:nowrap}
+
+  .wrap{width:100%;max-width:980px;margin:0 auto;padding:24px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px 34px;box-shadow:var(--shadow)}
+  .stage{display:none}
+  .stage.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-bg);border:1px solid var(--blue-bd);padding:3px 10px;border-radius:999px;letter-spacing:.3px;margin-bottom:12px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+  h1{color:var(--ink);font-size:24px;font-weight:700;margin:0 0 8px;line-height:1.35}
+  .sub{color:var(--tb-ink);font-size:14.5px;line-height:1.78;margin-bottom:18px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--blue);color:var(--blue-ink);border:1px solid transparent;padding:11px 22px;border-radius:8px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+  .btn:hover{background:var(--blue-h)}
+  .btn.green{background:var(--green);color:var(--green-ink)}
+  .btn.green:hover{background:var(--green-h)}
+  .btn.ghost{background:var(--tb-btn-bg);border:1px solid var(--tb-btn-bd);color:var(--tb-btn-ink)}
+  .btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+  .center{text-align:center}
+  .foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 20px}
+  .tab{padding:10px 14px;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;background:var(--tb-btn-bg);color:var(--tb-btn-ink);border:1px solid var(--tb-btn-bd);transition:all .15s;font-family:inherit;text-align:left}
+  .tab:hover{border-color:var(--blue);color:var(--blue)}
+  .tab.on{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+  .tab .tnum{display:block;font-size:11px;font-weight:500;opacity:.85}
+  .pane{display:none}
+  .pane.on{display:block;animation:fade .18s ease}
+
+  .sec-head{background:var(--blue-bg);border-left:3px solid var(--blue);border-radius:0 7px 7px 0;padding:13px 16px;margin-bottom:16px}
+  .sec-head b{color:var(--ink);font-size:15.5px}
+  .sec-head p{color:var(--tb-ink);font-size:13px;line-height:1.68;margin-top:4px}
+
+  .out-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+  .out-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .out-sub{font-size:12.5px;color:var(--mute);margin-bottom:12px}
+  label.lbl{display:block;font-size:12px;color:var(--tb-ink);font-weight:600;margin:12px 0 5px}
+  textarea,input[type=text]{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:9px 12px;font-size:13.5px;font-family:inherit;line-height:1.6}
+  textarea{resize:vertical;min-height:74px}
+  textarea:focus,input[type=text]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+
+  .gate-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+  .gate-item{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:12.5px;color:var(--tb-ink)}
+  .gate-item input{width:15px;height:15px;accent-color:var(--blue)}
+
+  .copied{color:var(--green);font-weight:700;font-size:13px;display:none;margin-left:8px}
+  .tip{color:var(--mute);font-size:13px;line-height:1.7;margin-top:10px;text-align:center}
+  .warn-inline{color:var(--amber);font-weight:700}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--toast-bd);padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:720px){
+    .card{padding:22px 16px}
+    .tabs,.gate-grid{grid-template-columns:1fr}
+    .tb-sep{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-left">
+      <span class="tb-dot"></span>
+      <span class="tb-title">迁移 · 真实项目 FDE 工作台</span>
+      <span class="save-pill" id="saveStatus"></span>
+    </div>
+    <div class="tb-links">
+      <a class="tb-link" href="../">← 返回首页</a>
+      <a class="tb-link" href="./">全部向导</a>
+      <span class="tb-sep"></span>
+      <button class="tb-btn" type="button" onclick="exportDraft()">导出草稿 JSON</button>
+      <button class="tb-btn" type="button" onclick="document.getElementById('importFile').click()">导入草稿 JSON</button>
+      <button class="tb-btn danger" type="button" onclick="clearDraft()">清空草稿</button>
+      <button class="tb-btn" type="button" id="themeBtn" onclick="toggleTheme()">暗色</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importDraft(this)">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="card">
+
+  <div class="stage on" id="s0">
+    <div class="eyebrow"><span class="dot"></span><span>课后可选迁移 · 对齐 17 章 / 六大实操</span></div>
+    <h1>复盘真实项目 · FDE 迁移工作台</h1>
+    <p class="sub">
+      完成课程六大主线实操后，用同一套方法复盘你本人的真实项目：<strong>Echo 重走 Discovery → Delta 用第 15 章 8 项生产 Gate 重审落地 → 双视角 ROI 五口径与最小本体收口（第 16 章）→ 10 段决策层汇报</strong>。<br>
+      <span class="warn-inline">模板不预填答案——基于真实证据填写并做好匿名化声明。</span>
+    </p>
+    <div class="center" style="margin-top:20px">
+      <button class="btn" type="button" onclick="go('s1')">开始 → Part 1: Echo 重走 Discovery</button>
+    </div>
+  </div>
+
+  <div class="stage" id="s1">
+    <div class="eyebrow"><span class="dot"></span><span>三部分 + 汇报 · 自由切换</span></div>
+    <h1>复盘真实项目工作台</h1>
+    <div class="tabs">
+      <button class="tab on" type="button" data-p="p1" onclick="sw(this)"><span class="tnum">Part 1</span>Echo 重走 Discovery</button>
+      <button class="tab" type="button" data-p="p2" onclick="sw(this)"><span class="tnum">Part 2</span>Delta 8 项 Gate 重审</button>
+      <button class="tab" type="button" data-p="p3" onclick="sw(this)"><span class="tnum">Part 3</span>ROI 五口径与本体</button>
+      <button class="tab" type="button" data-p="p4" onclick="sw(this)"><span class="tnum">汇报</span>10 段汇报与导出</button>
+    </div>
+
+    <div class="pane on" id="p1">
+      <div class="sec-head">
+        <b>Part 1 · Echo 重走 Discovery（对应第 5–6 章）</b>
+        <p>事实底账 → 真实问题重定义 → 成功标准八字段（5.8.3）+ 技术选型 → 四类失败模式与数据出域六类分级（14.2）。</p>
+      </div>
+      <div class="out-box">
+        <label class="lbl">① 项目事实底账（区分事实与假设）</label>
+        <textarea id="p1_facts" placeholder="客户 / 原始需求 / 现状流程 / 已有系统 / 数据现状 / 成败记录"></textarea>
+        <label class="lbl">② 真实问题重定义（表面需求 vs 真实问题 vs 交付能力）</label>
+        <textarea id="p1_problem" placeholder="为什么原表述会导致错误构建？哪项业务变化才算成功？"></textarea>
+        <label class="lbl">③ 场景拆解、成功标准八字段与技术选型</label>
+        <textarea id="p1_scenes" placeholder="每场景说明：业务目标 / 成功指标 / 数据与样本 / 通过门槛 / 人工兜底 / 失败代价 / 责任人 / 待校准假设 + 为什么不用更复杂的方案"></textarea>
+        <label class="lbl">④ 四类失败模式、干系人链与数据出域六类分级</label>
+        <textarea id="p1_risk" placeholder="数据/业务/合规/ROI 风险 + 四层干系人 + 出本地设备/出内网/上公有云/第三方/跨境/出批准安全域"></textarea>
+      </div>
+    </div>
+
+    <div class="pane" id="p2">
+      <div class="sec-head">
+        <b>Part 2 · Delta 重审落地（对应第 14–15 章）</b>
+        <p>判断当前真实阶段，逐项核对第 15 章 <strong>8 项 FDE 生产准入 Gate</strong>，列出真实环境与接管差距。</p>
+      </div>
+      <div class="out-box">
+        <div class="out-title">8 项 FDE 生产准入 Gate 快速核对（勾选已具备现场证据项）</div>
+        <div class="gate-grid" id="migGates"></div>
+        <label class="lbl">① 当前阶段（Discovery / Prototype / Build / Scale）与证据</label>
+        <textarea id="p2_stage" placeholder="有代码 ≠ 原型成立；有页面 ≠ 可进生产；上线 ≠ 客户能接管"></textarea>
+        <label class="lbl">② 原型 / 工作流 / Agent 证据核对与最小验证设计</label>
+        <textarea id="p2_evidence" placeholder="若是固定 Workflow 请如实标注，不要硬叫动态 Agent"></textarea>
+        <label class="lbl">③ 真实环境差距、客户自运营与 FDE 撤出条件</label>
+        <textarea id="p2_gap" placeholder="数据差距 / 权限与审计 / 异常兜底 / 谁接管 / 撤出条件"></textarea>
+      </div>
+    </div>
+
+    <div class="pane" id="p3">
+      <div class="sec-head">
+        <b>Part 3 · 双视角收口：ROI 五口径与最小业务本体（对应第 16 章）</b>
+        <p>将价值算账与语义回注分开沉淀，明确下一阶段 Go / Conditional Go / Continue Pilot / No-Go。</p>
+      </div>
+      <div class="out-box">
+        <label class="lbl">① ROI 五口径（年度价值 / 年净收益 / TCO / ROI / 回收期）与参数来源</label>
+        <textarea id="p3_roi" placeholder="标清哪些是已实测 / 客户确认 / 假设，并给出保守/基准/乐观区间"></textarea>
+        <label class="lbl">② 项目最小业务本体与四层能力回注（第二场景验证 + 维护人）</label>
+        <textarea id="p3_reinvest" placeholder="核心对象/属性/关系/状态/动作治理；哪些是客户专属不回注，哪些可回注？"></textarea>
+        <label class="lbl">③ 双视角验收与下一阶段决策（含未关闭风险与下一 Gate）</label>
+        <textarea id="p3_decision" placeholder="Echo 依据 + Delta 依据 + 建议决策（Go / Conditional Go / Continue Pilot / No-Go）+ 责任人"></textarea>
+      </div>
+    </div>
+
+    <div class="pane" id="p4">
+      <div class="sec-head">
+        <b>10 段决策层汇报与导出</b>
+        <p>导出完整 Markdown 成果文档，提交前请完成匿名化声明。</p>
+      </div>
+      <div class="out-box">
+        <label class="lbl">10 段决策层汇报稿</label>
+        <textarea id="p4_report" style="min-height:110px" placeholder="1 背景 · 2 表面 vs 真实问题 · 3 场景与八字段 · 4 风险与出域分级 · 5 技术路线 · 6 原型证据 · 7 8 项 Gate 与接管 · 8 ROI 五口径 · 9 本体与回注 · 10 决策与资源请求"></textarea>
+        <label class="lbl">匿名化声明（必填）</label>
+        <textarea id="p4_anon" placeholder="本案例依据真实项目改编，客户名称和业务数据已匿名化；结论仅覆盖复盘期间取得的证据范围。"></textarea>
+      </div>
+      <div class="center" style="margin:18px 0 6px">
+        <button class="btn green" type="button" onclick="exportAll()">导出全部迁移成果（.md）</button>
+        <span class="copied" id="copied">已导出 ✓</span>
+      </div>
+      <p class="tip">导出文件为 <code>复盘真实项目-FDE迁移成果.md</code>。</p>
+      <div class="foot">
+        <button class="btn ghost" type="button" onclick="go('s0')">回到开头</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'fde102_wizard_migrate';
+const THEME_KEY = 'fde102_theme';
+const GATE_LABELS = ['数据接入','系统集成','权限责任','异常兜底','过程追溯','发布回退','客户接管','回注准备'];
+const FIELD_IDS = ['p1_facts','p1_problem','p1_scenes','p1_risk','p2_stage','p2_evidence','p2_gap','p3_roi','p3_reinvest','p3_decision','p4_report','p4_anon'];
+
+let stage = 's0', activePane = 'p1', gateChecks = GATE_LABELS.map(()=>false);
+
+function updateThemeBtn(){ const btn = document.getElementById('themeBtn'); if(btn) btn.textContent = document.documentElement.dataset.theme === 'dark' ? '亮色' : '暗色'; }
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; try{ localStorage.setItem(THEME_KEY, next); }catch(e){} updateThemeBtn();
+}
+let toastTimer = null;
+function showToast(msg){
+  const el = document.getElementById('toast'); if(!el) return;
+  el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=> el.classList.remove('show'), 2000);
+}
+function setSaveStatus(text){ const el = document.getElementById('saveStatus'); if(el) el.textContent = text; }
+
+function buildMigGates(){
+  const box = document.getElementById('migGates'); box.innerHTML = '';
+  GATE_LABELS.forEach((lbl, i)=>{
+    const label = document.createElement('label');
+    label.className = 'gate-item';
+    label.innerHTML = `<input type="checkbox" ${gateChecks[i]?'checked':''}><span>${lbl}</span>`;
+    label.querySelector('input').addEventListener('change', (e)=>{ gateChecks[i] = e.target.checked; saveState(); });
+    box.appendChild(label);
+  });
+}
+
+function collectFields(){ const data = {}; FIELD_IDS.forEach(id=>{ const el = document.getElementById(id); if(el) data[id] = el.value; }); return data; }
+function applyFields(data){ if(!data) return; FIELD_IDS.forEach(id=>{ const el = document.getElementById(id); if(el && data[id] !== undefined) el.value = data[id]; }); }
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, wizard: 'migrate', stage, activePane, fields: collectFields(), gateChecks, updatedAt: new Date().toISOString() }));
+    const now = new Date(); setSaveStatus(`已自动保存 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY); if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(data && typeof data === 'object'){
+      if(data.fields) applyFields(data.fields);
+      if(Array.isArray(data.gateChecks)) gateChecks = GATE_LABELS.map((_, i)=> !!data.gateChecks[i]);
+      if(typeof data.stage === 'string' && document.getElementById(data.stage)) stage = data.stage;
+      if(typeof data.activePane === 'string' && document.getElementById(data.activePane)) activePane = data.activePane;
+      return true;
+    }
+  }catch(e){} return false;
+}
+function exportDraft(){
+  const payload = { version: 1, wizard: 'migrate', exportedAt: new Date().toISOString(), stage, activePane, fields: collectFields(), gateChecks };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fde102-migrate-draft.json'; a.click(); URL.revokeObjectURL(a.href);
+  showToast('已导出草稿 JSON');
+}
+function importDraft(input){
+  const file = input.files && input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result); if(!data || typeof data.fields !== 'object') throw new Error('invalid');
+      applyFields(data.fields);
+      if(Array.isArray(data.gateChecks)) gateChecks = GATE_LABELS.map((_, i)=> !!data.gateChecks[i]);
+      buildMigGates();
+      if(typeof data.activePane === 'string' && document.getElementById(data.activePane)) activatePane(data.activePane);
+      go((typeof data.stage === 'string' && document.getElementById(data.stage)) ? data.stage : 's1');
+      saveState(); showToast('已导入草稿并恢复进度');
+    }catch(e){ alert('草稿文件格式无效，请选择从本工作台导出的 JSON 文件。'); }
+    input.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+}
+function clearDraft(){
+  if(!confirm('确定要清空迁移复盘工作台的全部已填内容吗？此操作不可撤销。')) return;
+  FIELD_IDS.forEach(id=>{ const el = document.getElementById(id); if(el) el.value = ''; });
+  gateChecks = GATE_LABELS.map(()=>false); stage = 's0'; activePane = 'p1';
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  setSaveStatus(''); buildMigGates(); activatePane('p1'); go('s0'); showToast('草稿已清空');
+}
+function activatePane(paneId){
+  activePane = paneId;
+  document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('on', t.dataset.p === paneId));
+  document.querySelectorAll('.pane').forEach(p=> p.classList.toggle('on', p.id === paneId));
+}
+function sw(el){ activatePane(el.dataset.p); saveState(); }
+function go(id){
+  if(!document.getElementById(id)) return;
+  stage = id; document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on'); window.scrollTo({top:0,behavior:'smooth'}); saveState();
+}
+function V(id){ const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function exportAll(){
+  const gatesTxt = GATE_LABELS.map((lbl, i)=> `- [${gateChecks[i]?'x':' '}] ${lbl}`).join('\n');
+  let md = `# 复盘真实项目 · FDE 迁移成果\n\n> 导出时间 ${new Date().toLocaleString('zh-CN')}\n\n`;
+  md += `## 一、Echo 重走 Discovery\n\n### 项目事实底账\n${V('p1_facts')||'（未填写）'}\n\n### 真实问题重定义\n${V('p1_problem')||'（未填写）'}\n\n### 场景拆解、成功标准八字段与选型\n${V('p1_scenes')||'（未填写）'}\n\n### 风险、干系人与数据出域六类分级\n${V('p1_risk')||'（未填写）'}\n\n`;
+  md += `## 二、Delta 8 项生产准入 Gate 重审（第 15 章）\n\n${gatesTxt}\n\n### 项目阶段判断\n${V('p2_stage')||'（未填写）'}\n\n### 原型证据与最小验证\n${V('p2_evidence')||'（未填写）'}\n\n### 真实环境差距与撤出条件\n${V('p2_gap')||'（未填写）'}\n\n`;
+  md += `## 三、双视角收口：ROI 五口径与最小业务本体（第 16 章）\n\n### ROI 五口径与参数来源\n${V('p3_roi')||'（未填写）'}\n\n### 最小业务本体与能力回注\n${V('p3_reinvest')||'（未填写）'}\n\n### 下一阶段决策\n${V('p3_decision')||'（未填写）'}\n\n`;
+  md += `## 四、10 段决策层汇报\n\n${V('p4_report')||'（未填写）'}\n\n### 匿名化声明\n${V('p4_anon')||'（未填写）'}\n`;
+  const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '复盘真实项目-FDE迁移成果.md'; a.click(); URL.revokeObjectURL(a.href);
+  const c = document.getElementById('copied'); c.style.display = 'inline'; setTimeout(()=> c.style.display = 'none', 2000);
+  showToast('已导出 复盘真实项目-FDE迁移成果.md');
+}
+
+FIELD_IDS.forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener('input', saveState); });
+updateThemeBtn();
+if(loadState()){ setSaveStatus('已恢复本地草稿'); activatePane(activePane); document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on')); document.getElementById(stage).classList.add('on'); }
+buildMigGates();
+</script>
+</body>
+</html>
