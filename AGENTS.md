@@ -33,22 +33,24 @@
 
 ---
 
-## 3. 设计系统（Editorial Slate & Deep Teal + Warm Copper）
+## 3. 设计系统（Warm Ivory Paper + Steel Blue + Forest Green + Warm Amber）
 
-站点与 7 个交互向导共享同一套视觉令牌：
+站点与 7 个交互向导共享同一套视觉令牌（灵感参考 `fde.huaqloud.com` —— 克制、耐读、工程化出版物气质）：
 
-| 语义 | 浅色模式（Light） | 深色模式（Slate） |
+| 语义 | 浅色模式（Default） | 深色模式（Slate / Dark） |
 | :--- | :--- | :--- |
-| 画布 / 表面 | `#FFFFFF` / `#F8FAFC` | `#0B1120` / `#131C31` |
-| 边框 | `#E2E8F0` | `#1E293B` |
-| 主文字 / 辅文字 | `#0F172A` / `#334155` | `#E2E8F0` / `#CBD5E1` |
-| 主品牌色（Deep Teal） | `#0F766E`（悬停 `#0D9488`） | `#2DD4BF`（悬停 `#5EEAD4`） |
-| 强调/警示色（Warm Copper） | `#C2410C`（悬停 `#EA580C`） | `#FB923C`（悬停 `#FDBA74`） |
-| 代码块底色 | `#0F172A`（字 `#E2E8F0`） | `#070C17`（字 `#E2E8F0`） |
-| 顶部 Header | `#0F172A → #115E59` | `#0B1120 → #115E59` |
+| 画布 / 卡片 / 浅底 | `#f7f6f2` / `#ffffff` / `#eef1f5` | `#0c1118` / `#111924` / `#16202d` |
+| 代码 / 表头 / 边框 | `#eceff4` / `#eef2f7` / `#dce2ea` | `#0a0f16` / `#16202d` / `#1f2b3b` |
+| 主文字 / 辅文字 / 正文 | `#0f1822` / `#364657` / `#223040` | `#e6ecf3` / `#a9b5c3` / `#c6d2df` |
+| 主品牌蓝（Steel Blue） | `#0d5ea6`（悬停 `#094b86`） | `#5fb0d6` |
+| 成功绿（Forest Green） | `#186f43`（底 `rgba(24,111,67,.09)`） | `#7db38e`（底 `rgba(125,179,142,.12)`） |
+| 警示琥珀（Warm Amber） | `#924d04`（底 `rgba(146,77,4,.09)`） | `#d6a04a`（底 `rgba(214,160,74,.12)`） |
+| 顶部毛玻璃 Header | `rgba(247,246,242,.94)` + `blur(12px)` | `rgba(12,17,24,.94)` + `blur(12px)` |
 
-- **字体栈**：正文 `"Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif`；代码 `"JetBrains Mono", "Cascadia Mono", "Consolas", monospace`。
-- **首页与向导卡片组件**：复用 `assets/extra.css` 中的 `.fde-hero`、`.fde-grid`、`.fde-card`、`.fde-badge`、`.fde-loop`、`.fde-redline`。
+- **字体栈**：正文 `-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif`；代码 `"Cascadia Mono", "Consolas", "SFMono-Regular", "Courier New", monospace`。
+- **排版节奏**：正文 `15.3px / 1.85`；`h2` 左侧 `3px` 蓝色竖线，`h3` 左侧 `2px` 灰蓝竖线；提示框采用扁平左缘 3px 色条 + 9%/12% 淡底；画布叠 `34×34px` 极淡工程网格。
+- **行文克制纪律**：**克制加粗**（正文散文段不加粗整句，仅加粗核心术语或关键判据）；**短段落呼吸感**（正文段落控制在约 70–130 字、2–4 行为宜，避免 >180 字大段文字墙）。
+- **首页与向导卡片组件**：复用 `assets/extra.css` 中的 `.fde-hero`（浅色双栏编辑风）、`.fde-grid`、`.fde-card`、`.fde-badge`、`.fde-redline`。
 
 ---
 
@@ -80,7 +82,7 @@
 ### 4.5 Mermaid 布局与深底白字纪律
 - **节点数 > 4 一律垂直布局**（`flowchart TB` / `TD`）；节点数 ≤ 4 才允许 `flowchart LR` / `RL`。
 - 教科书章节每张 Mermaid 图必须配图题 `*图 N-x：标题*`，且图数与图题数一致。
-- **深底白字**：`javascripts/mermaid-themefix.js` 在 `DARK_FILLS` 中同时维护历史 FDECore 深色与新 Slate/Teal/Copper 深色（`#0f766e`、`#115e59`、`#0f172a`、`#1e293b`、`#c2410c`）。新增深色节点色或新形状时必须同步更新该文件并跑回归脚本。
+- **深底白字**：`javascripts/mermaid-themefix.js` 在 `DARK_FILLS` 中同时维护历史 FDECore 深色与新配色深色（`#0d5ea6`、`#094b86`、`#186f43`、`#924d04`、`#0f1822` 等）。新增深色节点色或新形状时必须同步更新该文件并跑回归脚本。
 
 ### 4.6 gstack 与角色术语
 - gstack 八环节标准流程中第 4 步统一用 **`build`**（禁用 `→ 施工` 或 `环节四：施工`）。

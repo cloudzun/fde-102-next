@@ -1,6 +1,6 @@
 # 第 7 章  Delta 工作法 · AI Coding 与工程纪律
 
-> **本章定位：** 知识 + 工具单元 · Delta 侧方法，同时是后续 Delta 施工各章的**认知与工具公共底座**。**本章主线：Delta 用 AI Coding（coding agent × harness，本书以 gstack 演示）把 Echo 选定的技术层落地为可交付系统。** 位置上：Echo 出《解决方案框架》（施工图）→ 本章（工具底座）→ 后续三个施工实操逐章展开。
+> **本章定位：** 知识 + 工具单元 · Delta 侧方法，同时是后续 Delta 施工各章的**认知与工具公共底座**。本章主线：Delta 用 **AI Coding**（coding agent × harness，本书以 gstack 演示）把 Echo 选定的技术层落地为可交付系统。位置上：Echo 出《解决方案框架》（施工图）→ 本章（工具底座）→ 后续三个施工实操逐章展开。
 >
 > **建议读者：** Delta（施工主力必读）与 Echo（选型需双角色共识）均适用。
 >
@@ -35,7 +35,7 @@ Delta（对标 Palantir Delta / FDSE，技术执行工程师）是驻扎客户�
 
 **交付速度 × 交付质量 × 可复用性（能力回注）**
 
-日常时间分配（参考，承前）：**70% 编码与系统构建 / 20% 客户沟通与联调 / 10% 能力回注记录**。其中最后的 10% 不是可选项——不做回注，Delta 就退化成“会写码的外包”（呼应第 1 章的“卖人力 vs 卖能力”）。
+日常时间分配（参考，承前）：**70% 编码构建 / 20% 沟通联调 / 10% 能力回注**。其中最后的 10% 不是可选项——不做回注，Delta 就退化成“会写码的外包”（呼应第 1 章的“卖人力 vs 卖能力”）。
 
 ### 7.1.3 FDE 项目的高质量卡在哪：Technology 维度的三个产能瓶颈
 
@@ -75,7 +75,7 @@ Delta（对标 Palantir Delta / FDSE，技术执行工程师）是驻扎客户�
 
 **接力叙事：Echo 定方向 → Delta 定落地。** Echo 用 LLM 能力金字塔为每个场景“选层”（该用提示词、RAG 还是 Agent——这是**方向**决策）；Delta 从本章开始“建层”——用 **AI Coding** 把选定的那一层真正建出来（这是**落地**方式）。
 
-“人做判断，AI 负责执行”落到施工侧，就是这一棒接力：**方向由 Echo 的判断力定死，落地由 Delta 的 AI Coding 完成**；而金字塔既是分工的**分界线**（Echo 选、Delta 建），也是协作的**契合点**（双方对着同一张图说话，交接零损耗）。
+“人做判断，AI 负责执行”落到施工侧，就是这一棒接力：方向由 **Echo 的判断力**定死，落地由 **Delta 的 AI Coding** 完成；而金字塔既是分工的**分界线**（Echo 选、Delta 建），也是协作的**契合点**（双方对着同一张图说话，交接零损耗）。
 
 **反模式预告：** 把“用 AI”当“让 AI 全自动”；把 AI 当万能、或与己无关。
 
@@ -112,11 +112,11 @@ flowchart TB
 | **4 Agent（智能体系统）** | 编排框架（如 LangGraph）+ 工具定义 + 状态与权限管理 | 最高：调用次数不定、失败点多、需 HITL 兜底 | 端到端轨迹 + 敏感件零漏判 |
 
 > [!NOTE] 选层判据与术语区分
-> 该用哪一层是业务判断（Echo 视角）；本表只讲“选定之后 Delta 怎么建、代价多大”。另外注意：**本章说的“coding agent”是帮你写代码的开发工具；上表第 4 层的“Agent（智能体系统）”是要交付给客户的技术方案——同名不同物，别混淆。**
+> 该用哪一层是业务判断（Echo 视角）；本表只讲“选定之后 Delta 怎么建、代价多大”。另外注意：本章说的 **coding agent** 是帮你写代码的开发工具；上表第 4 层的 **Agent（智能体系统）** 是要交付给客户的技术方案——**同名不同物**，别混淆。
 
 ### 7.2.3 “从最简单开始”的施工含义
 
-> **能用提示词解决的不上 RAG，能用 RAG 解决的不微调，能用 Workflow 实现的不上 Agent。** 对施工者（Delta）这条纪律意味着：**先做最小验证**——用最小 Demo 确认“简单的那层够不够”；升级必须带**证据**（哪里不够：溯源缺失？准确率不达标？需要多步决策？量化差距），而不是“感觉不够”。FDE 的价值不是堆技术复杂度，而是**用最低复杂度交付客户需要的价值**。
+> **能用提示词解决的不上 RAG**，能用 RAG 解决的不微调，能用 Workflow 实现的不上 Agent。对施工者（Delta）这条纪律意味着：**先做最小验证**——用最小 Demo 确认“简单的那层够不够”；升级必须带**证据**（哪里不够：溯源缺失？准确率不达标？需要多步决策？量化差距），而不是“感觉不够”。FDE 的价值不是堆技术复杂度，而是**用最低复杂度交付客户需要的价值**。
 
 这点在后续实操中反复出现——实操坡度 = 金字塔逐层实践，但每次都先问“更简单的那层够不够”。
 
@@ -145,7 +145,9 @@ flowchart TB
 - **驱动层 · Vibe Coding**：怎么跟 coding agent 说话——从“手写每一行”转向“描述意图 + 审查判断”（vibe coding 一词由 **Karpathy 于 2025 年 2 月提出**，[IBM 主题介绍](https://www.ibm.com/cn-zh/think/topics/vibe-coding)）。它解决“**怎么让 coding agent 听话地写**”。
 - **约束层 · harness**：把 AI 开发焊进工程流水线——受控执行、八环节、SPEC、四条纪律。它解决“**写了之后怎么不翻车、可验收、可追溯**”。
 
-**为什么 Vibe Coding 要升级成 AI Coding？** 光有驱动层、没有约束层，就是“裸 vibe”——coding agent 写代码很快，但没有 SPEC 和测试纪律，交付不可验收、不可追溯，翻车概率高。**AI Coding = Vibe Coding（驱动） + harness（约束，本书以 gstack 演示）**，两个合起来，才是 Delta 释放 AI 潜力的完整手段。
+**为什么 Vibe Coding 要升级成 AI Coding？** 光有驱动层、没有约束层，就是“裸 vibe”——coding agent 写代码很快，但没有 SPEC 和测试纪律，交付不可验收、不可追溯，翻车概率高。
+
+**AI Coding = Vibe Coding（驱动）+ harness（约束）**，本书以 gstack 演示约束层。两个合起来，才是 Delta 释放 AI 潜力的完整手段。
 
 ```mermaid
 flowchart TB
@@ -176,7 +178,9 @@ coding agent（AI 编码代理）是驱动层的载体——**你把意图描述
 - **按能力侧重**：纯 coding（Codex、Cursor、CodeGeeX）vs **全能型**（编程 + 办公双线：Trae、WorkBuddy、千问办公）；
 - **按形态**：CLI agent（Claude Code、Codex CLI、opencode 终端版）／ Agentic IDE 与桌面端（Cursor、opencode 桌面版、Trae IDE、Qoder IDE/插件/CLI）／ 平台智能体（WorkBuddy、千问办公）。
 
-**共性（海内外都一样）：** 无论厂商绑定还是独立开源、无论纯 coding 还是全能型，coding agent **除了本身能力，都通过“技能 / 插件（Skills / Plugins）”获得增强能力**——Anthropic 于 2025 年 10 月发布 Agent Skills 开放标准（SKILL.md：技能目录 + 按需加载，[官方博客](https://claude.com/blog/skills)），Claude Code 首发，Codex、opencode、Gemini CLI 等陆续支持；国产工具也各有插件 / 技能生态。
+**共性（海内外都一样）：** 无论厂商绑定还是独立开源、无论纯 coding 还是全能型，coding agent 除了本身能力，都通过**技能 / 插件（Skills / Plugins）**获得增强能力。
+
+Anthropic 于 2025 年 10 月发布 Agent Skills 开放标准（SKILL.md：技能目录 + 按需加载，[官方博客](https://claude.com/blog/skills)），Claude Code 首发，Codex、opencode、Gemini CLI 等陆续支持；国产工具也各有插件 / 技能生态。
 
 ### 7.3.2 Vibe Coding 五原则
 
@@ -307,13 +311,17 @@ flowchart TB
 - **每环节产出都是文件**（需求记录 / SPEC.md / 决策记录 / 代码 / review.md / qa-report.md / 版本与 CHANGELOG / retro.md）——可追溯、可复用（也是后续“逐轮复用上一轮 AGENTS.md/retro.md”的基础）。
 - **不必所有改动都走全流程**——判断标准：**做错代价大不大、会不会被别人用、会不会长期存在**。会被坐席长期使用的系统 → 走完整流程。
 
-这套八环节骨架基于 gstack（Garry Tan 开源）命令链提炼、结合自身实践磨合而成——它符合 harness 的通用规范（受控执行、外部验证、可追溯、人机回环），在实践中有效，但不是 Palantir 或其他大厂的官方流程；落地时按团队现有流程裁剪即可，不必照搬环节名称。Palantir 的交付方法论见 **FDE-101** https://www.cloudzun.com/fde-course/（第 5–9 章：四阶段与能力回注方法论）。
+这套八环节骨架基于 gstack（Garry Tan 开源）命令链提炼、结合自身实践磨合而成——符合 harness 的通用规范，在实践中有效，但并非 Palantir 或其他大厂的官方流程。
+
+落地时按团队现有流程裁剪即可，不必照搬环节名称。Palantir 的交付方法论见 **FDE-101** https://www.cloudzun.com/fde-course/（第 5–9 章：四阶段与能力回注方法论）。
 
 ### 7.4.4 gstack：harness 的一个开源实现
 
 本书演示的工具是 **gstack**——Garry Tan（YC CEO）开源的 AI 开发工作流框架，官方口径是“**23 个 opinionated tools**”（[GitHub: garrytan/gstack](https://github.com/garrytan/gstack)，把单次 AI 会话扩成“虚拟团队流水线”）。
 
-**gstack 只是 harness 类里的一个具体开源实现**——就像 opencode 只是 coding agent 类里的一个工具：gstack 并不代表整个 harness 类别。本书教学统一用 opencode + gstack 演示，是为了“一套能跑通”；实践中 coding agent 与 harness 的选型（甚至自建流水线）可以很灵活——纪律比工具更重要。
+**gstack 只是 harness 类里的一个具体开源实现**——就像 opencode 只是 coding agent 类里的一个工具，并不代表整个类别。
+
+本书教学统一用 opencode + gstack 演示，是为了“一套能跑通”；实践中 coding agent 与 harness 的选型（甚至自建流水线）可以很灵活——纪律比工具更重要。
 
 **gstack 把通用八环节落成命令**（注意：以下八环节是对官方 23 tools 主干命令链的归纳，非官方编号；落地以官方仓库为准）：
 
@@ -347,7 +355,9 @@ flowchart TB
 
 ## 7.5 四条工程纪律：驾驭 AI Coding，防止翻车
 
-AI Coding（coding agent × harness，本书以 gstack 演示）是 Delta 释放 AI 潜力的手段，但**驾驭不当就会翻车**——翻车的不是 coding agent 工具，而是“裸 vibe、全自动一把梭、自己出题自己考、跳过 SPEC”这类**驾驭方式失当**。四条纪律把“驾驭 AI Coding”落到实处——质量闭环不被 AI 的“自洽”击穿；它们在后续实操中逐章落实。
+AI Coding（coding agent × harness，本书以 gstack 演示）是 Delta 释放 AI 潜力的手段，但**驾驭不当就会翻车**。翻车的不是工具，而是“裸 vibe、全自动一把梭、自己出题自己考、跳过 SPEC”这类驾驭失当。
+
+四条纪律把“驾驭 AI Coding”落到实处——质量闭环不被 AI 的“自洽”击穿；它们在后续实操中逐章落实。
 
 ### 纪律一 · 测试数据必须外部给定
 

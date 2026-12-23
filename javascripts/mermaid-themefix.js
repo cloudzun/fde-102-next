@@ -29,10 +29,11 @@
 
   // 深色填充 -> 强制该节点 .label 及其内部所有文本为白字（color 与 fill 双保险）。
   // [style*="..." i] 大小写不敏感（第 6 章用 #7B5EA7 大写）。
-  // 保留历史 FDECore 深色填充并补充 Editorial Slate + Deep Teal + Warm Copper 色系。
+  // 保留历史 FDECore 深色填充并补充新配色（Steel Blue / Forest Green / Warm Amber / Ink）。
   var DARK_FILLS = [
     '#3949ab', '#1a237e', '#2e6ba8', '#7b5ea7', '#907bb5', '#e45756',
-    '#0f766e', '#115e59', '#0f172a', '#1e293b', '#c2410c'
+    '#0f766e', '#115e59', '#0f172a', '#1e293b', '#c2410c',
+    '#0d5ea6', '#094b86', '#186f43', '#924d04', '#0f1822'
   ];
   // mermaid flowchart 的节点形状元素（rect=矩形/圆角/体育场，polygon=菱形，circle/ellipse/path 等）
   var SHAPES = ['rect', 'polygon', 'circle', 'ellipse', 'path'];

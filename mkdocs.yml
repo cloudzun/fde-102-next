@@ -12,14 +12,14 @@ theme:
   language: zh
   palette:
     - scheme: default
-      primary: teal
-      accent: deep orange
+      primary: white
+      accent: blue
       toggle:
         icon: material/brightness-7
         name: 切换深色模式
     - scheme: slate
-      primary: teal
-      accent: deep orange
+      primary: black
+      accent: light blue
       toggle:
         icon: material/brightness-4
         name: 切换浅色模式
