@@ -29,36 +29,44 @@
 
   // 深色填充 -> 强制该节点 .label 及其内部所有文本为白字（color 与 fill 双保险）。
   // [style*="..." i] 大小写不敏感（第 6 章用 #7B5EA7 大写）。
-  // 保留历史 FDECore 深色填充并补充新配色（Steel Blue / Forest Green / Warm Amber / Ink）。
   var DARK_FILLS = [
-    '#3949ab', '#1a237e', '#2e6ba8', '#7b5ea7', '#907bb5', '#e45756',
-    '#0f766e', '#115e59', '#0f172a', '#1e293b', '#c2410c',
-    '#0d5ea6', '#094b86', '#186f43', '#924d04', '#0f1822'
+    '#3949ab', '#1a237e', '#2e6ba8', '#4c78a8', '#54a24b', '#7b5ea7',
+    '#907bb5', '#b279a2', '#e45756', '#0d5ea6', '#094b86', '#186f43',
+    '#924d04', '#0f1822', '#0f766e', '#115e59', '#0f172a', '#1e293b',
+    '#c2410c'
+  ];
+  // 浅色/粉彩填充 -> 强制该节点 .label 及其内部所有文本为深字（防止深色模式下浅底白字）。
+  var LIGHT_FILLS = [
+    '#dbe4f0', '#dce8d8', '#e4efe4', '#e8ddd4', '#e8ede5', '#f0e8d0',
+    '#f2e0d6', '#f5ece0', '#fdecea', '#ff9da6', '#72b7b2', '#f58518'
   ];
   // mermaid flowchart 的节点形状元素（rect=矩形/圆角/体育场，polygon=菱形，circle/ellipse/path 等）
   var SHAPES = ['rect', 'polygon', 'circle', 'ellipse', 'path'];
 
-  var DECL = '{color:#fff !important;fill:#fff !important;}';
+  var DARK_DECL = '{color:#fff !important;fill:#fff !important;}';
+  var LIGHT_DECL = '{color:#0f1822 !important;fill:#0f1822 !important;}';
 
-  // 规则一：形状元素与 .label 是兄弟（mermaid 11.x 实际结构，已逐形状实测）
-  var sibling = [];
-  // 规则二：:has() 兜底（.label 不是形状的后继兄弟时也能命中）。
-  //   单独成规则——不支持 :has() 的浏览器只会丢弃这一条，不会连带废掉规则一。
-  var hasFallback = [];
-
-  DARK_FILLS.forEach(function (f) {
-    var fill = '[style*="fill:' + f + '" i]';
-    SHAPES.forEach(function (tag) {
-      sibling.push('.node ' + tag + fill + '~.label', '.node ' + tag + fill + '~.label *');
-      var node = '.node:has(>' + tag + fill + ')';
-      hasFallback.push(node + ' .label', node + ' .label *');
+  function buildRules(fills, decl) {
+    // 规则一：形状元素与 .label 是兄弟（mermaid 11.x 实际结构，已逐形状实测）
+    var sibling = [];
+    // 规则二：:has() 兜底（.label 不是形状的后继兄弟时也能命中）。
+    //   单独成规则——不支持 :has() 的浏览器只会丢弃这一条，不会连带废掉规则一。
+    var hasFallback = [];
+    fills.forEach(function (f) {
+      var fill = '[style*="fill:' + f + '" i]';
+      SHAPES.forEach(function (tag) {
+        sibling.push('.node ' + tag + fill + '~.label', '.node ' + tag + fill + '~.label *');
+        var node = '.node:has(>' + tag + fill + ')';
+        hasFallback.push(node + ' .label', node + ' .label *');
+      });
     });
-  });
+    return sibling.join(',') + decl + hasFallback.join(',') + decl;
+  }
 
   var EXTRA_THEME_CSS =
     '\n/* mermaid-themefix */' +
-    sibling.join(',') + DECL +
-    hasFallback.join(',') + DECL;
+    buildRules(DARK_FILLS, DARK_DECL) +
+    buildRules(LIGHT_FILLS, LIGHT_DECL);
 
   var orig = window.mermaid.initialize;
   if (typeof orig !== 'function') return;

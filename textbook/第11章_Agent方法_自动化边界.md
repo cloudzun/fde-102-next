@@ -292,7 +292,7 @@ LangGraph 是当前常用的智能体编排框架（版本以官方发布为准�
 > [!TIP] 课前环境避坑（LangGraph 版本核验）
 > `langgraph` 包**没有 `__version__` 属性**，直接访问 `langgraph.__version__` 会报错；应改用 `importlib.metadata.version('langgraph')` 核验已装版本。另外 LangGraph 只依赖 `langchain-core`，**不自带** `openai` / `pandas` / `streamlit`——只装上它会在使用时抛 `ModuleNotFoundError`，需按实际任务一并安装。
 
-> **对路由工作流：** 把“判断 → 查部门职责库 → 生成意见 → 转人工”编排成一张图，**固定转人工分支**即可承载敏感件兜底；`interrupt()` 的“暂停 → 接收人工输入 → 从断点恢复”则在**受控 Agent（实操四B）**真正实现（配合 `thread_id` 持久化，而非一次性输出）。
+**对路由工作流：** 把“判断 → 查部门职责库 → 生成意见 → 转人工”编排成一张图，**固定转人工分支**即可承载敏感件兜底；`interrupt()` 的“暂停 → 接收人工输入 → 从断点恢复”则在**受控 Agent（实操四B）**真正实现（配合 `thread_id` 持久化，而非一次性输出）。
 
 ### 11.5.2 MCP：标准化工具接入协议
 
@@ -470,7 +470,7 @@ flowchart TB
 > [!CAUTION] 注意
 > HITL 不是免死金牌——人也会漏、会盲批。关键路径要**双人复核或抽检**，并记录“谁在什么时间批准了什么”（审计），让人工确认本身可被复盘。
 
-> **与 agent 方案的关系：** HITL 是 agent 方案里的“人机回环”组件——`interrupt()` 提供暂停机制、固定“转人工”分支（路由工作流）提供兜底路径、`request_human_review`（实操四B）提供带上下文的确认请求；HITL 放在哪是**方案设计时写死的事**，不是模型“自觉”。
+**与 agent 方案的关系：** HITL 是 agent 方案里的“人机回环”组件——`interrupt()` 提供暂停机制、固定“转人工”分支（路由工作流）提供兜底路径、`request_human_review`（实操四B）提供带上下文的确认请求；HITL 放在哪是**方案设计时写死的事**，不是模型“自觉”。
 
 ### 11.8.4 智能体可观测性：Trace 与 Eval
 

@@ -193,9 +193,9 @@ flowchart TB
 - **本书对应**：第 16 章实操五（能力回注是“碎石路 → 铺装公路”的核心环节）。
 
 > [!IMPORTANT] 一句话记住四阶段的职能分工
-> Discovery 靠 **Echo 找对问题**，Prototype 靠 **Delta 快速证明**，Build 靠 **Delta 做实做稳**，Scale 靠**全团队放大与回注**。 本书五个实操，正是把这条线浓缩着走一遍。
+> Discovery 靠 **Echo 找对问题**，Prototype 靠 **Delta 快速证明**，Build 靠 **Delta 做实做稳**，Scale 靠**全团队放大与回注**。本书五个实操，正是把这条线浓缩着走一遍。
 
-> **延伸阅读：** 四阶段完整 SOP 0–9 与每阶段模板，见 **FDE-101** https://www.cloudzun.com/fde-course/（第 5–9 章：Phase 1 Discovery 至 Phase 4 Scale 与能力回注方法论）。
+**延伸阅读：** 四阶段完整 SOP 0–9 与每阶段模板，见 **FDE-101** https://www.cloudzun.com/fde-course/（第 5–9 章：Phase 1 Discovery 至 Phase 4 Scale 与能力回注方法论）。
 
 ### 3.3.2 四阶段 Stage Gate 总纲
 

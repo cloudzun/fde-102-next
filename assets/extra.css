@@ -123,8 +123,28 @@ body {
 .md-header__title,
 .md-header__button,
 .md-header .md-source,
+.md-header .md-source__repository,
 .md-header .md-icon {
   color: var(--ink);
+  opacity: 1;
+}
+
+.md-header .md-source__facts {
+  color: #5b6b7c;
+  opacity: 1;
+}
+
+[data-md-color-scheme="slate"] .md-header .md-source,
+[data-md-color-scheme="slate"] .md-header .md-source__repository,
+[data-theme="dark"] .md-header .md-source,
+[data-theme="dark"] .md-header .md-source__repository {
+  color: #e6ecf3;
+}
+
+[data-md-color-scheme="slate"] .md-header .md-source__facts,
+[data-theme="dark"] .md-header .md-source__facts {
+  color: #a9b5c3;
+  opacity: 1;
 }
 
 .md-header__button:hover,
@@ -932,58 +952,111 @@ body {
 }
 
 /* ============================================================
-   mermaid 深底节点文字对比度修复（页面级兜底；主通道见 javascripts/mermaid-themefix.js）
+   mermaid 节点文字对比度修复（页面级兜底；主通道见 javascripts/mermaid-themefix.js）
    ============================================================ */
+/* 深色填充 → 白字 */
 .md-typeset .node:has(rect[style*="fill:#3949ab"]),
 .md-typeset .node:has(rect[style*="fill:#1a237e"]),
 .md-typeset .node:has(rect[style*="fill:#2e6ba8"]),
+.md-typeset .node:has(rect[style*="fill:#4c78a8"]),
+.md-typeset .node:has(rect[style*="fill:#54a24b"]),
 .md-typeset .node:has(rect[style*="fill:#7b5ea7"]),
 .md-typeset .node:has(rect[style*="fill:#907bb5"]),
+.md-typeset .node:has(rect[style*="fill:#b279a2"]),
 .md-typeset .node:has(rect[style*="fill:#e45756"]),
-.md-typeset .node:has(rect[style*="fill:#0f766e"]),
-.md-typeset .node:has(rect[style*="fill:#115e59"]),
-.md-typeset .node:has(rect[style*="fill:#0f172a"]),
-.md-typeset .node:has(rect[style*="fill:#1e293b"]),
-.md-typeset .node:has(rect[style*="fill:#c2410c"]),
 .md-typeset .node:has(rect[style*="fill:#0d5ea6"]),
 .md-typeset .node:has(rect[style*="fill:#094b86"]),
 .md-typeset .node:has(rect[style*="fill:#186f43"]),
 .md-typeset .node:has(rect[style*="fill:#924d04"]),
-.md-typeset .node:has(rect[style*="fill:#0f1822"]) {
+.md-typeset .node:has(rect[style*="fill:#0f1822"]),
+.md-typeset .node:has(rect[style*="fill:#0f766e"]),
+.md-typeset .node:has(rect[style*="fill:#115e59"]),
+.md-typeset .node:has(rect[style*="fill:#0f172a"]),
+.md-typeset .node:has(rect[style*="fill:#1e293b"]),
+.md-typeset .node:has(rect[style*="fill:#c2410c"]) {
   color: #fff !important;
 }
 .md-typeset .node:has(rect[style*="fill:#3949ab"]) .label,
 .md-typeset .node:has(rect[style*="fill:#1a237e"]) .label,
 .md-typeset .node:has(rect[style*="fill:#2e6ba8"]) .label,
+.md-typeset .node:has(rect[style*="fill:#4c78a8"]) .label,
+.md-typeset .node:has(rect[style*="fill:#54a24b"]) .label,
 .md-typeset .node:has(rect[style*="fill:#7b5ea7"]) .label,
 .md-typeset .node:has(rect[style*="fill:#907bb5"]) .label,
+.md-typeset .node:has(rect[style*="fill:#b279a2"]) .label,
 .md-typeset .node:has(rect[style*="fill:#e45756"]) .label,
-.md-typeset .node:has(rect[style*="fill:#0f766e"]) .label,
-.md-typeset .node:has(rect[style*="fill:#115e59"]) .label,
-.md-typeset .node:has(rect[style*="fill:#0f172a"]) .label,
-.md-typeset .node:has(rect[style*="fill:#1e293b"]) .label,
-.md-typeset .node:has(rect[style*="fill:#c2410c"]) .label,
 .md-typeset .node:has(rect[style*="fill:#0d5ea6"]) .label,
 .md-typeset .node:has(rect[style*="fill:#094b86"]) .label,
 .md-typeset .node:has(rect[style*="fill:#186f43"]) .label,
 .md-typeset .node:has(rect[style*="fill:#924d04"]) .label,
 .md-typeset .node:has(rect[style*="fill:#0f1822"]) .label,
+.md-typeset .node:has(rect[style*="fill:#0f766e"]) .label,
+.md-typeset .node:has(rect[style*="fill:#115e59"]) .label,
+.md-typeset .node:has(rect[style*="fill:#0f172a"]) .label,
+.md-typeset .node:has(rect[style*="fill:#1e293b"]) .label,
+.md-typeset .node:has(rect[style*="fill:#c2410c"]) .label,
 .md-typeset .node:has(rect[style*="fill:#3949ab"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#1a237e"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#2e6ba8"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#4c78a8"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#54a24b"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#7b5ea7"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#907bb5"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#b279a2"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#e45756"]) .label *,
-.md-typeset .node:has(rect[style*="fill:#0f766e"]) .label *,
-.md-typeset .node:has(rect[style*="fill:#115e59"]) .label *,
-.md-typeset .node:has(rect[style*="fill:#0f172a"]) .label *,
-.md-typeset .node:has(rect[style*="fill:#1e293b"]) .label *,
-.md-typeset .node:has(rect[style*="fill:#c2410c"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#0d5ea6"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#094b86"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#186f43"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#924d04"]) .label *,
-.md-typeset .node:has(rect[style*="fill:#0f1822"]) .label * {
+.md-typeset .node:has(rect[style*="fill:#0f1822"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#0f766e"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#115e59"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#0f172a"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#1e293b"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#c2410c"]) .label * {
   color: #fff !important;
   fill: #fff !important;
+}
+
+/* 浅色/粉彩填充 → 深色字（防止深色模式下被主题反色为白字导致浅底白字） */
+.md-typeset .node:has(rect[style*="fill:#dbe4f0"]),
+.md-typeset .node:has(rect[style*="fill:#dce8d8"]),
+.md-typeset .node:has(rect[style*="fill:#e4efe4"]),
+.md-typeset .node:has(rect[style*="fill:#e8ddd4"]),
+.md-typeset .node:has(rect[style*="fill:#e8ede5"]),
+.md-typeset .node:has(rect[style*="fill:#f0e8d0"]),
+.md-typeset .node:has(rect[style*="fill:#f2e0d6"]),
+.md-typeset .node:has(rect[style*="fill:#f5ece0"]),
+.md-typeset .node:has(rect[style*="fill:#fdecea"]),
+.md-typeset .node:has(rect[style*="fill:#ff9da6"]),
+.md-typeset .node:has(rect[style*="fill:#72b7b2"]),
+.md-typeset .node:has(rect[style*="fill:#f58518"]) {
+  color: #0f1822 !important;
+}
+.md-typeset .node:has(rect[style*="fill:#dbe4f0"]) .label,
+.md-typeset .node:has(rect[style*="fill:#dce8d8"]) .label,
+.md-typeset .node:has(rect[style*="fill:#e4efe4"]) .label,
+.md-typeset .node:has(rect[style*="fill:#e8ddd4"]) .label,
+.md-typeset .node:has(rect[style*="fill:#e8ede5"]) .label,
+.md-typeset .node:has(rect[style*="fill:#f0e8d0"]) .label,
+.md-typeset .node:has(rect[style*="fill:#f2e0d6"]) .label,
+.md-typeset .node:has(rect[style*="fill:#f5ece0"]) .label,
+.md-typeset .node:has(rect[style*="fill:#fdecea"]) .label,
+.md-typeset .node:has(rect[style*="fill:#ff9da6"]) .label,
+.md-typeset .node:has(rect[style*="fill:#72b7b2"]) .label,
+.md-typeset .node:has(rect[style*="fill:#f58518"]) .label,
+.md-typeset .node:has(rect[style*="fill:#dbe4f0"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#dce8d8"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#e4efe4"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#e8ddd4"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#e8ede5"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#f0e8d0"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#f2e0d6"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#f5ece0"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#fdecea"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#ff9da6"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#72b7b2"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#f58518"]) .label * {
+  color: #0f1822 !important;
+  fill: #0f1822 !important;
 }

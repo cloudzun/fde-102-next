@@ -278,12 +278,14 @@ def lint_file(label, path, kind, chapter_headings):
         if re.match(r'^> \[!\w+\]\s*$', lines[i]) and re.match(r'^> \[!\w+\]', lines[i + 1]):
             err(label, i + 1, '连续 Alert 标记（渲染为空框）')
 
-    # 4. 嵌套 Alert（所有文件）
+    # 4. 嵌套引用块 / 嵌套 Alert（所有文件）
     for i, l in enumerate(lines, 1):
         if i in in_fence_lines:
             continue
         if re.match(r'^> > \[!\w+\]', l):
             err(label, i, '嵌套 Alert：%s' % l.strip()[:36])
+        elif re.match(r'^\s*>\s*>', l):
+            err(label, i, '嵌套引用块（> >）影响排版，请展平或改用正文/Alert：%s' % l.strip()[:36])
 
     # 5. 文件尾单换行（所有文件）
     if not raw_lf.endswith('\n'):
