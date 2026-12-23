@@ -1,6 +1,7 @@
-# FDE-102 —— 文档站点配置
-site_name: FDE 实战：Echo 与 Delta 的交付之道
-site_description: FDE（前沿部署工程师）实战教科书 —— Echo/Delta 双角色分工 + 西岭市民服务平台单案例贯穿，五个实操形成总分总闭环
+# FDE-102 统一站点配置（教科书 + 实验手册 + 交互向导 + 随书资源）
+site_name: FDE 实战 · Echo 与 Delta 的交付之道
+site_description: FDE（前沿部署工程师）一体化实战学习站点：教科书、实验手册、交互向导与随书资源，以 Echo/Delta 双角色与西岭市民服务平台贯穿总分总闭环
+# 上线前按实际 GitHub 仓库与自定义域名更新以下三项
 site_url: https://www.cloudzun.com/fde-102/
 repo_url: https://github.com/cloudzun/fde-102
 repo_name: cloudzun/fde-102
@@ -11,18 +12,20 @@ theme:
   language: zh
   palette:
     - scheme: default
-      primary: indigo
-      accent: amber
+      primary: teal
+      accent: deep orange
       toggle:
         icon: material/brightness-7
         name: 切换深色模式
     - scheme: slate
-      primary: indigo
-      accent: amber
+      primary: teal
+      accent: deep orange
       toggle:
         icon: material/brightness-4
         name: 切换浅色模式
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.instant
     - navigation.instant.progress
     - navigation.tracking
@@ -89,23 +92,63 @@ plugins:
 
 nav:
   - 首页: index.md
-  - 导读与体例: textbook/00_导读与体例说明.md
-  - 第一篇 · 方法与认知:
-      - 第1章 FDE 是什么: textbook/第01章_FDE是什么.md
-      - 第2章 为什么需要 FDE: textbook/第02章_为什么需要FDE.md
-      - 第3章 FDE 交付四阶段与能力回注: textbook/第03章_FDE交付四阶段与能力回注.md
-      - 第4章 Echo 与 Delta 作战单元: textbook/第04章_Echo与Delta_作战单元的分工与协作.md
-      - 第5章 Echo 工作法·定义问题: textbook/第05章_Echo工作法_定义问题.md
-      - 第6章 实操一：需求调研与解决方案框架: textbook/第06章_实操一_西岭需求调研与解决方案框架.md
-  - 第二篇 · 实战演练:
-      - 第7章 Delta 工作法·AI Coding 与工程纪律: textbook/第07章_Delta工作法_AI_Coding与工程纪律.md
-      - 第8章 实操二：诉求智能分类器: textbook/第08章_实操二_诉求智能分类器.md
-      - 第9章 RAG 方法·答案可追溯: textbook/第09章_RAG方法_答案可追溯.md
-      - 第10章 实操三：政策法规 RAG 问答系统: textbook/第10章_实操三_政策法规RAG问答系统.md
-      - 第11章 Agent 方法·自动化边界: textbook/第11章_Agent方法_自动化边界.md
-      - 第12章 实操四：工单智能分级路由工作流: textbook/第12章_实操四_工单智能分级路由工作流.md
-  - 第三篇 · 生产与价值化:
-      - 第13章 从公网到本地·私有化部署与模型微调: textbook/第13章_从公网到本地_私有化部署与模型微调.md
-      - 第14章 Delta 生产化·工程 Scale: textbook/第14章_Delta生产化_工程Scale_生产落地与客户接管.md
-      - 第15章 Echo 价值化·业务 Scale: textbook/第15章_Echo价值化_业务Scale_价值落地_组织采纳与能力回注.md
-      - 第16章 实操五：综合证据评审与决策层汇报: textbook/第16章_实操五_综合证据评审与决策层汇报.md
+  - 教科书:
+      - 导读与体例: textbook/00_导读与体例说明.md
+      - 第一篇 · 方法与认知:
+          - 第1章 FDE 是什么: textbook/第01章_FDE是什么.md
+          - 第2章 为什么需要 FDE: textbook/第02章_为什么需要FDE.md
+          - 第3章 FDE 交付四阶段与能力回注: textbook/第03章_FDE交付四阶段与能力回注.md
+          - 第4章 Echo 与 Delta 作战单元: textbook/第04章_Echo与Delta_作战单元的分工与协作.md
+          - 第5章 Echo 工作法 · 定义问题: textbook/第05章_Echo工作法_定义问题.md
+          - 第6章 实操一 · 需求调研与解决方案框架: textbook/第06章_实操一_西岭需求调研与解决方案框架.md
+      - 第二篇 · 实战演练:
+          - 第7章 Delta 工作法 · AI Coding 与工程纪律: textbook/第07章_Delta工作法_AI_Coding与工程纪律.md
+          - 第8章 实操二 · 诉求智能分类器: textbook/第08章_实操二_诉求智能分类器.md
+          - 第9章 RAG 方法 · 答案可追溯: textbook/第09章_RAG方法_答案可追溯.md
+          - 第10章 实操三 · 政策法规 RAG 问答系统: textbook/第10章_实操三_政策法规RAG问答系统.md
+          - 第11章 Agent 方法 · 自动化边界: textbook/第11章_Agent方法_自动化边界.md
+          - 第12章 实操四 · 工单智能分级路由工作流: textbook/第12章_实操四_工单智能分级路由工作流.md
+      - 第三篇 · 生产与价值化:
+          - 第13章 从公网到本地 · 私有化部署与模型微调: textbook/第13章_从公网到本地_私有化部署与模型微调.md
+          - 第14章 Delta 生产化 · 工程 Scale: textbook/第14章_Delta生产化_工程Scale_生产落地与客户接管.md
+          - 第15章 Echo 价值化 · 业务 Scale: textbook/第15章_Echo价值化_业务Scale_价值落地_组织采纳与能力回注.md
+          - 第16章 实操五 · 综合证据评审与决策层汇报: textbook/第16章_实操五_综合证据评审与决策层汇报.md
+  - 实验手册:
+      - 总览与规范: labs/README.md
+      - 客户需求材料: labs/source-client-requirements.md
+      - 实操一 · 需求调研: labs/lab1-requirements-brainstorm.md
+      - 实操二 · 诉求分类: labs/lab2-classifier.md
+      - 实操三 · 政策 RAG: labs/lab3-policy-rag.md
+      - 实操四 · 路由工作流: labs/lab4-routing-workflow.md
+      - 实操四B · 协同 Agent: labs/lab4b-cooperative-agent.md
+      - 实操五 · 综合评审: labs/lab5-review-and-report.md
+      - 迁移 · 复盘真实项目: labs/migration-review-real-project.md
+      - gstack 八环节标准流程: labs/gstack-standard-flow.md
+  - 交互向导: wizards/index.md
+  - 随书资源:
+      - 资源总览: resources/README.md
+      - 环境准备:
+          - 环境自检清单: resources/environment/environment-check.md
+          - 常见故障排查: resources/environment/troubleshooting.md
+      - 权威模板:
+          - 模板说明: resources/templates/README.md
+          - 解决方案框架: resources/templates/solution-framework.md
+          - 两层验收表: resources/templates/two-layer-acceptance.md
+          - 能力回注四步法: resources/templates/capability-reinjection.md
+          - 下一阶段决策单: resources/templates/decision-sheet.md
+          - 客户汇报稿十页骨架: resources/templates/client-report-outline.md
+          - ROI 计算表: resources/templates/roi-calculator.md
+      - 认证量规:
+          - 认证说明: resources/certification/README.md
+          - 八项能力总量规: resources/certification/competency-rubric.md
+          - 实操一量规: resources/certification/lab1-rubric.md
+          - 实操二量规: resources/certification/lab2-rubric.md
+          - 实操三量规: resources/certification/lab3-rubric.md
+          - 实操四量规: resources/certification/lab4-rubric.md
+          - 实操五量规: resources/certification/lab5-rubric.md
+          - 个人评价与角色检查: resources/certification/individual-assessment.md
+          - 平行迁移案例: resources/certification/parallel-case.md
+      - 全书索引:
+          - 术语索引: resources/index/terms.md
+          - 图表索引: resources/index/figures.md
+          - 实操产出索引: resources/index/lab-outputs.md

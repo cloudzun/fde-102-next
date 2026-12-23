@@ -1,38 +1,66 @@
-# FDE 实战：Echo 与 Delta 的交付之道
+# FDE 实战：Echo 与 Delta 的交付之道（FDE-102 一体化站点）
 
 > **把问题变成答案，把定制变成能力。**
 
-FDE（前沿部署工程师）能力培养的**实战教科书**仓库。
+FDE（前沿部署工程师）能力培养的**一体化公开交付仓库**，统一承载教科书、实验手册、交互向导与随书资源，并基于 MkDocs Material 构建为单一文档站点。
 
 ## 目录结构（公开交付物）
 
-```
-FDE实战课程20260830/
-├── README.md          # 本文件：仓库总览与目录说明
-├── AGENTS.md          # 编写与迭代规范（协作者/代理必读）
-├── textbook/          # 教科书正文（唯一工作底稿）
-│   ├── 00_导读与体例说明.md
-│   ├── 第01章 ~ 第16章.md
-│   └── assets/        # 正文引用的图片素材
-├── labs/              # 实验手册正式册（实操一~五 + 实操四B + 复盘真实项目）
-├── resources/         # 随书资源包（模板、启动提示词向导、工具速查、认证量规等）
-└── 站点构建            # mkdocs.yml、assets/、javascripts/、scripts/、.github/（GitHub Pages）
+```text
+fde-102-next/
+├── index.md              # 统一站点首页
+├── CHANGELOG.md          # 全书修订记录（自导读页剥离，面向维护者查阅）
+├── textbook/             # 教科书正文（唯一工作底稿：00 导读 + 第01–16章 + assets/）
+├── labs/                 # 实验手册正式册（实操一~五、实操四B、迁移复盘、gstack 流程、lab3-policy-docs/）
+├── wizards/              # 交互向导中心（index.md + 7 个离线可用 HTML 向导，支持草稿自动保存与导入导出）
+├── resources/            # 随书资源包（environment/、templates/、certification/、index/）
+├── assets/               # 站点样式（Editorial Slate + Deep Teal + Warm Copper）与本地 vendor（KaTeX / Mermaid）
+├── javascripts/          # 站点脚本（GA4 统计、KaTeX 渲染、Mermaid 深底白字修复）
+├── scripts/              # 构建与质量检查（build_docs.py、style-lint.py、mermaid-dark-node-check.js）
+├── mkdocs.yml            # 统一站点配置与导航
+└── .github/workflows/    # GitHub Pages 自动 lint + 构建 + 部署流程
 ```
 
-> 本仓库对外公开的**教学交付物**：教科书 `textbook/`、实验手册 `labs/`、随书资源包 `resources/`，以及 GitHub Pages 站点构建文件。内部过程资料（课件源码、评审/修订/交接文档、参考资料库）仅存在于本地工作目录，不随本仓库分发。
+> **公开边界纪律**：本仓库只分发学员版与公开教学交付物；任何文件名含 `讲师版` 的文件均严禁进入公开站点，`scripts/build_docs.py` 也会在同步阶段自动跳过并复检。
+
+## 本地预览与校验
+
+```bash
+# 1. 安装依赖
+pip install mkdocs-material mkdocs-callouts jieba markdown
+
+# 2. 运行体例与渲染检查（覆盖 textbook/ 与 labs/）
+python scripts/style-lint.py
+
+# 3. 同步源目录到 docs/ 并构建站点
+python scripts/build_docs.py
+mkdocs build
+
+# 4. 本地实时预览
+mkdocs serve
+```
+
+如需运行 Mermaid 深底深字回归检查（可选，需要 Node.js）：
+
+```bash
+cd scripts && npm install && cd ..
+node scripts/mermaid-dark-node-check.js
+```
+
+## 网站设计系统与后续路线
+
+- **视觉体系**：采用 **Editorial Slate & Deep Teal + Warm Copper** 设计系统（浅色：`#0F172A` 标题/深岩灰骨架、`#0F766E` 深青主色、`#C2410C` 暖铜强调；深色：`#0B1120` 画布、`#131C31` 卡片、`#2DD4BF` 青色、`#FB923C` 暖铜），教科书站点与 7 个交互向导视觉统一。
+- **字体栈**：正文 `"Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif`，代码 `"JetBrains Mono", "Cascadia Mono", "Consolas", monospace`。
+- **计划下一批（Batch 4）**：深化实操二 / 三 / 四 / 四B 实验设计、评测样本与交互向导联动体验。
 
 ## 网站访问统计（GA4）
 
-FDE-101 与 FDE-102 共用衡量 ID `G-DSM77VN7ZQ`。`javascripts/analytics.js` 仅在正式域名 `cloudzun.com` / `www.cloudzun.com` 的两个课程路径下采集；本地预览不计入。首屏与 Material 无刷新章节切换上报 `page_view`，同页锚点和重复挂载不重复计数。不要另外粘贴 Google tag 或配置 Material 的 `extra.analytics`，以免重复采集。
+FDE-101 与 FDE-102 共用衡量 ID `G-DSM77VN7ZQ`。`javascripts/analytics.js` 仅在正式域名 `cloudzun.com` / `www.cloudzun.com` 的 `/fde-course/` 与 `/fde-102/` 路径下采集；本地预览不计入。首屏与 Material 无刷新页面切换上报 `page_view`，同页锚点与重复挂载不重复计数。不要另外粘贴 Google tag 或配置 Material 的 `extra.analytics`。
 
-**GA4 后台必做设置**：管理 → 数据流 → 对应网站数据流 → 增强型衡量的齿轮 → 网页浏览 → 显示高级设置 → 关闭 "根据浏览器历史记录事件进行网页更改"（英文为 "Page changes based on browser history events"）。无需关闭整个增强型衡量；章节切换由本站脚本负责上报。
+**GA4 后台必做设置**：管理 → 数据流 → 对应网站数据流 → 增强型衡量 → 网页浏览 → 高级设置 → 关闭“根据浏览器历史记录事件进行网页更改”（英文为“Page changes based on browser history events”）。
 
-**查看报表**：在 "报告 → 互动 → 网页和屏幕" 中选择 "网页路径和屏幕类"，按 `/fde-course/`（FDE-101）或 `/fde-102/`（FDE-102）筛选；流量来源在 "流量获取" 报告查看。菜单位置可能随 GA4 报告集合而不同。
+**发布与验收**：推送 `main` 后由 GitHub Actions 自动执行 `style-lint.py` → `build_docs.py` → `mkdocs build` 并部署 `gh-pages`。上线前请确认适用的隐私告知与同意要求，勿在 URL 中放置敏感个人信息。
 
-**发布与验收**：两个仓库分别推送 `main` 后，由各自 GitHub Actions 发布。上线后在 GA4 "实时" 报告查看访问；普通报表通常需要 24–48 小时。浏览首页、切换章节、前进/后退应各记录一次页面浏览，同页目录锚点不新增浏览。用浏览器网络面板检查 Google Analytics `collect` 请求，确认 `tid=G-DSM77VN7ZQ`、`en=page_view` 和对应页面地址。代码测试不会向 GA4 发送模拟流量。
+## 文件命名纪律
 
-统计从部署生效后开始，无法回补历史。GA4 会使用 Cookie 并向 Google 发送浏览数据；上线前应确认适用的隐私告知与同意要求，不要在网址中放个人敏感信息。大陆网络、拒绝同意或广告拦截可能造成漏记。
-
-## 正文不改名纪律
-
-`textbook/` 下章节文件固定 `第NN章_<主题>.md`（两位序号），**文件名一旦确定不要随意改名**，以免破坏全文交叉引用。
+`textbook/` 下章节文件固定 `第NN章_<主题>.md`（两位序号），导读为 `00_导读与体例说明.md`。文件名确定后不要随意改名，以免破坏全文与站内交叉引用。

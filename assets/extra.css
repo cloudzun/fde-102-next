@@ -1,120 +1,631 @@
 /* ============================================================
-   AI 时代的 FDE —— 站点配色定制
-   主色：靛蓝 indigo（企业级信任 / 前沿部署）
-   强调：琥珀金 amber（平台飞轮沉淀的金子 / "卖能力"）
+   FDE-102 统一站点设计系统：Editorial Slate & Deep Teal + Warm Copper
+   主色：Deep Teal #0F766E（专业、清晰、可执行）
+   强调：Warm Copper #C2410C（警示、红线、关键行动点）
+   骨架：Editorial Slate #0F172A（高对比阅读层级）
    ============================================================ */
 
-/* ---- 首页 Hero ---- */
+/* ---- 设计令牌 ---- */
+:root {
+  --md-text-font: "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --md-code-font: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+
+  --fde-canvas: #FFFFFF;
+  --fde-surface: #FFFFFF;
+  --fde-subtle: #F8FAFC;
+  --fde-border: #E2E8F0;
+  --fde-ink: #0F172A;
+  --fde-ink-2: #334155;
+  --fde-muted: #64748B;
+  --fde-teal: #0F766E;
+  --fde-teal-dark: #115E59;
+  --fde-teal-hover: #0D9488;
+  --fde-teal-soft: rgba(15, 118, 110, 0.08);
+  --fde-copper: #C2410C;
+  --fde-copper-hover: #EA580C;
+  --fde-copper-soft: rgba(194, 65, 12, 0.08);
+  --fde-info: #0284C7;
+  --fde-code-bg: #0F172A;
+  --fde-code-fg: #E2E8F0;
+  --fde-inline-code-bg: #F1F5F9;
+  --fde-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --fde-shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.09);
+
+  /* 覆盖 Material 默认主色变量 */
+  --md-primary-fg-color: #0F766E;
+  --md-primary-fg-color--light: #0D9488;
+  --md-primary-fg-color--dark: #115E59;
+  --md-accent-fg-color: #C2410C;
+}
+
+[data-md-color-scheme="slate"] {
+  --fde-canvas: #0B1120;
+  --fde-surface: #131C31;
+  --fde-subtle: #101828;
+  --fde-border: #1E293B;
+  --fde-ink: #E2E8F0;
+  --fde-ink-2: #CBD5E1;
+  --fde-muted: #94A3B8;
+  --fde-teal: #2DD4BF;
+  --fde-teal-dark: #14B8A6;
+  --fde-teal-hover: #5EEAD4;
+  --fde-teal-soft: rgba(45, 212, 191, 0.12);
+  --fde-copper: #FB923C;
+  --fde-copper-hover: #FDBA74;
+  --fde-copper-soft: rgba(251, 146, 60, 0.12);
+  --fde-info: #38BDF8;
+  --fde-code-bg: #070C17;
+  --fde-code-fg: #E2E8F0;
+  --fde-inline-code-bg: #1E293B;
+  --fde-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --fde-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  --md-default-bg-color: #0B1120;
+  --md-default-bg-color--light: #131C31;
+  --md-default-fg-color: #E2E8F0;
+  --md-default-fg-color--light: #94A3B8;
+  --md-primary-fg-color: #0F766E;
+  --md-primary-fg-color--light: #14B8A6;
+  --md-primary-fg-color--dark: #115E59;
+  --md-accent-fg-color: #FB923C;
+  --md-typeset-a-color: #2DD4BF;
+}
+
+/* ---- 顶部导航与吸顶 Tab ---- */
 .md-header {
-  background: linear-gradient(135deg, #1a237e 0%, #283593 55%, #3949ab 100%);
+  background: linear-gradient(125deg, #0F172A 0%, #115E59 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
 }
+
 [data-md-color-scheme="slate"] .md-header {
-  background: linear-gradient(135deg, #0d1440 0%, #1a237e 60%, #283593 100%);
+  background: linear-gradient(125deg, #0B1120 0%, #115E59 100%);
+  border-bottom: 1px solid #1E293B;
 }
 
-/* ---- 篇标题视觉（正文里 # 篇标题）---- */
-h1 {
-  color: #1a237e;
+.md-tabs {
+  background: #0F172A;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-md-color-scheme="slate"] .md-tabs {
+  background: #0D1526;
+  border-bottom: 1px solid #1E293B;
+}
+
+.md-tabs__link {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.md-tabs__link--active,
+.md-tabs__link:focus,
+.md-tabs__link:hover {
+  color: #5EEAD4;
+}
+
+/* ---- 标题与正文排版 ---- */
+.md-typeset {
+  font-size: 0.81rem;
+  line-height: 1.72;
+  color: var(--fde-ink-2);
+}
+
+.md-typeset h1 {
+  color: var(--fde-ink);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  margin-bottom: 0.9em;
+  padding-bottom: 0.35em;
+  border-bottom: 2px solid var(--fde-border);
+}
+
+.md-typeset h2 {
+  color: var(--fde-ink);
   font-weight: 700;
-  letter-spacing: 0.5px;
-}
-[data-md-color-scheme="slate"] h1 {
-  color: #9fa8da;
+  letter-spacing: -0.01em;
+  margin-top: 2em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--fde-border);
 }
 
-/* ---- 强调：琥珀金点缀（关键字/链接 hover/强调色块）---- */
+.md-typeset h3 {
+  color: var(--fde-teal);
+  font-weight: 700;
+}
+
+.md-typeset strong {
+  color: var(--fde-ink);
+}
+
+/* ---- 链接 ---- */
 .md-typeset a {
-  color: #b28704;
+  color: var(--fde-teal);
+  text-underline-offset: 3px;
 }
-[data-md-color-scheme="slate"] .md-typeset a {
-  color: #ffca28;
-}
+
 .md-typeset a:hover {
+  color: var(--fde-teal-hover);
   text-decoration: underline;
 }
 
-/* ---- 表格：表头用靛蓝、hover 用琥珀浅底 ---- */
-.md-typeset table:not([class]) th {
-  background-color: #3949ab;
-  color: #fff;
-  font-weight: 600;
-}
-.md-typeset table:not([class]) tr:hover {
-  background-color: rgba(255, 179, 0, 0.08);
+/* ---- 引用块（普通引用） ---- */
+.md-typeset blockquote {
+  border-left: 3px solid var(--fde-teal);
+  background: var(--fde-subtle);
+  padding: 0.65rem 1rem;
+  border-radius: 0 8px 8px 0;
+  color: var(--fde-ink-2);
 }
 
-/* ---- Admonition / GitHub-style 引用块：细边框 + 靛蓝左缘 ---- */
+/* ---- 表格 ---- */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--fde-border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--fde-shadow);
+  background: var(--fde-surface);
+}
+
+.md-typeset table:not([class]) th {
+  background-color: #0F172A;
+  color: #F8FAFC;
+  font-weight: 600;
+  border-bottom: 2px solid #0F766E;
+  padding: 0.65em 0.9em;
+}
+
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
+  background-color: #115E59;
+  color: #F8FAFC;
+  border-bottom: 2px solid #2DD4BF;
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--fde-border);
+  padding: 0.6em 0.9em;
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background-color: var(--fde-teal-soft);
+}
+
+/* ---- Admonition / GitHub Alerts ---- */
 .md-typeset .admonition,
 .md-typeset details {
-  border-left-width: 4px;
-  border-radius: 4px;
+  background: var(--fde-surface);
+  border: 1px solid var(--fde-border);
+  border-left: 4px solid var(--fde-teal);
+  border-radius: 8px;
+  box-shadow: var(--fde-shadow);
 }
+
 .md-typeset .admonition.note,
 .md-typeset details.note {
-  border-color: #5c6bc0;
+  border-left-color: #0284C7;
 }
+.md-typeset .admonition.note > .admonition-title,
+.md-typeset details.note > summary {
+  background-color: rgba(2, 132, 199, 0.08);
+}
+
 .md-typeset .admonition.tip,
 .md-typeset details.tip {
-  border-color: #ffb300;
+  border-left-color: #0F766E;
 }
+.md-typeset .admonition.tip > .admonition-title,
+.md-typeset details.tip > summary {
+  background-color: rgba(15, 118, 110, 0.08);
+}
+
 .md-typeset .admonition.important,
 .md-typeset details.important {
-  border-color: #3949ab;
+  border-left-color: #0F172A;
 }
+[data-md-color-scheme="slate"] .md-typeset .admonition.important,
+[data-md-color-scheme="slate"] .md-typeset details.important {
+  border-left-color: #2DD4BF;
+}
+.md-typeset .admonition.important > .admonition-title,
+.md-typeset details.important > summary {
+  background-color: rgba(15, 23, 42, 0.06);
+}
+[data-md-color-scheme="slate"] .md-typeset .admonition.important > .admonition-title,
+[data-md-color-scheme="slate"] .md-typeset details.important > summary {
+  background-color: rgba(45, 212, 191, 0.12);
+}
+
 .md-typeset .admonition.warning,
 .md-typeset details.warning,
 .md-typeset .admonition.caution,
 .md-typeset details.caution {
-  border-color: #e65100;
+  border-left-color: #C2410C;
+}
+.md-typeset .admonition.warning > .admonition-title,
+.md-typeset details.warning > summary,
+.md-typeset .admonition.caution > .admonition-title,
+.md-typeset details.caution > summary {
+  background-color: rgba(194, 65, 12, 0.08);
 }
 
-/* ---- 代码块：深靛蓝底，琥珀高亮 ---- */
+/* ---- 代码块与行内代码 ---- */
 .md-typeset pre > code {
-  background-color: #101f4d;
-  color: #e8eaf6;
-  border-radius: 4px;
-}
-.md-typeset .highlight code {
-  background-color: #101f4d;
-}
-.md-typeset code {
-  color: #b28704;
-}
-[data-md-color-scheme="slate"] .md-typeset code {
-  color: #ffca28;
+  background-color: var(--fde-code-bg);
+  color: var(--fde-code-fg);
+  border-radius: 8px;
+  border: 1px solid #1E293B;
 }
 
-/* ---- 导航：当前页用琥珀标记 ---- */
+.md-typeset .highlight code {
+  background-color: var(--fde-code-bg);
+  color: var(--fde-code-fg);
+}
+
+.md-typeset :not(pre) > code {
+  background-color: var(--fde-inline-code-bg);
+  color: var(--fde-copper);
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  border: 1px solid var(--fde-border);
+  font-size: 0.86em;
+}
+
+/* ---- 侧栏导航与页脚 ---- */
 .md-nav__item--active > .md-nav__link {
-  color: #b28704;
+  color: var(--fde-teal);
   font-weight: 600;
 }
-[data-md-color-scheme="slate"] .md-nav__item--active > .md-nav__link {
-  color: #ffca28;
+
+.md-nav__link:hover {
+  color: var(--fde-teal-hover);
 }
 
-/* ---- 版权区 ---- */
-.md-footer-meta {
-  background-color: #1a237e;
+.md-footer {
+  background: #0F172A;
 }
-[data-md-color-scheme="slate"] .md-footer-meta {
-  background-color: #0d1440;
+
+.md-footer-meta {
+  background: #0B1120;
+  border-top: 1px solid #1E293B;
 }
 
 /* ============================================================
-   mermaid 深底节点文字对比度修复
-   Material 主题注入 themeCSS：.label{color;fill:var(--md-mermaid-label-fg-color)}
-   （深色常量，且不带 !important）。在深色填充节点上，会把源码里"白字"盖成深字，导致深浅不分明/看不清。
-   这里用页面级 !important 规则，按节点填充色（深色者为白字、浅色者为深字），
-   强制 .label 及其 foreignObject 内文本的 color 与 fill，压过 Material 那条不带 !important 的规则。
+   统一首页与向导索引页组件（.fde-hero / .fde-grid / .fde-card / .fde-badge）
    ============================================================ */
-/* 深色填充 → 白字（覆盖色与填充两处，mermaid 可能用任意其一渲染 foreignObject 文本） */
+.fde-hero {
+  position: relative;
+  background: linear-gradient(135deg, #0F172A 0%, #115E59 100%);
+  color: #F8FAFC;
+  border-radius: 14px;
+  padding: 2.2rem 2.2rem 2rem;
+  margin: 0.5rem 0 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+}
+
+.fde-hero__eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5EEAD4;
+  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(94, 234, 212, 0.3);
+  border-radius: 999px;
+  padding: 0.22rem 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.fde-hero__title {
+  color: #FFFFFF !important;
+  font-size: 1.95rem !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 0 0.65rem !important;
+}
+
+.fde-hero__subtitle {
+  color: #CBD5E1;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin: 0 0 1.4rem;
+  max-width: 44rem;
+}
+
+.fde-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.fde-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.fde-btn:hover {
+  transform: translateY(-1px);
+}
+
+.fde-btn--primary {
+  background: #14B8A6;
+  color: #0F172A !important;
+  border: 1px solid #2DD4BF;
+}
+
+.fde-btn--primary:hover {
+  background: #2DD4BF;
+}
+
+.fde-btn--copper {
+  background: #C2410C;
+  color: #FFFFFF !important;
+  border: 1px solid #EA580C;
+}
+
+.fde-btn--copper:hover {
+  background: #EA580C;
+}
+
+.fde-btn--ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.fde-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.fde-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.6rem;
+}
+
+.fde-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fde-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 960px) {
+  .fde-grid,
+  .fde-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .fde-hero {
+    padding: 1.5rem 1.25rem;
+  }
+  .fde-hero__title {
+    font-size: 1.5rem !important;
+  }
+  .fde-grid,
+  .fde-grid--2,
+  .fde-grid--4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fde-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--fde-surface);
+  border: 1px solid var(--fde-border);
+  border-radius: 10px;
+  padding: 1.15rem 1.2rem;
+  box-shadow: var(--fde-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.fde-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--fde-shadow-hover);
+  border-color: var(--fde-teal);
+}
+
+.fde-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.fde-card__title {
+  color: var(--fde-ink);
+  font-size: 0.96rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.fde-card__desc {
+  color: var(--fde-ink-2);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  margin: 0.3rem 0 0.85rem;
+}
+
+.fde-card__desc p {
+  margin: 0;
+}
+
+.fde-card__link {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fde-teal);
+  margin-top: auto;
+}
+
+.fde-card__link p {
+  margin: 0;
+}
+
+.fde-badge {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.fde-badge--teal {
+  color: #0F766E;
+  background: rgba(15, 118, 110, 0.1);
+  border: 1px solid rgba(15, 118, 110, 0.22);
+}
+
+[data-md-color-scheme="slate"] .fde-badge--teal {
+  color: #5EEAD4;
+  background: rgba(45, 212, 191, 0.14);
+  border-color: rgba(45, 212, 191, 0.3);
+}
+
+.fde-badge--copper {
+  color: #C2410C;
+  background: rgba(194, 65, 12, 0.1);
+  border: 1px solid rgba(194, 65, 12, 0.22);
+}
+
+[data-md-color-scheme="slate"] .fde-badge--copper {
+  color: #FDBA74;
+  background: rgba(251, 146, 60, 0.14);
+  border-color: rgba(251, 146, 60, 0.3);
+}
+
+.fde-badge--slate {
+  color: #334155;
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+}
+
+[data-md-color-scheme="slate"] .fde-badge--slate {
+  color: #CBD5E1;
+  background: #1E293B;
+  border-color: #334155;
+}
+
+.fde-redline {
+  background: var(--fde-subtle);
+  border: 1px solid var(--fde-border);
+  border-top: 3px solid var(--fde-copper);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+
+.fde-redline__num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--fde-copper);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fde-redline__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fde-ink);
+  margin: 0.2rem 0 0.25rem;
+}
+
+.fde-redline__desc {
+  font-size: 0.74rem;
+  color: var(--fde-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.fde-loop {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 1rem 0 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .fde-loop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .fde-loop {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fde-loop__step {
+  background: var(--fde-surface);
+  border: 1px solid var(--fde-border);
+  border-left: 4px solid var(--fde-teal);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  box-shadow: var(--fde-shadow);
+}
+
+.fde-loop__step--accent {
+  border-left-color: var(--fde-copper);
+}
+
+.fde-loop__tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--fde-teal);
+  letter-spacing: 0.04em;
+}
+
+.fde-loop__step--accent .fde-loop__tag {
+  color: var(--fde-copper);
+}
+
+.fde-loop__name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--fde-ink);
+  margin: 0.2rem 0 0.25rem;
+}
+
+.fde-loop__desc {
+  font-size: 0.74rem;
+  color: var(--fde-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ============================================================
+   mermaid 深底节点文字对比度修复（页面级兜底；主通道见 javascripts/mermaid-themefix.js）
+   ============================================================ */
 .md-typeset .node:has(rect[style*="fill:#3949ab"]),
 .md-typeset .node:has(rect[style*="fill:#1a237e"]),
 .md-typeset .node:has(rect[style*="fill:#2e6ba8"]),
 .md-typeset .node:has(rect[style*="fill:#7b5ea7"]),
 .md-typeset .node:has(rect[style*="fill:#907bb5"]),
-.md-typeset .node:has(rect[style*="fill:#e45756"]) {
+.md-typeset .node:has(rect[style*="fill:#e45756"]),
+.md-typeset .node:has(rect[style*="fill:#0f766e"]),
+.md-typeset .node:has(rect[style*="fill:#115e59"]),
+.md-typeset .node:has(rect[style*="fill:#0f172a"]),
+.md-typeset .node:has(rect[style*="fill:#1e293b"]),
+.md-typeset .node:has(rect[style*="fill:#c2410c"]) {
   color: #fff !important;
 }
 .md-typeset .node:has(rect[style*="fill:#3949ab"]) .label,
@@ -123,23 +634,22 @@ h1 {
 .md-typeset .node:has(rect[style*="fill:#7b5ea7"]) .label,
 .md-typeset .node:has(rect[style*="fill:#907bb5"]) .label,
 .md-typeset .node:has(rect[style*="fill:#e45756"]) .label,
+.md-typeset .node:has(rect[style*="fill:#0f766e"]) .label,
+.md-typeset .node:has(rect[style*="fill:#115e59"]) .label,
+.md-typeset .node:has(rect[style*="fill:#0f172a"]) .label,
+.md-typeset .node:has(rect[style*="fill:#1e293b"]) .label,
+.md-typeset .node:has(rect[style*="fill:#c2410c"]) .label,
 .md-typeset .node:has(rect[style*="fill:#3949ab"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#1a237e"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#2e6ba8"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#7b5ea7"]) .label *,
 .md-typeset .node:has(rect[style*="fill:#907bb5"]) .label *,
-.md-typeset .node:has(rect[style*="fill:#e45756"]) .label * {
+.md-typeset .node:has(rect[style*="fill:#e45756"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#0f766e"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#115e59"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#0f172a"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#1e293b"]) .label *,
+.md-typeset .node:has(rect[style*="fill:#c2410c"]) .label * {
   color: #fff !important;
   fill: #fff !important;
-}
-
-/* ============================================================
-   字体：对齐 xiling 参考站（cloudzun/xiling）的系统字体栈
-   ——只改字体，不动布局/颜色/任何其它规则。
-   原理：Material 的 :root 里 --md-text-font-family = var(--md-text-font, _),…，
-   覆盖 --md-text-font / --md-code-font 两个变量即全局换字体（正文+代码）。
-   ============================================================ */
-:root {
-  --md-text-font: "Roboto", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-  --md-code-font: "Cascadia Mono", "Consolas", monospace;
 }

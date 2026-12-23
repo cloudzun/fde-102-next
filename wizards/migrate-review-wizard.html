@@ -3,175 +3,252 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>复盘真实项目 · 用 FDE 方法迁移（可选）</title>
+<title>迁移 · 复盘真实项目 FDE 工作台 | FDE-102</title>
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('fde102_theme');
+    if(!t) t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    document.documentElement.dataset.theme=t;
+  }catch(e){}
+})();
+</script>
 <style>
   :root{
-    --navy:#1B3A5C; --navy2:#25507f; --gold:#D4A843; --gold2:#e8c368;
-    --echo:#2E6BA8; --delta:#E0603A;
-    --bg:#0e1b2a; --card:#ffffff; --ink:#1f2d3d; --muted:#6b7c8f;
+    --font-sans:"Inter","PingFang SC","Noto Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    --font-mono:"JetBrains Mono","Cascadia Mono","Consolas","SFMono-Regular",monospace;
+    --bg:#F8FAFC; --card:#FFFFFF; --surface:#F1F5F9; --border:#E2E8F0; --border-strong:#CBD5E1;
+    --ink:#0F172A; --ink-2:#334155; --muted:#64748B;
+    --teal:#0F766E; --teal-hover:#0D9488; --teal-soft:#F0FDFA; --teal-border:#99F6E4; --teal-ink:#FFFFFF;
+    --copper:#C2410C; --copper-hover:#EA580C; --copper-soft:#FFF7ED; --copper-border:#FED7AA; --copper-ink:#FFFFFF;
+    --code-bg:#0F172A; --code-ink:#E2E8F0;
+    --ok:#15803D;
+    --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+    --topbar-bg:rgba(255,255,255,.92);
+    --radius:12px;
+  }
+  [data-theme="dark"]{
+    --bg:#0B1120; --card:#131C31; --surface:#1A2540; --border:#1E293B; --border-strong:#334155;
+    --ink:#E2E8F0; --ink-2:#CBD5E1; --muted:#94A3B8;
+    --teal:#2DD4BF; --teal-hover:#14B8A6; --teal-soft:rgba(45,212,191,.10); --teal-border:rgba(45,212,191,.30); --teal-ink:#0B1120;
+    --copper:#FB923C; --copper-hover:#F97316; --copper-soft:rgba(251,146,60,.10); --copper-border:rgba(251,146,60,.30); --copper-ink:#0B1120;
+    --code-bg:#070C17; --code-ink:#E2E8F0;
+    --ok:#4ADE80;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+    --topbar-bg:rgba(19,28,49,.92);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
-    background:linear-gradient(160deg,#0e1b2a 0%,#1B3A5C 60%,#25507f 100%);
-    color:var(--ink);min-height:100vh;padding:24px;
-    display:flex;align-items:flex-start;justify-content:center;
+  body{font-family:var(--font-sans);background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  .topbar{position:sticky;top:0;z-index:50;background:var(--topbar-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:10px 20px}
+  .topbar-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .tb-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex-shrink:0}
+  .tb-title{font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tb-link,.tb-btn{
+    display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;
+    color:var(--ink-2);text-decoration:none;background:var(--surface);border:1px solid var(--border);
+    padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s;white-space:nowrap;
   }
-  .wrap{width:100%;max-width:960px}
-  .card{background:var(--card);border-radius:18px;padding:34px 38px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
-  .stage{display:none} .stage.on{display:block;animation:fade .4s ease}
-  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .tb-link:hover,.tb-btn:hover{border-color:var(--teal);color:var(--teal)}
+  .tb-btn.danger:hover{border-color:var(--copper);color:var(--copper)}
+  .tb-sep{width:1px;height:16px;background:var(--border);margin:0 2px}
+  .save-pill{font-size:11.5px;color:var(--muted);padding:0 4px;white-space:nowrap}
 
-  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--gold)}
-  .brand span{color:var(--gold);font-weight:700;letter-spacing:2px;font-size:13px}
-  h1{color:var(--navy);font-size:24px;margin:8px 0 6px;line-height:1.35}
-  .sub{color:var(--muted);font-size:14.5px;line-height:1.7;margin-bottom:20px}
+  .wrap{width:100%;max-width:980px;margin:0 auto;padding:24px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px 36px;box-shadow:var(--shadow)}
+  .stage{display:none}
+  .stage.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-  .tabs{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap}
-  .tab{padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;background:#eef2f6;color:var(--muted);transition:all .2s;border:none}
-  .tab:hover{transform:translateY(-2px)}
-  .tab.on{background:var(--navy);color:#fff}
-  .tab .tnum{display:block;font-size:11px;font-weight:400;opacity:.8}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--teal);background:var(--teal-soft);border:1px solid var(--teal-border);padding:3px 10px;border-radius:999px;letter-spacing:.4px;margin-bottom:12px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+  h1{color:var(--ink);font-size:24px;font-weight:800;margin:0 0 8px;line-height:1.35}
+  .sub{color:var(--ink-2);font-size:14.5px;line-height:1.75;margin-bottom:20px}
 
-  .pane{display:none} .pane.on{display:block;animation:fade .3s ease}
-  .sec-head{background:#f4f8fb;border-left:4px solid var(--echo);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px}
-  .sec-head b{color:var(--navy);font-size:16px}
-  .sec-head p{color:var(--muted);font-size:13px;line-height:1.6;margin-top:4px}
-
-  .qa-block{border:1px solid #e1e9f0;border-radius:12px;margin-bottom:16px;overflow:hidden}
-  .qa-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;background:#fff;font-size:14px;font-weight:700;color:var(--navy)}
-  .qa-head:hover{background:#f9fbfd}
-  .qa-arrow{color:var(--muted);font-size:12px;transition:transform .25s}
-  .qa-block.open .qa-arrow{transform:rotate(90deg)}
-  .qa-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
-  .qa-block.open .qa-body{max-height:3000px}
-  .qa-inner{padding:4px 16px 16px}
-  .qa-q{font-size:13.5px;font-weight:700;color:var(--navy);margin:12px 0 4px}
-  .qa-a{font-size:13px;color:#4a5a6a;line-height:1.7;border-left:3px solid #e1e9f0;padding:2px 0 2px 12px}
-  .qa-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:#eef5fb;color:var(--echo);font-weight:700;margin-right:8px}
-
-  .out-box{background:#f9fbfd;border:1px solid #d3e3f0;border-radius:12px;padding:18px;margin-bottom:16px}
-  .out-title{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:4px;display:flex;align-items:center;gap:8px}
-  .out-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
-  label.lbl{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:12px 0 4px}
-  input[type=text],textarea{width:100%;border:1.5px solid #d5dfe8;border-radius:8px;padding:9px 12px;font-size:13.5px;font-family:inherit;line-height:1.6}
-  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
-  textarea{resize:vertical;min-height:52px}
-  textarea.auto{min-height:70px}
-
-  .btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2c05;border:none;padding:13px 26px;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;transition:filter .2s;letter-spacing:1px}
-  .btn:hover{filter:brightness(1.06)}
-  .btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}
-  .btn.small{padding:8px 16px;font-size:13px;border-radius:9px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--teal);color:var(--teal-ink);border:1px solid transparent;padding:11px 22px;border-radius:9px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+  .btn:hover{background:var(--teal-hover)}
+  .btn.copper{background:var(--copper);color:var(--copper-ink)}
+  .btn.copper:hover{background:var(--copper-hover)}
+  .btn.ghost{background:transparent;border:1px solid var(--border-strong);color:var(--ink-2)}
+  .btn.ghost:hover{border-color:var(--teal);color:var(--teal)}
   .center{text-align:center}
-  .foot{margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-  .export-zone{margin-top:8px}
-  .copied{color:#1e8449;font-weight:700;font-size:13px;display:none}
-  .tip{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px;text-align:center;font-style:italic}
-  @media(max-width:640px){.card{padding:24px 18px}}
+  .foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 20px}
+  .tab{
+    padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;
+    background:var(--surface);color:var(--muted);border:1px solid var(--border);
+    transition:all .15s;font-family:inherit;text-align:left;
+  }
+  .tab:hover{border-color:var(--teal);color:var(--ink)}
+  .tab.on{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+  .tab .tnum{display:block;font-size:11px;font-weight:500;opacity:.85}
+
+  .pane{display:none}
+  .pane.on{display:block;animation:fade .2s ease}
+
+  .sec-head{background:var(--teal-soft);border-left:3px solid var(--teal);border-radius:0 10px 10px 0;padding:13px 16px;margin-bottom:16px}
+  .sec-head b{color:var(--ink);font-size:15.5px}
+  .sec-head p{color:var(--ink-2);font-size:13px;line-height:1.65;margin-top:4px}
+
+  .qa-block{border:1px solid var(--border);border-radius:10px;margin-bottom:16px;overflow:hidden;background:var(--card)}
+  .qa-head{display:flex;justify-content:space-between;align-items:center;padding:11px 15px;cursor:pointer;background:var(--surface);font-size:13.5px;font-weight:700;color:var(--ink)}
+  .qa-head:hover{color:var(--teal)}
+  .qa-arrow{color:var(--muted);font-size:12px;transition:transform .2s}
+  .qa-block.open .qa-arrow{transform:rotate(90deg)}
+  .qa-body{display:none;padding:6px 16px 16px;border-top:1px solid var(--border)}
+  .qa-block.open .qa-body{display:block}
+  .qa-q{font-size:13.5px;font-weight:700;color:var(--ink);margin:12px 0 4px}
+  .qa-a{font-size:13px;color:var(--ink-2);line-height:1.7;border-left:2px solid var(--border-strong);padding:2px 0 2px 12px}
+  .qa-tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal-border);font-weight:700;margin-right:8px}
+
+  .out-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px}
+  .out-title{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:4px}
+  .out-sub{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+  label.lbl{display:block;font-size:12px;color:var(--ink-2);font-weight:600;margin:12px 0 5px}
+  textarea{
+    width:100%;background:var(--card);color:var(--ink);border:1px solid var(--border-strong);
+    border-radius:8px;padding:9px 12px;font-size:13.5px;font-family:inherit;line-height:1.6;resize:vertical;min-height:76px;
+  }
+  textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+
+  .copied{color:var(--ok);font-weight:700;font-size:13px;display:none;margin-left:8px}
+  .tip{color:var(--muted);font-size:13px;line-height:1.7;margin-top:12px;text-align:center}
+  .warn-inline{color:var(--copper);font-weight:700}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--code-bg);color:var(--code-ink);border:1px solid var(--border-strong);padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:720px){
+    .card{padding:22px 16px}
+    .tabs{grid-template-columns:repeat(2,1fr)}
+    .tb-sep{display:none}
+  }
 </style>
 </head>
 <body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-left">
+      <span class="tb-dot"></span>
+      <span class="tb-title">迁移 · 真实项目 FDE 工作台</span>
+      <span class="save-pill" id="saveStatus"></span>
+    </div>
+    <div class="tb-links">
+      <a class="tb-link" href="../">← 返回首页</a>
+      <a class="tb-link" href="./">全部向导</a>
+      <span class="tb-sep"></span>
+      <button class="tb-btn" type="button" onclick="exportDraft()">导出草稿 JSON</button>
+      <button class="tb-btn" type="button" onclick="document.getElementById('importFile').click()">导入草稿 JSON</button>
+      <button class="tb-btn danger" type="button" onclick="clearDraft()">清空草稿</button>
+      <button class="tb-btn" type="button" id="themeBtn" onclick="toggleTheme()">暗色</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importDraft(this)">
+    </div>
+  </div>
+</header>
+
 <div class="wrap">
 <div class="card">
 
   <!-- STAGE 0: 欢迎 -->
   <div class="stage on" id="s0">
-    <div class="brand"><span class="dot"></span><span>附加迁移实验 · 可选</span></div>
+    <div class="eyebrow"><span class="dot"></span><span>附加迁移实验 · 可选</span></div>
     <h1>复盘真实项目 · FDE 迁移工作台</h1>
     <p class="sub">
-      课程结束后的<strong>无编号可选挑战</strong>：把你的 FDE 方法迁移到本人真实项目，完成拆解、复盘与决策层汇报。<br>
-      <b>框架不变，项目换成本人的真实工作。</b>只使用 Echo（靠想）/ Delta（靠做）两个角色（Engineering 仅作保障方）。<br>
-      <b style="color:var(--delta)">模板不预填答案——基于你的真实证据一栏栏填。</b>不影响主线结业。
+      课程结束后的<strong>可选挑战</strong>：把你的 FDE 方法迁移到本人真实项目，完成拆解、复盘与决策层汇报。<br>
+      框架不变，项目换成本人的真实工作。只使用 Echo（主责判断）/ Delta（主责构建）两个角色。<br>
+      <span class="warn-inline">模板不预填答案——基于你的真实证据逐栏填写。</span>不影响主线结业，所有进度自动保存在本地。
     </p>
-    <div class="center" style="margin-top:12px">
-      <button class="btn" onclick="go('s1')">开始 → Echo 重走 Discovery</button>
+    <div class="center" style="margin-top:20px">
+      <button class="btn" type="button" onclick="go('s1')">开始 → Echo 重走 Discovery</button>
     </div>
   </div>
 
   <!-- STAGE 1: 工作台 -->
   <div class="stage" id="s1">
-    <div class="brand"><span class="dot"></span><span>三部分 + 汇报 · 自由切换</span></div>
+    <div class="eyebrow"><span class="dot"></span><span>三部分 + 汇报 · 自由切换</span></div>
     <h1>复盘真实项目工作台</h1>
     <div class="tabs">
-      <button class="tab on" data-p="p1" onclick="sw(this)"><span class="tnum">Part 1</span>Echo 重走 Discovery</button>
-      <button class="tab" data-p="p2" onclick="sw(this)"><span class="tnum">Part 2</span>Delta 重审落地</button>
-      <button class="tab" data-p="p3" onclick="sw(this)"><span class="tnum">Part 3</span>双视角收口</button>
-      <button class="tab" data-p="p4" onclick="sw(this)"><span class="tnum">汇报</span>决策层汇报 & 导出</button>
+      <button class="tab on" type="button" data-p="p1" onclick="sw(this)"><span class="tnum">Part 1</span>Echo 重走 Discovery</button>
+      <button class="tab" type="button" data-p="p2" onclick="sw(this)"><span class="tnum">Part 2</span>Delta 重审落地</button>
+      <button class="tab" type="button" data-p="p3" onclick="sw(this)"><span class="tnum">Part 3</span>双视角收口</button>
+      <button class="tab" type="button" data-p="p4" onclick="sw(this)"><span class="tnum">汇报</span>决策层汇报 &amp; 导出</button>
     </div>
 
-    <!-- ===== Part 1: Echo 重走 Discovery ===== -->
+    <!-- Part 1 -->
     <div class="pane on" id="p1">
       <div class="sec-head">
         <b>Part 1 · Echo 重走 Discovery（约 60 分钟）</b>
-        <p>Echo 靠想：整理事实底账→四类失败模式→四层决策链→再定义问题→拆场景选型。产出你真实项目的解决方案框架。</p>
+        <p>整理事实底账 → 四类失败模式 → 四层决策链 → 再定义问题 → 拆场景选型。产出真实项目的解决方案框架。</p>
       </div>
 
       <div class="qa-block" id="qa1">
-        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
-        <div class="qa-body"><div class="qa-inner">
-          <div class="qa-q"><span class="qa-tag">事实</span>Q-E1 这个"真实问题"是你推断的还是客户确认的？</div>
-          <div class="qa-a">能区分事实与判断，并指出哪一句是客户原话。</div>
-          <div class="qa-q"><span class="qa-tag">价值</span>Q-E2 不再做这个项目，客户具体损失什么？</div>
-          <div class="qa-a">讲出具体业务损失，不是"效率低"三个字。</div>
+        <div class="qa-head" onclick="toggleQA(this)"><span>讨论指引 · 问题卡（卡住时展开）</span><span class="qa-arrow">▶</span></div>
+        <div class="qa-body">
+          <div class="qa-q"><span class="qa-tag">事实</span>Q-E1 这个“真实问题”是你推断的还是客户确认的？</div>
+          <div class="qa-a">区分事实与判断，并指出哪一句是客户原话。</div>
+          <div class="qa-q"><span class="qa-tag">价值</span>Q-E2 不做这个项目，客户具体损失什么？</div>
+          <div class="qa-a">讲出具体业务损失，不是“效率低”三个字。</div>
           <div class="qa-q"><span class="qa-tag">选型</span>Q-E3 为什么用这个技术路线？为什么不用更复杂的？</div>
-          <div class="qa-a">尤其答好"如果不用 AI 是否反而更合适"。</div>
+          <div class="qa-a">尤其答好“如果不用 AI 是否反而更合适”。</div>
           <div class="qa-q"><span class="qa-tag">风险</span>Q-E4 四类失败模式里哪类最致命？证据在哪？</div>
           <div class="qa-a">数据不可用 / 业务不配合 / 合规卡住 / ROI 说不清。</div>
-        </div></div>
+        </div>
       </div>
 
       <div class="out-box">
-        <div class="out-title">📋 输出物：真实项目解决方案框架</div>
-        <div class="out-sub">复用实操一的框架结构，为每个字段标注证据状态（已实测/客户确认/当前假设/待获取）。</div>
-        <label class="lbl">① 项目事实底账（客户/原始需求/现状流程/已有系统/已掌握数据/成败记录）</label>
-        <textarea id="p1_facts" class="auto" placeholder="七个问题逐一写清，并区分哪些是事实、哪些是判断"></textarea>
+        <div class="out-title">输出物：真实项目解决方案框架</div>
+        <div class="out-sub">复用实操一框架结构，为每个字段标注证据状态（已实测 / 客户确认 / 当前假设 / 待获取）。</div>
+        <label class="lbl">① 项目事实底账（客户 / 原始需求 / 现状流程 / 已有系统 / 已掌握数据 / 成败记录）</label>
+        <textarea id="p1_facts" placeholder="逐一写清，并区分哪些是事实、哪些是判断"></textarea>
         <label class="lbl">② 真实问题重定义（表面需求 vs 真实问题 vs 交付能力）</label>
-        <textarea id="p1_problem" class="auto" placeholder="写清为什么原表述会导致错误施工，哪项业务变化才算成功"></textarea>
-        <label class="lbl">③ 场景拆解 + 技术选型（每场景：目标/使用者/输入输出/最小方案/技术路线/人工边界/验收证据/不做范围）</label>
-        <textarea id="p1_scenes" class="auto" placeholder="每个子场景按八项判断写清；技术路线遵循 Prompt→分类→RAG→Workflow→Agent→微调/不用 AI"></textarea>
+        <textarea id="p1_problem" placeholder="写清为什么原表述会导致错误构建，哪项业务变化才算成功"></textarea>
+        <label class="lbl">③ 场景拆解 + 技术选型（目标 / 使用者 / 输入输出 / 最小方案 / 技术路线 / 人工边界 / 验收证据 / 不做范围）</label>
+        <textarea id="p1_scenes" placeholder="技术路线遵循 Prompt → 分类 → RAG → Workflow → Agent → 微调 / 不用 AI"></textarea>
         <label class="lbl">④ 四类失败模式风险 + 四层决策链干系人</label>
-        <textarea id="p1_risk" class="auto" placeholder="数据/业务/合规/ROI 各写一条，并列出客户侧决策层/操作层/技术层/监管层"></textarea>
+        <textarea id="p1_risk" placeholder="数据 / 业务 / 合规 / ROI 各写一条，并列出客户侧决策层 / 操作层 / 技术层 / 监管层"></textarea>
       </div>
     </div>
 
-    <!-- ===== Part 2: Delta 重审落地 ===== -->
+    <!-- Part 2 -->
     <div class="pane" id="p2">
       <div class="sec-head">
-        <b>Part 2 · Delta 重审 Prototype/Build/Scale（约 60 分钟）</b>
-        <p>Delta 靠做：判断项目实际阶段→按方案类型检查证据→（必要时）最小验证设计→真实环境/接管/撤出差距。</p>
+        <b>Part 2 · Delta 重审 Prototype / Build / Scale（约 60 分钟）</b>
+        <p>判断项目实际阶段 → 按方案类型检查证据 →（必要时）最小验证设计 → 真实环境 / 接管 / 撤出差距。</p>
       </div>
 
       <div class="qa-block" id="qa2">
-        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
-        <div class="qa-body"><div class="qa-inner">
+        <div class="qa-head" onclick="toggleQA(this)"><span>讨论指引 · 问题卡（卡住时展开）</span><span class="qa-arrow">▶</span></div>
+        <div class="qa-body">
           <div class="qa-q"><span class="qa-tag">阶段</span>Q-D1 现在是什么阶段？凭什么？</div>
           <div class="qa-a">有代码 ≠ 已证明原型价值；有页面 ≠ 已进 Build；已上线 ≠ 客户能接管。</div>
-          <div class="qa-q"><span class="qa-tag">选型</span>Q-D2 你这个"Agent"是动态还是固定 Workflow？</div>
+          <div class="qa-q"><span class="qa-tag">选型</span>Q-D2 你这个“Agent”是动态还是固定 Workflow？</div>
           <div class="qa-a">诚实区分，不为了好看硬叫 Agent。</div>
           <div class="qa-q"><span class="qa-tag">数据</span>Q-D3 演示数据和真实数据差多少？</div>
           <div class="qa-a">列出差异会如何影响结论。</div>
-          <div class="qa-q"><span class="qa-tag">接管</span>Q-D4 客户离场后谁用、谁维护、谁升级？</div>
+          <div class="qa-q"><span class="qa-tag">接管</span>Q-D4 离场后谁用、谁维护、谁升级？</div>
           <div class="qa-a">讲清运营责任归属与 FDE 撤出条件。</div>
-        </div></div>
+        </div>
       </div>
 
       <div class="out-box">
-        <div class="out-title">📋 输出物：Delta 复盘表</div>
+        <div class="out-title">输出物：Delta 复盘表</div>
         <div class="out-sub">阶段判断 + 逐类证据 + 真实环境差距 + 人工接管 + 下一 Gate。</div>
         <label class="lbl">① 项目当前阶段（Discovery / Prototype / Build / Scale）与判断依据</label>
-        <textarea id="p2_stage" class="auto" placeholder="写清"基于什么证据"判断到这一阶段"></textarea>
-        <label class="lbl">② 按方案类型检查原型证据（分类/RAG/Workflow/Agent 逐类核对）</label>
-        <textarea id="p2_evidence" class="auto" placeholder="你们 Echo 阶段选的技术路线，落地证据是否成立？"></textarea>
-        <label class="lbl">③ 最小验证设计（尚无原型时：输入/最小技术/输出/外部样本/验收/转人工或失败）</label>
-        <textarea id="p2_mvp" class="auto" placeholder="没有原型就设计最小验证，不要求重新开发完整系统"></textarea>
+        <textarea id="p2_stage" placeholder="写清“基于什么证据”判断到这一阶段"></textarea>
+        <label class="lbl">② 按方案类型检查原型证据（分类 / RAG / Workflow / Agent 逐类核对）</label>
+        <textarea id="p2_evidence" placeholder="Echo 阶段选的技术路线，落地证据是否成立？"></textarea>
+        <label class="lbl">③ 最小验证设计（尚无原型时：输入 / 最小技术 / 输出 / 外部样本 / 验收 / 转人工或失败）</label>
+        <textarea id="p2_mvp" placeholder="没有原型就设计最小验证，不要求重新开发完整系统"></textarea>
         <label class="lbl">④ 真实环境差距：演示 vs 真实数据、输出如何进业务流程、谁接管、FDE 撤出条件</label>
-        <textarea id="p2_gap" class="auto" placeholder="逐项写清真实环境适配/业务动作闭环/客户责任/撤出条件"></textarea>
+        <textarea id="p2_gap" placeholder="逐项写清真实环境适配 / 业务动作闭环 / 客户责任 / 撤出条件"></textarea>
       </div>
     </div>
 
-    <!-- ===== Part 3: 双视角收口 ===== -->
+    <!-- Part 3 -->
     <div class="pane" id="p3">
       <div class="sec-head">
         <b>Part 3 · Echo + Delta 双视角收口（约 30 分钟）</b>
@@ -179,30 +256,30 @@
       </div>
 
       <div class="qa-block" id="qa3">
-        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
-        <div class="qa-body"><div class="qa-inner">
-          <div class="qa-q"><span class="qa-tag">决策</span>Q-G1 Eigen 说值、Delta 说远——谁对？</div>
+        <div class="qa-head" onclick="toggleQA(this)"><span>讨论指引 · 问题卡（卡住时展开）</span><span class="qa-arrow">▶</span></div>
+        <div class="qa-body">
+          <div class="qa-q"><span class="qa-tag">决策</span>Q-G1 Echo 说值、Delta 说远——谁对？</div>
           <div class="qa-a">两个视角互补，点破最硬差距。</div>
           <div class="qa-q"><span class="qa-tag">回注</span>Q-G2 凭什么回注？</div>
           <div class="qa-a">从哪识别、去掉什么、抽象成什么、在哪个第二场景验证、谁维护。</div>
           <div class="qa-q"><span class="qa-tag">决策</span>Q-G3 为什么是 Go 而不是 Continue Pilot？</div>
-          <div class="qa-a">给具体风险边界；"演示能跑 ≠ 生产能接管"。</div>
-        </div></div>
+          <div class="qa-a">给具体风险边界；“演示能跑 ≠ 生产能接管”。</div>
+        </div>
       </div>
 
       <div class="out-box">
-        <div class="out-title">📋 输出物：双视角验收 + 能力回注 + 下一阶段决策</div>
-        <div class="out-sub">决策：Go / Conditional Go / Continue Pilot / No-Go，每项四要素（依据证据/剩余风险/补齐责任人/下一 Gate）。</div>
-        <label class="lbl">① Echo 验收（问题/价值/采用）与 Delta 验收（原型/落地/接管）</label>
-        <textarea id="p3_dual" class="auto" placeholder="两个视角各写一段，并指出互补点"></textarea>
-        <label class="lbl">② 能力回注候选（四层：内容/工具/Workflow-Agent 机制/业务语义）+ 第二场景</label>
-        <textarea id="p3_reinvest" class="auto" placeholder="每个候选：来源→去掉什么→抽象成什么→第二场景→维护人"></textarea>
+        <div class="out-title">输出物：双视角验收 + 能力回注 + 下一阶段决策</div>
+        <div class="out-sub">决策：Go / Conditional Go / Continue Pilot / No-Go，每项四要素（依据证据 / 剩余风险 / 补齐责任人 / 下一 Gate）。</div>
+        <label class="lbl">① Echo 验收（问题 / 价值 / 采用）与 Delta 验收（原型 / 落地 / 接管）</label>
+        <textarea id="p3_dual" placeholder="两个视角各写一段，并指出互补点"></textarea>
+        <label class="lbl">② 能力回注候选（四层：内容 / 工具 / Workflow-Agent 机制 / 业务语义）+ 第二场景</label>
+        <textarea id="p3_reinvest" placeholder="每个候选：来源 → 去掉什么 → 抽象成什么 → 第二场景 → 维护人"></textarea>
         <label class="lbl">③ 下一阶段决策（Go / Conditional Go / Continue Pilot / No-Go）</label>
-        <textarea id="p3_decision" class="auto" placeholder="建议决策＋Echo 依据＋Delta 依据＋未关闭风险＋下一步动作＋下一 Gate"></textarea>
+        <textarea id="p3_decision" placeholder="建议决策 + Echo 依据 + Delta 依据 + 未关闭风险 + 下一步动作 + 下一 Gate"></textarea>
       </div>
     </div>
 
-    <!-- ===== 汇报 & 导出 ===== -->
+    <!-- 汇报 & 导出 -->
     <div class="pane" id="p4">
       <div class="sec-head">
         <b>决策层汇报 + 导出（约 30 分钟）</b>
@@ -210,62 +287,193 @@
       </div>
 
       <div class="qa-block" id="qa4">
-        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
-        <div class="qa-body"><div class="qa-inner">
+        <div class="qa-head" onclick="toggleQA(this)"><span>讨论指引 · 问题卡（卡住时展开）</span><span class="qa-arrow">▶</span></div>
+        <div class="qa-body">
           <div class="qa-q"><span class="qa-tag">质询</span>Q-R1 证据真实吗？哪些结论只是当前假设？</div>
           <div class="qa-a">说不出证据的结论，先标成假设再说。</div>
           <div class="qa-q"><span class="qa-tag">质询</span>Q-R2 谁承担人工和业务责任？客户能否接管？</div>
           <div class="qa-a">接管责任、运营维护、FDE 撤出条件。</div>
           <div class="qa-q"><span class="qa-tag">质询</span>Q-R3 为什么应该继续或停止？哪些能力值得回注？</div>
           <div class="qa-a">用证据回答，不凭感觉。</div>
-        </div></div>
+        </div>
       </div>
 
       <div class="out-box">
-        <div class="out-title">🎤 决策层汇报稿（10 段结构）</div>
-        <div class="out-sub">1 项目背景 · 2 表面 vs 真实问题 · 3 场景与优先级 · 4 价值证据与采用风险 · 5 技术路线与选型 · 6 原型证据/最小验证 · 7 真实差距/接管/下一 Gate · 8 能力回注候选 · 9 决策 · 10 请求资源。</div>
-        <textarea id="p4_report" class="auto" placeholder="按 10 段写下汇报要点（Echo 部分 + Delta 部分 + 共同结论）"></textarea>
+        <div class="out-title">决策层汇报稿（10 段结构）</div>
+        <div class="out-sub">1 背景 · 2 表面 vs 真实问题 · 3 场景与优先级 · 4 价值证据与采用风险 · 5 技术路线 · 6 原型证据 · 7 真实差距与下一 Gate · 8 能力回注 · 9 决策 · 10 请求资源。</div>
+        <textarea id="p4_report" placeholder="按 10 段写下汇报要点（Echo 部分 + Delta 部分 + 共同结论）"></textarea>
         <label class="lbl">匿名化声明（必填）</label>
-        <textarea id="p4_anon" class="auto" placeholder="本案例依据真实项目改编，客户名称和业务数据已匿名化；结论仅覆盖课程期间取得的证据范围。"></textarea>
+        <textarea id="p4_anon" placeholder="本案例依据真实项目改编，客户名称和业务数据已匿名化；结论仅覆盖课程期间取得的证据范围。"></textarea>
       </div>
 
-      <div class="export-zone">
-        <div class="center" style="margin:20px 0">
-          <button class="btn" onclick="exportAll()">📥 导出全部成果（.md）</button>
-          <span class="copied" id="copied">已导出 ✓</span>
-        </div>
+      <div class="center" style="margin:20px 0 8px">
+        <button class="btn copper" type="button" onclick="exportAll()">导出全部成果（.md）</button>
+        <span class="copied" id="copied">已导出 ✓</span>
       </div>
-      <p class="tip">导出的是完整 markdown 文档，包含解决方案框架、Delta 复盘表、双视角收口与决策层汇报稿。</p>
+      <p class="tip">导出的是完整 Markdown 文档，包含解决方案框架、Delta 复盘表、双视角收口与决策层汇报稿。</p>
       <div class="foot">
-        <button class="btn ghost" onclick="go('s0')">回到开头</button>
+        <button class="btn ghost" type="button" onclick="go('s0')">回到开头</button>
       </div>
     </div>
 
   </div>
-
 </div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
-// Tab 切换
+const STORAGE_KEY = 'fde102_wizard_migrate';
+const THEME_KEY = 'fde102_theme';
+const FIELD_IDS = [
+  'p1_facts','p1_problem','p1_scenes','p1_risk',
+  'p2_stage','p2_evidence','p2_mvp','p2_gap',
+  'p3_dual','p3_reinvest','p3_decision',
+  'p4_report','p4_anon'
+];
+
+let stage = 's0';
+let activePane = 'p1';
+
+function updateThemeBtn(){
+  const btn = document.getElementById('themeBtn');
+  if(btn) btn.textContent = document.documentElement.dataset.theme === 'dark' ? '亮色' : '暗色';
+}
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+  updateThemeBtn();
+}
+
+let toastTimer = null;
+function showToast(msg){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('show'), 2000);
+}
+
+function setSaveStatus(text){
+  const el = document.getElementById('saveStatus');
+  if(el) el.textContent = text;
+}
+
+function collectFields(){
+  const data = {};
+  FIELD_IDS.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) data[id] = el.value;
+  });
+  return data;
+}
+function applyFields(data){
+  if(!data || typeof data !== 'object') return;
+  FIELD_IDS.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el && data[id] !== undefined) el.value = data[id];
+  });
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: 1, wizard: 'migrate', stage, activePane, fields: collectFields(), updatedAt: new Date().toISOString()
+    }));
+    const now = new Date();
+    setSaveStatus(`已自动保存 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+  }catch(e){}
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(data && typeof data === 'object'){
+      if(data.fields) applyFields(data.fields);
+      if(typeof data.stage === 'string' && document.getElementById(data.stage)) stage = data.stage;
+      if(typeof data.activePane === 'string' && document.getElementById(data.activePane)) activePane = data.activePane;
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+function exportDraft(){
+  const payload = { version: 1, wizard: 'migrate', exportedAt: new Date().toISOString(), stage, activePane, fields: collectFields() };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fde102-migrate-draft.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('已导出草稿 JSON');
+}
+
+function importDraft(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(!data || typeof data.fields !== 'object') throw new Error('invalid');
+      applyFields(data.fields);
+      if(typeof data.activePane === 'string' && document.getElementById(data.activePane)) activatePane(data.activePane);
+      const targetStage = (typeof data.stage === 'string' && document.getElementById(data.stage)) ? data.stage : 's1';
+      go(targetStage);
+      saveState();
+      showToast('已导入草稿并恢复进度');
+    }catch(e){
+      alert('草稿文件格式无效，请选择从本工作台导出的 JSON 文件。');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function clearDraft(){
+  if(!confirm('确定要清空迁移复盘工作台的全部已填内容吗？此操作不可撤销。')) return;
+  FIELD_IDS.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value = '';
+  });
+  stage = 's0';
+  activePane = 'p1';
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  setSaveStatus('');
+  activatePane('p1');
+  go('s0');
+  showToast('草稿已清空');
+}
+
+function activatePane(paneId){
+  activePane = paneId;
+  document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('on', t.dataset.p === paneId));
+  document.querySelectorAll('.pane').forEach(p=> p.classList.toggle('on', p.id === paneId));
+}
 function sw(el){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
-  el.classList.add('on');
-  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
-  document.getElementById(el.dataset.p).classList.add('on');
+  activatePane(el.dataset.p);
+  saveState();
 }
 function toggleQA(head){
   head.parentElement.classList.toggle('open');
 }
 function go(id){
+  if(!document.getElementById(id)) return;
+  stage = id;
   document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
   window.scrollTo({top:0,behavior:'smooth'});
+  saveState();
 }
 function V(id){
   const el = document.getElementById(id);
   return el ? el.value.trim() : '';
 }
+
 function exportAll(){
   let md = `# 复盘真实项目 · FDE 迁移成果\n\n> 导出时间 ${new Date().toLocaleString('zh-CN')}\n\n`;
   md += `## 一、Echo 重走 Discovery\n\n`;
@@ -279,7 +487,7 @@ function exportAll(){
   md += `### 最小验证设计\n${V('p2_mvp')||'（未填写）'}\n\n`;
   md += `### 真实环境差距\n${V('p2_gap')||'（未填写）'}\n\n`;
   md += `## 三、双视角收口\n\n`;
-  md += `### Echo/Delta 验收\n${V('p3_dual')||'（未填写）'}\n\n`;
+  md += `### Echo / Delta 验收\n${V('p3_dual')||'（未填写）'}\n\n`;
   md += `### 能力回注候选\n${V('p3_reinvest')||'（未填写）'}\n\n`;
   md += `### 下一阶段决策\n${V('p3_decision')||'（未填写）'}\n\n`;
   md += `## 四、决策层汇报\n\n`;
@@ -292,8 +500,22 @@ function exportAll(){
   a.click();
   URL.revokeObjectURL(a.href);
   const c = document.getElementById('copied');
-  c.style.display='inline';
-  setTimeout(()=> c.style.display='none', 2000);
+  c.style.display = 'inline';
+  setTimeout(()=> c.style.display = 'none', 2000);
+  showToast('已导出 Markdown 迁移成果');
+}
+
+FIELD_IDS.forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('input', saveState);
+});
+
+updateThemeBtn();
+if(loadState()){
+  setSaveStatus('已恢复本地草稿');
+  activatePane(activePane);
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(stage).classList.add('on');
 }
 </script>
 </body>

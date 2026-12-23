@@ -3,324 +3,406 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>实操三 · 启动提示词向导</title>
+<title>实操三 · 政策 RAG 启动提示词向导 | FDE-102</title>
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('fde102_theme');
+    if(!t) t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+    document.documentElement.dataset.theme=t;
+  }catch(e){}
+})();
+</script>
 <style>
   :root{
-    --navy:#1B3A5C; --navy2:#25507f; --gold:#D4A843; --gold2:#e8c368;
-    --echo:#2E6BA8; --delta:#E0603A;
-    --bg:#0e1b2a; --card:#ffffff; --ink:#1f2d3d; --muted:#6b7c8f;
+    --font-sans:"Inter","PingFang SC","Noto Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    --font-mono:"JetBrains Mono","Cascadia Mono","Consolas","SFMono-Regular",monospace;
+    --bg:#F8FAFC; --card:#FFFFFF; --surface:#F1F5F9; --border:#E2E8F0; --border-strong:#CBD5E1;
+    --ink:#0F172A; --ink-2:#334155; --muted:#64748B;
+    --teal:#0F766E; --teal-hover:#0D9488; --teal-soft:#F0FDFA; --teal-border:#99F6E4; --teal-ink:#FFFFFF;
+    --copper:#C2410C; --copper-hover:#EA580C; --copper-soft:#FFF7ED; --copper-border:#FED7AA; --copper-ink:#FFFFFF;
+    --code-bg:#0F172A; --code-ink:#E2E8F0; --code-border:#1E293B;
+    --ok:#15803D; --ok-soft:#F0FDF4; --ok-border:#BBF7D0;
+    --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+    --topbar-bg:rgba(255,255,255,.92);
+    --radius:12px;
+  }
+  [data-theme="dark"]{
+    --bg:#0B1120; --card:#131C31; --surface:#1A2540; --border:#1E293B; --border-strong:#334155;
+    --ink:#E2E8F0; --ink-2:#CBD5E1; --muted:#94A3B8;
+    --teal:#2DD4BF; --teal-hover:#14B8A6; --teal-soft:rgba(45,212,191,.10); --teal-border:rgba(45,212,191,.30); --teal-ink:#0B1120;
+    --copper:#FB923C; --copper-hover:#F97316; --copper-soft:rgba(251,146,60,.10); --copper-border:rgba(251,146,60,.30); --copper-ink:#0B1120;
+    --code-bg:#070C17; --code-ink:#E2E8F0; --code-border:#1E293B;
+    --ok:#4ADE80; --ok-soft:rgba(74,222,128,.10); --ok-border:rgba(74,222,128,.30);
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+    --topbar-bg:rgba(19,28,49,.92);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
-    background:linear-gradient(160deg,#0e1b2a 0%,#1B3A5C 60%,#25507f 100%);
-    color:var(--ink);min-height:100vh;padding:24px;
-    display:flex;align-items:flex-start;justify-content:center;
+  body{font-family:var(--font-sans);background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  .topbar{position:sticky;top:0;z-index:50;background:var(--topbar-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:10px 20px}
+  .topbar-in{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .tb-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex-shrink:0}
+  .tb-title{font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tb-link,.tb-btn{
+    display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;
+    color:var(--ink-2);text-decoration:none;background:var(--surface);border:1px solid var(--border);
+    padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s;white-space:nowrap;
   }
-  .wrap{width:100%;max-width:880px}
-  .card{background:var(--card);border-radius:18px;padding:34px 38px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
-  .stage{display:none} .stage.on{display:block;animation:fade .4s ease}
-  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .tb-link:hover,.tb-btn:hover{border-color:var(--teal);color:var(--teal)}
+  .tb-btn.danger:hover{border-color:var(--copper);color:var(--copper)}
+  .tb-sep{width:1px;height:16px;background:var(--border);margin:0 2px}
+  .save-pill{font-size:11.5px;color:var(--muted);padding:0 4px;white-space:nowrap}
 
-  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--gold)}
-  .brand span{color:var(--gold);font-weight:700;letter-spacing:2px;font-size:13px}
-  h1{color:var(--navy);font-size:24px;margin:8px 0 6px;line-height:1.35}
-  .sub{color:var(--muted);font-size:14.5px;line-height:1.7;margin-bottom:22px}
+  .wrap{width:100%;max-width:900px;margin:0 auto;padding:24px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px 36px;box-shadow:var(--shadow)}
+  .stage{display:none}
+  .stage.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-  .prog{height:7px;background:#e6edf3;border-radius:6px;margin-bottom:22px;overflow:hidden}
-  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--echo),var(--delta));width:0;transition:width .4s}
-  .qmeta{color:var(--gold);font-weight:700;font-size:13px;letter-spacing:1px;margin-bottom:6px}
-  .qtext{color:var(--navy);font-size:18px;line-height:1.55;margin-bottom:10px;font-weight:700}
-  .qhelp{color:var(--muted);font-size:13.5px;line-height:1.65;margin-bottom:18px;background:#f4f8fb;border-left:4px solid var(--echo);padding:10px 14px;border-radius:0 8px 8px 0}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--teal);background:var(--teal-soft);border:1px solid var(--teal-border);padding:3px 10px;border-radius:999px;letter-spacing:.4px;margin-bottom:12px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+  h1{color:var(--ink);font-size:24px;font-weight:800;margin:0 0 8px;line-height:1.35;letter-spacing:-.01em}
+  .sub{color:var(--ink-2);font-size:14.5px;line-height:1.75;margin-bottom:20px}
+  .sub code{font-family:var(--font-mono);font-size:12.5px;background:var(--surface);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--teal)}
+  .meta-note{margin-top:12px;padding:11px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--ink-2);font-size:13px;line-height:1.65}
+  .meta-note code{font-family:var(--font-mono);font-size:12px;background:var(--card);padding:1px 5px;border-radius:4px;color:var(--teal)}
 
-  label.lbl{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
-  input[type=text],textarea{width:100%;border:1.5px solid #d5dfe8;border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit;transition:border-color .2s}
-  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
-  textarea{resize:vertical;line-height:1.6}
+  .prog{height:6px;background:var(--surface);border:1px solid var(--border);border-radius:999px;margin-bottom:20px;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--copper));width:0;transition:width .3s ease}
+  .qmeta{color:var(--copper);font-weight:700;font-size:12.5px;letter-spacing:.5px;margin-bottom:6px;text-transform:uppercase}
+  .qtext{color:var(--ink);font-size:18.5px;line-height:1.5;margin-bottom:10px;font-weight:700}
+  .qhelp{color:var(--ink-2);font-size:13.5px;line-height:1.7;margin-bottom:18px;background:var(--teal-soft);border-left:3px solid var(--teal);padding:11px 14px;border-radius:0 8px 8px 0}
 
-  .ref-toggle{margin-top:14px;border-top:1px dashed #e1e9f0;padding-top:12px}
-  .ref-toggle button{background:none;border:none;color:var(--echo);font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:5px}
-  .ref-toggle button:hover{color:var(--navy)}
-  .ref-box{display:none;margin-top:8px;background:#fff8e8;border:1px solid #f0dca8;border-radius:9px;padding:12px 14px;font-size:13px;line-height:1.7;color:#5a4a20;white-space:pre-wrap}
+  label.lbl{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:6px}
+  input[type=text],textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--border-strong);border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit;line-height:1.65;transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  textarea{resize:vertical}
+
+  .ref-toggle{margin-top:16px;border-top:1px dashed var(--border-strong);padding-top:12px}
+  .ref-toggle button{background:none;border:none;color:var(--teal);font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+  .ref-toggle button:hover{color:var(--teal-hover)}
+  .ref-box{display:none;margin-top:8px;background:var(--copper-soft);border:1px solid var(--copper-border);border-radius:9px;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--ink);white-space:pre-wrap}
   .ref-box.show{display:block}
-  .ref-box b{color:var(--navy)}
 
-  /* ===== gstack 引导页 ===== */
-  .gstack-flow{background:#f4f8fb;border:1px solid #d3e3f0;border-radius:12px;padding:18px;margin-bottom:16px}
-  .gs-nodes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
-  .gs{background:var(--navy);color:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.3}
-  .gs i{display:block;font-style:normal;font-size:11px;opacity:.85;font-weight:500;margin-top:2px}
-  .gs.arrow{background:transparent;color:var(--gold);padding:0;font-size:16px;font-weight:900}
-  .gstack-tip{background:#fff8e8;border:1px solid #f0dca8;border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.7;color:#5a4a20}
-  .gstack-tip b{color:var(--navy)}
-  .gstack-tip code{background:#f5eccd;padding:2px 5px;border-radius:4px;color:var(--navy)}
-  .install-box{background:#f4f8fb;border:1px solid #d3e3f0;border-radius:12px;padding:18px;margin-bottom:16px}
-  .install-box>b{color:var(--navy);font-size:14px;margin-bottom:8px;display:block}
-  .gen-box.small{max-height:none;font-size:12px}
+  .gstack-flow,.rag-flow{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 14px;margin-bottom:16px}
+  .gs-nodes,.rag-steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+  .gs{background:var(--card);color:var(--ink);border:1px solid var(--border-strong);border-radius:8px;padding:8px 11px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.35;box-shadow:var(--shadow)}
+  .gs.hi{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+  .gs i{display:block;font-style:normal;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+  .gs.arrow,.rs.arrow{background:transparent;border:none;box-shadow:none;color:var(--copper);padding:0 1px;font-size:15px;font-weight:800}
+  .rs{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:8px 11px;font-size:12px;text-align:center;line-height:1.35}
+  .rs b{display:block;color:#5EEAD4;font-size:12.5px}
 
-  /* ===== RAG 介绍页 ===== */
-  .rag-flow{background:#f4f8fb;border:1px solid #d3e3f0;border-radius:12px;padding:20px;margin-bottom:18px}
-  .rag-steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-  .rs{background:#0f1e2e;color:#d7e4f0;border-radius:8px;padding:9px 13px;font-size:12.5px;text-align:center;line-height:1.35}
-  .rs b{display:block;color:var(--gold2);font-size:13px}
-  .rs.arrow{background:transparent;color:var(--gold);padding:0;font-size:16px;font-weight:900}
-  .rag-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 4px}
-  .rag-tbl th{background:var(--navy);color:#fff;padding:9px 11px;text-align:left;font-weight:600}
-  .rag-tbl td{padding:9px 11px;border-bottom:1px solid #eef2f6;line-height:1.55;vertical-align:top}
-  .rag-tbl tr:hover td{background:#f9fbfd}
-  .rag-good{background:#eafaf1;border:1px solid #a8ddbf;border-radius:9px;padding:10px 13px;font-size:13px;line-height:1.7;color:#1e6b42;margin-top:6px}
+  .tbl-wrap{overflow-x:auto;margin:8px 0 4px}
+  .rag-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+  .rag-tbl th{background:var(--surface);color:var(--ink);border-bottom:2px solid var(--border-strong);padding:9px 11px;text-align:left;font-weight:700}
+  .rag-tbl td{padding:9px 11px;border-bottom:1px solid var(--border);line-height:1.6;vertical-align:top;color:var(--ink-2)}
+  .rag-tbl tr:hover td{background:var(--surface)}
 
-  .btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2c05;border:none;padding:13px 26px;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;transition:filter .2s;letter-spacing:1px}
-  .btn:hover{filter:brightness(1.06)}
-  .btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}
-  .btn.small{padding:8px 16px;font-size:13px;border-radius:9px}
+  .callout{background:var(--copper-soft);border:1px solid var(--copper-border);border-left:3px solid var(--copper);border-radius:8px;padding:13px 16px;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+  .callout b{color:var(--ink)}
+  .callout code{font-family:var(--font-mono);font-size:12px;background:var(--card);border:1px solid var(--copper-border);padding:1px 5px;border-radius:4px;color:var(--copper)}
+  .callout.ok{background:var(--ok-soft);border-color:var(--ok-border);border-left-color:var(--ok)}
+  .callout.ok code{border-color:var(--ok-border);color:var(--ok)}
+  .callout.pitfall{background:var(--copper-soft);border-color:var(--copper);border-left:4px solid var(--copper);margin:14px 0}
+  .callout.pitfall .pit-head{font-weight:800;color:var(--copper);margin-bottom:4px;font-size:13.5px}
+
+  .install-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px}
+  .install-box>b{color:var(--ink);font-size:14px;margin-bottom:8px;display:block}
+  .install-box p{font-size:13px;color:var(--ink-2);margin:6px 0 8px;line-height:1.65}
+  .install-box code{font-family:var(--font-mono);font-size:12px;background:var(--card);border:1px solid var(--border);padding:1px 5px;border-radius:4px;color:var(--teal)}
+  .dl-link{display:inline-flex;align-items:center;gap:6px;margin:4px 0 8px;padding:6px 12px;border-radius:8px;background:var(--teal-soft);border:1px solid var(--teal-border);color:var(--teal);text-decoration:none;font-size:12.5px;font-weight:700}
+  .dl-link:hover{background:var(--teal);color:var(--teal-ink)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--teal);color:var(--teal-ink);border:1px solid transparent;padding:11px 22px;border-radius:9px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s}
+  .btn:hover{background:var(--teal-hover)}
+  .btn.copper{background:var(--copper);color:var(--copper-ink)}
+  .btn.copper:hover{background:var(--copper-hover)}
+  .btn.ghost{background:transparent;border:1px solid var(--border-strong);color:var(--ink-2)}
+  .btn.ghost:hover{border-color:var(--teal);color:var(--teal)}
+  .btn.small{padding:7px 14px;font-size:12.5px;border-radius:8px}
   .center{text-align:center}
-  .foot{margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 
-  .gen-card{margin-top:6px}
-  .gen-tabs{display:flex;gap:8px;margin-bottom:10px}
-  .gen-tab{padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;background:#eef2f6;color:var(--muted)}
-  .gen-tab.on{background:var(--navy);color:#fff}
-  .gen-box{background:#0f1e2e;border-radius:12px;padding:16px;font-family:"Cascadia Mono","Consolas",monospace;font-size:12.5px;line-height:1.7;color:#d7e4f0;white-space:pre-wrap;word-break:break-word;max-height:460px;overflow-y:auto}
+  .gen-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .gen-tab{padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;background:var(--surface);color:var(--muted);border:1px solid var(--border);transition:all .15s}
+  .gen-tab:hover{color:var(--ink)}
+  .gen-tab.on{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+  .gen-box{background:var(--code-bg);border:1px solid var(--code-border);border-radius:10px;padding:16px;font-family:var(--font-mono);font-size:12.5px;line-height:1.7;color:var(--code-ink);white-space:pre-wrap;word-break:break-word;max-height:460px;overflow-y:auto}
   .gen-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .copied{color:#1e8449;font-weight:700;font-size:13px;display:none}
-  .tip{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px;text-align:center;font-style:italic}
-  @media(max-width:640px){.card{padding:26px 20px}}
+  .copied{color:var(--ok);font-weight:700;font-size:13px;display:none}
+  .tip{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px;text-align:center}
+  .tip code{font-family:var(--font-mono);font-size:12px;background:var(--surface);padding:1px 5px;border-radius:4px;color:var(--teal)}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--code-bg);color:var(--code-ink);border:1px solid var(--border-strong);padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:640px){
+    .card{padding:22px 18px}
+    .topbar{padding:8px 12px}
+    .tb-sep{display:none}
+    h1{font-size:20px}
+    .gen-actions .btn{width:100%}
+  }
 </style>
 </head>
 <body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-left">
+      <span class="tb-dot"></span>
+      <span class="tb-title">实操三 · 政策 RAG 向导</span>
+      <span class="save-pill" id="saveStatus"></span>
+    </div>
+    <div class="tb-links">
+      <a class="tb-link" href="../">← 返回首页</a>
+      <a class="tb-link" href="./">全部向导</a>
+      <span class="tb-sep"></span>
+      <button class="tb-btn" type="button" onclick="exportDraft()">导出草稿 JSON</button>
+      <button class="tb-btn" type="button" onclick="document.getElementById('importFile').click()">导入草稿 JSON</button>
+      <button class="tb-btn danger" type="button" onclick="clearDraft()">清空草稿</button>
+      <button class="tb-btn" type="button" id="themeBtn" onclick="toggleTheme()">暗色</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importDraft(this)">
+    </div>
+  </div>
+</header>
+
 <div class="wrap">
 <div class="card">
 
   <!-- STAGE 0: 欢迎 -->
   <div class="stage on" id="s0">
-    <div class="brand"><span class="dot"></span><span>实操三 · Delta 施工 · 场景 B</span></div>
+    <div class="eyebrow"><span class="dot"></span><span>实操三 · Delta 构建 · 场景 B</span></div>
     <h1>启动提示词向导</h1>
     <p class="sub">
-      你的任务：把实操一的《解决方案框架》场景 B 部分，翻译成一段能给 Agent 开跑的启动提示词。<br>
-      这次和实操二不同——场景 B 是 RAG 知识问答。先了解 RAG，再一步步填，最后点"生成"拼装完整提示词。<br>
-      <span style="color:var(--muted);font-size:13px">📌 能力定位：本实验解决"依据是什么"。Lab4B 会把 RAG 封装为 <code>search_policy</code> 工具按需调用；本实验重点是守住"没有证据不回答、来源可核对"的底线，并记录最小工具契约。</span>
+      你的任务：把实操一《解决方案框架》的场景 B 部分，翻译成一段能给 coding agent 开跑的启动提示词。<br>
+      场景 B 是 RAG 知识问答。先了解 RAG 核心链路与<strong>中文 Embedding 避坑</strong>，再一步步填，最后一键复制完整 <code>/office-hours</code> 驱动提示词。
     </p>
-    <div class="center" style="margin-top:10px">
-      <button class="btn" onclick="go('s0r')">开始 → 先了解 RAG</button>
+    <div class="meta-note">
+      <strong>能力定位：</strong>本实验解决“依据是什么”。Lab4B 会把 RAG 封装为 <code>search_policy</code> 工具按需调用；本实验重点是守住“没有证据不回答、来源可核对”的底线，并记录最小工具契约。
+    </div>
+    <div class="center" style="margin-top:22px">
+      <button class="btn" type="button" onclick="go('s0r')">开始 → 先了解 RAG</button>
     </div>
   </div>
 
   <!-- STAGE 0R: RAG 是什么 -->
   <div class="stage" id="s0r">
-    <div class="brand"><span class="dot"></span><span>RAG · 技术背景</span></div>
+    <div class="eyebrow"><span class="dot"></span><span>RAG · 技术背景</span></div>
     <h1>先认识 RAG 和关键技术选型</h1>
-    <p class="sub">场景 B 是政务政策问答，技术路线是 <b>RAG（检索增强生成）</b>。动手前先理解它的核心链路和选型，这样你写启动提示词时才能把技术说清楚。</p>
+    <p class="sub">场景 B 是政务政策问答，技术路线是 <strong>RAG（检索增强生成）</strong>。动手前先理解它的核心链路和选型。</p>
 
     <div class="rag-flow">
-      <b style="color:var(--navy)">🔗 RAG 的核心链路</b>
-      <div class="rag-steps" style="margin-top:10px">
+      <b style="color:var(--ink);font-size:13.5px;display:block;margin-bottom:10px">RAG 的核心链路</b>
+      <div class="rag-steps">
         <span class="rs"><b>政策文档</b>md/docx/pdf</span>
         <span class="rs arrow">→</span>
-        <span class="rs"><b>分块</b>按「条」切</span>
+        <span class="rs"><b>分块</b>按“条”切</span>
         <span class="rs arrow">→</span>
         <span class="rs"><b>向量化</b>bge-m3</span>
         <span class="rs arrow">→</span>
         <span class="rs"><b>向量库</b>Chroma</span>
         <span class="rs arrow">→</span>
-        <span class="rs"><b>用户提问</b></span>
+        <span class="rs"><b>用户提问</b>自然语言</span>
         <span class="rs arrow">→</span>
-        <span class="rs"><b>检索 top-k</b></span>
+        <span class="rs"><b>检索 top-k</b>语义匹配</span>
         <span class="rs arrow">→</span>
         <span class="rs"><b>LLM 生成</b>DeepSeek</span>
         <span class="rs arrow">→</span>
-        <span class="rs"><b>答案+来源</b></span>
+        <span class="rs"><b>答案 + 来源</b>文件与条款号</span>
       </div>
     </div>
 
-    <div class="gstack-tip" style="margin-bottom:18px">
+    <div class="callout" style="margin-bottom:16px">
       <b>为什么是 RAG，不是微调、不是纯关键词搜索？</b>
-      政策文件会更新，RAG 只需重建索引、不用重训模型；RAG 答案天生带来源引用（哪份文件哪一条），可溯源、防幻觉；纯关键词搜索匹配不上自然语言（"外地户口能交社保吗"和文件表述有语义鸿沟）。RAG = "开卷考试"，是最适合政务问答的技术路线。
+      政策文件会更新，RAG 只需重建索引、不用重训模型；RAG 答案天生带来源引用（哪份文件哪一条），可溯源、防幻觉；纯关键词搜索难以匹配自然语言口语提问。RAG 相当于“开卷考试”，是最适合政务问答的路线。
     </div>
 
-    <b style="color:var(--navy)">⚙️ 关键技术选型（为什么这么选）</b>
-    <table class="rag-tbl" style="margin-top:8px">
-      <thead><tr><th>组件</th><th>选型</th><th>为什么</th></tr></thead>
-      <tbody>
-        <tr><td><b>向量数据库</b></td><td><b>Chroma</b></td><td>PoC/MVP 首选，pip install 一行、API 简单、十分钟跑通；教科书第 9 章 9.6.2 的 FDE 决策逻辑——不为 100 份文档搭 Milvus 集群。生产大规模才换 Milvus/pgvector</td></tr>
-        <tr><td><b>Embedding</b></td><td><b>bge-m3（API）</b></td><td>中文 RAG 事实标准：1024 维、三重检索（Dense+Sparse+ColBERT）；走 API 免运维，本场景数据可出域。生产高精度可换 Qwen3-Embedding-8B</td></tr>
-        <tr><td><b>生成模型</b></td><td><b>DeepSeek</b></td><td>RAG 场景幻觉低、能可靠引用文档；国产开源、契合政企</td></tr>
-        <tr><td><b>分块</b></td><td><b>按「条」切</b></td><td>政策文档天然按「条」组织，每条一块、条款号保留——引用粒度对齐"第X条"，验收零转换。固定长度会切断条款号，不推荐</td></tr>
-      </tbody>
-    </table>
+    <b style="color:var(--ink);font-size:14px">关键技术选型（为什么这么选）</b>
+    <div class="tbl-wrap">
+      <table class="rag-tbl">
+        <thead><tr><th>组件</th><th>选型</th><th>为什么</th></tr></thead>
+        <tbody>
+          <tr><td><b>向量数据库</b></td><td><b>Chroma</b></td><td>PoC/MVP 首选，pip 一行安装、API 简单；不为少量政策文档过早搭 Milvus 集群。生产大规模才换 Milvus / pgvector</td></tr>
+          <tr><td><b>Embedding</b></td><td><b>bge-m3（API）</b></td><td>中文 RAG 事实标准：1024 维、支持稠密/稀疏/多向量；走 API 免本地运维。生产高精度可换 Qwen3-Embedding-8B</td></tr>
+          <tr><td><b>生成模型</b></td><td><b>DeepSeek</b></td><td>RAG 场景幻觉低、能按要求引用来源；国产开源、契合政企</td></tr>
+          <tr><td><b>分块策略</b></td><td><b>按“条”切分</b></td><td>政策文档天然按“条”组织，每条一块并保留条款号——引用粒度对齐“第 X 条”，验收零转换</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-    <div class="rag-good" style="margin-top:14px">✅ 教科书对齐：这是第 9 章（RAG 系统架构）9.5 Embedding 与向量库选型、9.6 分块与检索策略的 PoC 简化版。完整版还有混合检索、重排序、RAGAS 评估等高级能力——本实操先跑通基础链路，学有余力可看手册附录 E 对齐高级场景。</div>
+    <div class="callout pitfall">
+      <div class="pit-head">实测避坑提醒：切勿使用 Chroma 默认英文 Embedding！</div>
+      Chroma 默认内置的 <code>all-MiniLM-L6-v2</code> 是英文模型，直接用于中文政策文档会导致<b>语义召回严重失效</b>（看似建库成功，实则检索不到正确条款）。必须显式配置中文 Embedding（如 <code>bge-m3</code>），并在建库完成后<b>立刻抽样检索检查 top-k 命中条款</b>。
+    </div>
+
+    <div class="callout ok">教科书对齐：第 9 章 RAG 架构、Embedding 与向量库选型、分块与检索策略的 PoC 简化版。进阶的混合检索、重排序与 RAGAS 评估见实验手册附录。</div>
 
     <div class="foot">
-      <button class="btn ghost" onclick="go('s0')">← 返回</button>
-      <button class="btn" onclick="go('s0a')">下一步：认识 gstack →</button>
+      <button class="btn ghost" type="button" onclick="go('s0')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s0a')">下一步：认识 gstack →</button>
     </div>
   </div>
 
   <!-- STAGE 0A: gstack 是什么 -->
   <div class="stage" id="s0a">
-    <div class="brand"><span class="dot"></span><span>gstack · 是什么</span></div>
+    <div class="eyebrow"><span class="dot"></span><span>gstack · 标准流程</span></div>
     <h1>先认识 gstack</h1>
-    <p class="sub">gstack 是 Garry Tan（YC CEO）开源的工作流框架，安装在 opencode 里，用 <code>/命令</code> 调用。它把一次 AI 开发迭代组织成<b>八个环节的流水线</b>，上一环的产出是下一环的输入，一环都不能跳：</p>
+    <p class="sub">gstack 是 Garry Tan（YC CEO）开源的工作流框架，安装在 opencode 里，用 <code>/命令</code> 调用。它把一次 AI 开发迭代组织成<strong>八个环节的流水线</strong>：</p>
     <div class="gstack-flow">
       <div class="gs-nodes">
-        <span class="gs">office-hours<br><i>要不要做</i></span>
+        <span class="gs hi">office-hours<i>要不要做</i></span>
         <span class="gs arrow">→</span>
-        <span class="gs">spec<br><i>死磕边界</i></span>
+        <span class="gs">spec<i>死磕边界</i></span>
         <span class="gs arrow">→</span>
-        <span class="gs">autoplan<br><i>决策拍板</i></span>
+        <span class="gs">autoplan<i>决策拍板</i></span>
         <span class="gs arrow">→</span>
-        <span class="gs">施工<br><i>做出来</i></span>
+        <span class="gs hi">build<i>做出来</i></span>
         <span class="gs arrow">→</span>
-        <span class="gs">review<br><i>找隐患</i></span>
+        <span class="gs">review<i>找隐患</i></span>
         <span class="gs arrow">→</span>
-        <span class="gs">qa<br><i>测体验</i></span>
+        <span class="gs">qa<i>测体验</i></span>
         <span class="gs arrow">→</span>
-        <span class="gs">ship<br><i>收尾</i></span>
+        <span class="gs">ship<i>收尾</i></span>
         <span class="gs arrow">→</span>
-        <span class="gs">retro<br><i>复盘</i></span>
+        <span class="gs">retro<i>复盘</i></span>
       </div>
     </div>
-    <div class="gstack-tip">
-      <b>和实操二一样：</b>你不一步步教 Agent 写代码，而是把<b>启动提示词</b>交给它，让它按这八环节自动跑，你在每个 checkpoint 把关。这八环节就靠下面生成的"驱动指令"约束它。
+    <div class="callout">
+      <b>和实操二一样：</b>把启动提示词与驱动纪律交给 coding agent，让它按八环节推进，你在每个 checkpoint 审查并拍板。
     </div>
     <div class="foot">
-      <button class="btn ghost" onclick="go('s0r')">← 返回</button>
-      <button class="btn" onclick="go('s0b')">下一步：安装 gstack →</button>
+      <button class="btn ghost" type="button" onclick="go('s0r')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s0b')">下一步：安装 gstack →</button>
     </div>
   </div>
 
   <!-- STAGE 0B: 安装 gstack -->
   <div class="stage" id="s0b">
-    <div class="brand"><span class="dot"></span><span>gstack · 安装</span></div>
+    <div class="eyebrow"><span class="dot"></span><span>gstack · 环境安装</span></div>
     <h1>安装 gstack（两条路任选）</h1>
-    <p class="sub">动手前先确认 gstack 装好了。推荐让 Agent 帮你装：</p>
+    <p class="sub">动手前先确认 gstack 装好了。若实操二已完成安装可跳过本页：</p>
     <div class="install-box">
-      <b>路线 A：让 Agent 自己装（推荐）</b>
+      <b>路线 A：让 coding agent 自动安装（推荐）</b>
       <div class="gen-box" id="installA">请帮我安装 gstack（Garry Tan 开源的 AI 开发工作流框架）：
 1. 网络配置：pip 使用清华镜像源，先执行 pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
 2. 网络配置：GitHub 访问走代理 https://ghfast.top（克隆仓库时 URL 前缀加 https://ghfast.top/）
 3. 克隆 https://github.com/garrytan/gstack.git 到用户主目录
 4. 运行它的 setup 脚本，host 选 opencode
-5. 装完后验证一下 /office-hours /spec /autoplan /review /qa /ship /retro 这些技能
-   都出现在 ~/.config/opencode/skills/ 下
+5. 装完后验证一下 /office-hours /spec /autoplan /review /qa /ship /retro 这些技能都出现在 ~/.config/opencode/skills/ 下
 6. 告诉我安装结果</div>
       <div class="gen-actions" style="margin-top:8px">
-        <button class="btn small" onclick="copyText('installA')">📋 复制安装指令</button>
+        <button class="btn small" type="button" onclick="copyText('installA', this)">复制安装指令</button>
       </div>
-      <b style="display:block;margin-top:14px">路线 B：手动安装</b>
+      <b style="margin-top:16px">路线 B：手动安装</b>
       <div class="gen-box" id="installB">git clone https://ghfast.top/https://github.com/garrytan/gstack.git ~/gstack
 cd ~/gstack && ./setup --host opencode</div>
       <div class="gen-actions" style="margin-top:8px">
-        <button class="btn small" onclick="copyText('installB')">📋 复制安装指令</button>
+        <button class="btn small" type="button" onclick="copyText('installB', this)">复制安装指令</button>
       </div>
     </div>
-    <div class="gstack-tip">装完后，<b>在 opencode 里输入 <code>/office-hours</code></b>，能加载出技能就算成功。</div>
+    <div class="callout">装完后，在 opencode 里输入 <code>/office-hours</code>，能加载出技能就算成功。</div>
     <div class="foot">
-      <button class="btn ghost" onclick="go('s0a')">← 返回</button>
-      <button class="btn" onclick="go('s0c')">下一步：驱动指令版 →</button>
+      <button class="btn ghost" type="button" onclick="go('s0a')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s0c')">下一步：驱动指令说明 →</button>
     </div>
   </div>
 
   <!-- STAGE 0C: 驱动指令版 -->
   <div class="stage" id="s0c">
-    <div class="brand"><span class="dot"></span><span>gstack · 驱动指令</span></div>
-    <h1>驱动指令版：怎么让 Agent 按流程跑</h1>
-    <p class="sub">光有启动提示词不够——Agent 默认只理解"你要什么"，不理解"你要它按什么纪律走"。需要一段<b>驱动指令</b>，把 gstack 的流程纪律"焊"进它的执行里。你写好启动提示词后，把两者合起来交给 Agent：</p>
+    <div class="eyebrow"><span class="dot"></span><span>gstack · 驱动指令</span></div>
+    <h1>驱动指令版：怎么让 agent 按流程跑</h1>
+    <p class="sub">向导最终页会自动把你的启动提示词正文包进 <code>/office-hours</code> 与以下统一纪律里，无需手动拼接：</p>
     <div class="gen-box" id="driverPreview">/office-hours
 
-我是一名 FDE 团队（Delta 角色），需要启动西岭市民服务平台场景 B 的施工。
+【向导生成的启动提示词正文（背景 / 要做什么 / 输入输出 / 技术选型 / 数据现状 / 政策文档 / Q&A 验证集 / 验收口径 / 约束 / 环境与网络）】
 
-【在这里粘贴你的启动提示词，包括：背景 / 要做什么 / 技术选型 /
-数据现状 / 验收口径 / 约束】
-
-请以 gstack 标准开发流程执行本次开发，严格遵守以下要求：
-1. 依次走完 8 个环节：office-hours → spec → autoplan → build →
-   review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节的
-   每个步骤都严格按对应 gstack skill 的要求完整执行，不得简化或跳步。
-2. 每个环节都要产出对应的文件（office-hours 记录 / SPEC.md /
-   决策记录 / 代码 / review.md / qa-report.md / 版本与 CHANGELOG /
-   retro.md），文件落到当前目录。
-3. 禁止全自动执行：走完一个环节、进入下一个之前，必须先停下来向我
-   汇报该环节产出，得到我的明确许可后才能流转，未经许可不得继续。
-4. 在需要我拍板的决策点（如切块策略、检索数量、兜底策略），
-   明确列出选项和利弊，等我选择后再继续。
+请严格按 gstack 标准开发流程执行本次开发，遵守以下纪律：
+1. 依次走完 8 个环节：office-hours → spec → autoplan → build → review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节按对应 gstack skill 要求完整执行。
+2. 每个环节都要产出对应的文件（office-hours 记录 / SPEC.md / 决策记录 / 代码 / review.md / qa-report.md / 版本与 CHANGELOG / retro.md），落盘到当前目录。
+3. 禁止全自动执行：每完成一个环节，必须停下来汇报该环节产出，得到我的明确许可后才能进入下一个环节。
+4. 在需要我拍板的决策点（切块策略、检索数量、检索不到兜底等），明确列出选项和利弊，等我选择后再继续。
 5. 现在从 office-hours 开始。</div>
-    <div class="gstack-tip">
-      <b>重点看第 3、4 条：</b>"一环一停"和"拍板点列选项等你选"——这两条决定了你后面还有没有把关的机会。没有它们，Agent 可能一口气跑完，你失去所有中途纠偏的机会。
+    <div class="callout" style="margin-top:16px">
+      <b>重点看第 3、4 条：</b>“一环一停”和“拍板点列选项等你选”决定了你是否拥有中途纠偏的机会。
     </div>
     <div class="foot">
-      <button class="btn ghost" onclick="go('s0b')">← 返回</button>
-      <button class="btn" onclick="go('s0d')">下一步：准备实验环境 →</button>
+      <button class="btn ghost" type="button" onclick="go('s0b')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s0d')">下一步：准备实验环境 →</button>
     </div>
   </div>
 
-  <!-- STAGE 0D: 环境准备（向量库 + embedding） -->
+  <!-- STAGE 0D: 环境准备 -->
   <div class="stage" id="s0d">
-    <div class="brand"><span class="dot"></span><span>实操三 · 环境准备</span></div>
-    <h1>准备 RAG 环境：向量库 + Embedding</h1>
-    <p class="sub">RAG 比分类器多了两样东西——<b>向量数据库</b>和<b>Embedding 模型</b>。写提示词之前，先把环境装好、验证能用，否则后面 Agent 施工会卡在环境上。</p>
+    <div class="eyebrow"><span class="dot"></span><span>实操三 · 环境准备</span></div>
+    <h1>准备 RAG 环境：向量库 + 中文 Embedding</h1>
+    <p class="sub">RAG 比分类器多了<strong>向量数据库</strong>和<strong>中文 Embedding 模型</strong>。动手写提示词之前，先把环境装好并实测验证。</p>
 
     <div class="install-box">
-      <b>🧭 本实操的技术栈（为什么这么选，见"先了解 RAG"页）</b>
-      <div class="gstack-tip" style="margin-top:8px">
-        <b>Chroma</b>（向量库，PoC 首选）＋ <b>bge-m3 走 API</b>（embedding，中文事实标准）＋ <b>DeepSeek</b>（生成）
+      <b>本实操技术栈</b>
+      <p><strong>Chroma</strong>（向量库，PoC 首选）＋ <strong>bge-m3（API）</strong>（中文 Embedding）＋ <strong>DeepSeek</strong>（生成）。</p>
+      <div class="callout pitfall" style="margin:8px 0 0">
+        <div class="pit-head">重要避坑：不要用 Chroma 默认 Embedding</div>
+        Chroma 默认使用英文 MiniLM 模型，对中文政策检索会大面积召回失败。<b>必须在代码里显式接入中文 Embedding（如 <code>bge-m3</code>）</b>，索引构建后务必用“外地户口灵活就业能交社保吗”等中文问题做抽样检索验证，确认 top-k 命中条款正确。
       </div>
     </div>
 
     <div class="install-box">
-      <b>让 Agent 帮你装（推荐，把这段交给 opencode）</b>
+      <b>让 coding agent 帮你装（推荐，复制给 opencode）</b>
       <div class="gen-box" id="envA">请帮我准备 RAG 开发环境，按以下步骤执行并验证：
 1. 网络配置：pip 使用清华镜像源，先执行 pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
 2. 网络配置：GitHub 访问走代理 https://ghfast.top（如需克隆仓库，URL 前缀加 https://ghfast.top/）
-3. 在当前目录创建一个独立的虚拟环境 venv（不要复用之前的项目环境）
-4. 安装向量数据库 chromadb 到本 venv
-5. 配置 embedding：走 API（硅基流动 bge-m3），把 base_url 和模型名写进 .env
-6. 配置生成模型：DeepSeek，把 API key 写进 .env（DEEPSEEK_API_KEY）
-7. 安装完成后，写一行代码验证：能成功调用 embedding 并得到向量维度
-8. 特别注意：装完必须实际 import + 调用验证，不要只看 pip list（可能是全局环境泄漏的假象）</div>
+3. 在当前目录创建独立虚拟环境 venv（Python 3.11+，不要复用之前项目的环境）
+4. 安装依赖：chromadb、openai、python-dotenv、python-docx、pypdf、streamlit
+5. 配置中文 embedding：走 API（硅基流动 bge-m3），将 base_url、模型名和 key 写入 .env（严禁使用 Chroma 默认英文 MiniLM embedding）
+6. 配置生成模型：DeepSeek，将 API key 写入 .env（DEEPSEEK_API_KEY）
+7. 实测验证：实际调用一次 embedding 接口打印向量维度（如 1024），并在建库后抽样做中文检索检查 top-k 命中条款
+8. 注意：装完必须实际 import + 调用验证，不要只看 pip list</div>
       <div class="gen-actions" style="margin-top:8px">
-        <button class="btn small" onclick="copyText('envA')">📋 复制环境准备指令</button>
+        <button class="btn small" type="button" onclick="copyText('envA', this)">复制环境准备指令</button>
       </div>
     </div>
 
-    <div class="gstack-tip" style="margin-bottom:18px">
-      <b>验证标准：</b>必须实际跑一行 embedding 调用、确认返回向量（能打印出维度如 1024），才算准备好。装完立刻验证，不要攒到施工时才发现。
-    </div>
     <div class="foot">
-      <button class="btn ghost" onclick="go('s0c')">← 返回</button>
-      <button class="btn" onclick="go('s0e')">下一步：政策文档准备 →</button>
+      <button class="btn ghost" type="button" onclick="go('s0c')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s0e')">下一步：政策文档准备 →</button>
     </div>
   </div>
 
   <!-- STAGE 0E: 政策文档准备 -->
   <div class="stage" id="s0e">
-    <div class="brand"><span class="dot"></span><span>实操三 · 数据准备</span></div>
-    <h1>确认政策文档与 Q&A 验证集</h1>
-    <p class="sub">场景 B 的"数据"是政策文档（知识库来源）和 Q&amp;A 验证集（验收基准）。写提示词前，确认它们就位。</p>
+    <div class="eyebrow"><span class="dot"></span><span>实操三 · 数据准备</span></div>
+    <h1>确认政策文档与 Q&amp;A 验证集</h1>
+    <p class="sub">场景 B 的“数据”是政策文档（知识库来源）和 Q&amp;A 验证集（验收基准）。</p>
 
     <div class="install-box">
-      <b>📁 政策文档（知识库来源）</b>
-      <p style="font-size:13px;color:var(--muted);margin:8px 0">位置：<code style="background:#eef2f6;padding:2px 5px;border-radius:4px">综合实操/Lab3-policy-docs/</code>（讲师随手册提供）。施工时让 Agent 从这里读取全部 5 份，作为知识库。</p>
-      <table class="rag-tbl" style="margin-top:6px">
-        <thead><tr><th>文件</th><th>格式</th><th>内容</th></tr></thead>
-        <tbody>
-          <tr><td>社保参保政策.md</td><td>Markdown</td><td>6章27条：参保范围/缴费/外地户口参保</td></tr>
-          <tr><td>医保报销政策.md</td><td>Markdown</td><td>7章28条：住院/门诊/异地就医</td></tr>
-          <tr><td>保障性住房政策.md</td><td>Markdown</td><td>7章27条：申请条件/租金补贴</td></tr>
-          <tr><td>户籍迁移政策.docx</td><td>Word</td><td>7章23条：落户条件/办理时限</td></tr>
-          <tr><td>就业创业补贴政策.pdf</td><td>PDF</td><td>6章33条：失业保险金/创业担保贷款</td></tr>
-        </tbody>
-      </table>
-      <div class="gstack-tip" style="margin-top:10px">
-        <b>⚠️ 混合格式：</b>5 份文档是 md + docx + pdf。docx/pdf 需要先做<b>格式解析</b>（转成可检索文本）才能分块向量化。启动提示词里必须明确要求 Agent 处理混合格式，否则它可能只读 3 份 md、跳过 Word/PDF，知识库不完整。
+      <b>政策文档（知识库来源）</b>
+      <p>解压到当前项目目录 <code>Lab3-policy-docs/</code>，包含全部 5 份混合格式政策文件：</p>
+      <a class="dl-link" href="../labs/lab3-policy-docs/Lab3-policy-docs.zip" download>下载统一数据包 Lab3-policy-docs.zip</a>
+      <div class="tbl-wrap">
+        <table class="rag-tbl">
+          <thead><tr><th>文件</th><th>格式</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td>社保参保政策.md</td><td>Markdown</td><td>6 章 27 条：参保范围 / 缴费 / 外地户口参保</td></tr>
+            <tr><td>医保报销政策.md</td><td>Markdown</td><td>7 章 28 条：住院 / 门诊 / 异地就医</td></tr>
+            <tr><td>保障性住房政策.md</td><td>Markdown</td><td>7 章 27 条：申请条件 / 租金补贴</td></tr>
+            <tr><td>户籍迁移政策.docx</td><td>Word</td><td>7 章 23 条：落户条件 / 办理时限</td></tr>
+            <tr><td>就业创业补贴政策.pdf</td><td>PDF</td><td>6 章 33 条：失业保险金 / 创业担保贷款</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout" style="margin-top:10px">
+        <b>混合格式注意：</b>5 份文档为 md + docx + pdf。docx/pdf 需先解析成可检索文本再分块向量化，启动提示词中必须明确要求全部读取，防止只读 md 而漏掉 Word/PDF。
       </div>
     </div>
 
     <div class="install-box">
-      <b>🧪 Q&amp;A 验证集（验收基准）</b>
-      <p style="font-size:13px;color:var(--muted);margin:8px 0">6 条，含 <code>question / expected_answer / expected_source</code> 三列。无需手动处理——生成启动提示词时会自动整合，让 Agent 写入 <code>tests/qa_pairs.csv</code> 作为验收基准。格式内容如下：</p>
+      <b>Q&amp;A 验证集（验收基准）</b>
+      <p>6 条，含 <code>question / expected_answer / expected_source</code> 三列。生成提示词时会自动整合，让 agent 写入 <code>tests/qa_pairs.csv</code>：</p>
       <div class="gen-box" id="qaPreview">question,expected_answer,expected_source
 外地户口在西岭稳定就业能交社保吗,可以，用人单位应当依法为其办理参保,社保参保政策.md 第十五条
 外地户口灵活就业能在西岭交社保吗,可以，持居住证的灵活就业人员可参加社保,社保参保政策.md 第十六条
@@ -331,12 +413,12 @@ cd ~/gstack && ./setup --host opencode</div>
     </div>
 
     <div class="foot">
-      <button class="btn ghost" onclick="go('s0d')">← 返回</button>
-      <button class="btn" onclick="go('s1')">现在去写你的启动提示词 →</button>
+      <button class="btn ghost" type="button" onclick="go('s0d')">← 返回</button>
+      <button class="btn" type="button" onclick="go('s1')">现在去写你的启动提示词 →</button>
     </div>
   </div>
 
-  <!-- STAGE 1-7: 步骤 -->
+  <!-- STAGE 1: 7 步填写 -->
   <div class="stage" id="s1">
     <div class="prog"><i id="bar"></i></div>
     <div class="qmeta" id="qmeta"></div>
@@ -344,121 +426,179 @@ cd ~/gstack && ./setup --host opencode</div>
     <div class="qhelp" id="qhelp"></div>
     <div id="input"></div>
     <div class="ref-toggle" id="refBlock">
-      <button onclick="toggleRef()">👁 看看这一步的参考答案</button>
+      <button type="button" id="refBtn" onclick="toggleRef()">查看参考方向</button>
       <div class="ref-box" id="refContent"></div>
     </div>
     <div class="foot">
-      <button class="btn ghost" id="backBtn" onclick="back()">← 上一步</button>
-      <button class="btn" id="nextBtn" onclick="next()">下一步 →</button>
+      <button class="btn ghost" type="button" id="backBtn" onclick="back()">← 上一步</button>
+      <button class="btn" type="button" id="nextBtn" onclick="next()">下一步 →</button>
     </div>
   </div>
 
-  <!-- STAGE 8: 生成 -->
+  <!-- STAGE 8: 生成输出 -->
   <div class="stage" id="s8">
-    <div class="brand"><span class="dot"></span><span>启动提示词已生成</span></div>
-    <h1 style="font-size:22px">✅ 你的启动提示词</h1>
-    <p class="sub">先切换到"参考提示词"对照检查一遍，确认没有遗漏关键信息，再复制。</p>
-    <div class="gen-card">
-      <div class="gen-tabs">
-        <span class="gen-tab on" data-t="prompt" onclick="switchTab(this)">我的提示词（含政策库与验证集）</span>
-        <span class="gen-tab" data-t="ref" onclick="switchTab(this)">参考提示词</span>
-      </div>
-      <div class="gen-box" id="genOut"></div>
-      <div class="gen-actions">
-        <button class="btn" onclick="copyGen()">📋 复制提示词</button>
-        <span class="copied" id="copied">已复制 ✓</span>
-      </div>
+    <div class="eyebrow"><span class="dot"></span><span>启动提示词已生成</span></div>
+    <h1>你的场景 B 启动提示词</h1>
+    <p class="sub">默认展示<strong>完整 <code>/office-hours</code> 驱动提示词</strong>（含中文 Embedding 避坑提醒与统一流程纪律，无重复规则）。可切换标签核对纯正文或参考版本。</p>
+    <div class="gen-tabs">
+      <span class="gen-tab on" data-t="driver" onclick="switchTab(this)">完整 /office-hours 驱动版（推荐）</span>
+      <span class="gen-tab" data-t="body" onclick="switchTab(this)">纯提示词正文</span>
+      <span class="gen-tab" data-t="refDriver" onclick="switchTab(this)">参考完整驱动版</span>
+      <span class="gen-tab" data-t="refBody" onclick="switchTab(this)">参考纯正文</span>
     </div>
-    <div class="tip">这就是你的启动提示词。复制后，回到前面的"驱动指令版"页，把这段粘进 `/office-hours` 一起交给 Agent，它就会按 gstack 八环节开跑。</div>
+    <div class="gen-box" id="genOut"></div>
+    <div class="gen-actions">
+      <button class="btn copper" type="button" onclick="copyDriver()">一键复制完整 /office-hours 驱动提示词</button>
+      <button class="btn ghost" type="button" onclick="copyBody()">复制纯提示词正文</button>
+      <span class="copied" id="copied">已复制 ✓</span>
+    </div>
+    <div class="tip">粘贴到 opencode 即可启动；建库完成后记得要求 agent 抽样检索验证中文政策召回，确认未使用 Chroma 默认英文 MiniLM。</div>
     <div class="foot">
-      <button class="btn ghost" onclick="go('s7')">← 修改</button>
-      <button class="btn" onclick="go('s0')">重新开始</button>
+      <button class="btn ghost" type="button" onclick="editBack()">← 返回修改最后一步</button>
+      <button class="btn ghost" type="button" onclick="go('s0')">回到开头</button>
     </div>
   </div>
 
 </div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
+const STORAGE_KEY = 'fde102_wizard_lab3';
+const THEME_KEY = 'fde102_theme';
+
+function updateThemeBtn(){
+  const btn = document.getElementById('themeBtn');
+  if(!btn) return;
+  btn.textContent = document.documentElement.dataset.theme === 'dark' ? '亮色' : '暗色';
+}
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+  updateThemeBtn();
+}
+
+let toastTimer = null;
+function showToast(msg){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('show'), 2000);
+}
+
+function safeCopy(text, onDone){
+  const fallback = ()=>{
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    if(onDone) onDone();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>{ if(onDone) onDone(); }, fallback);
+  } else {
+    fallback();
+  }
+}
+
+function copyText(id, btn){
+  const el = document.getElementById(id);
+  if(!el) return;
+  safeCopy(el.textContent, ()=>{
+    if(btn){
+      const old = btn.textContent;
+      btn.textContent = '已复制 ✓';
+      setTimeout(()=> btn.textContent = old, 1500);
+    }
+    showToast('已复制到剪贴板');
+  });
+}
+
 // ===== 7 步定义（场景 B：政务政策 RAG） =====
 const STEPS = [
   {
     q:"背景与角色：你是谁，在给谁做？",
-    help:"第一步，让 Agent 知道项目上下文。想想：实操一、二做了什么？现在施工的是哪个子场景？客户是谁？回答这几个问题，Agent 才知道自己在服务什么。写好后问问自己：'如果换个人读，他能看懂我在给谁做吗？'",
+    help:"让 coding agent 知道项目上下文。想想：实操一、二做了什么？现在构建的是哪个子场景？客户是谁？",
     render(ctr){ ctr.innerHTML = `
-      <label class="lbl">你的回答（思考后填写）</label>
-      <textarea id="v1" rows="4" placeholder="在这里写下你的项目背景……（我是谁 / 项目叫什么 / 上一轮做了什么 / 现在施工哪个场景 / 客户是谁）"></textarea>
-      <label class="lbl" style="margin-top:10px">🧭 提示：从实操一的《解决方案框架》里找"场景 B"部分，用自己的话转述。</label>`; },
-    ref:`我是 FDE 团队的 Delta 成员，为西岭市民服务平台施工场景 B（政务政策问答）。实操一、二已完成需求诊断和场景 A（诉求分类），场景 B 已选型为 RAG，现在由 Delta 施工。`,
-    get(){ return document.getElementById('v1').value; }
+      <label class="lbl" for="v1">你的回答（思考后填写）</label>
+      <textarea id="v1" rows="4" placeholder="在这里写下你的项目背景……（我是谁 / 项目叫什么 / 上一轮做了什么 / 客户是谁）"></textarea>
+      <label class="lbl" style="margin-top:8px">提示：从实操一《解决方案框架》里找“场景 B”部分，用自己的话转述。</label>`; },
+    ref:`我是 FDE 团队的 Delta 成员，为西岭市民服务平台构建场景 B（政务政策问答）。实操一、二已完成需求诊断和场景 A（诉求分类），场景 B 已选型为 RAG，现在由 Delta 构建。`,
+    fieldId:'v1'
   },
   {
     q:"要做什么：一句话说清这个子场景",
-    help:"这一步训练你把'客户需求'压缩成'一句话施工指令'的能力。别写'做一个问答系统'这种空话——要具体到'给谁解决什么问题、基于什么回答'。写的时候问自己：这句话让不了解项目的人读，能知道要交付什么吗？",
+    help:"把“客户需求”压缩成“一句话任务指令”：给谁解决什么问题、基于什么回答？",
     render(ctr){ ctr.innerHTML = `
-      <label class="lbl">你的回答（一句话，思考后填写）</label>
+      <label class="lbl" for="v2">你的回答（一句话，思考后填写）</label>
       <input type="text" id="v2" placeholder="用一句话说清：要交付什么系统，帮谁解决什么问题">`; },
     ref:`做一个政务政策知识问答系统：市民/坐席输入政策问题，系统从政策文档检索并生成带来源引用的精确回答，让坐席不再靠经验翻文件答政策。`,
-    get(){ return document.getElementById('v2').value; }
+    fieldId:'v2'
   },
   {
     q:"输入输出：系统收到什么，吐出什么？",
-    help:"这一步训练你'定义接口'的能力。输入是一个政策问题；输出是什么？——不只是回答，还要带**来源引用**（哪份文件、哪一条），这是 RAG 和分类器的本质区别。写的时候问自己：来源引用写清楚了吗？",
+    help:"输入是一个政策问题；输出不只是回答，还必须带来源引用（哪份文件、哪一条），这是 RAG 和分类器的本质区别。",
     render(ctr){ ctr.innerHTML = `
-      <label class="lbl">输入输出描述（思考后填写）</label>
+      <label class="lbl" for="v3">输入输出描述（思考后填写）</label>
       <textarea id="v3" rows="4" placeholder="输入是……（政策问题）；输出是……（回答 + 来源引用：哪份文件、哪一条）"></textarea>
-      <label class="lbl" style="margin-top:10px">🧭 提示：来源引用是政务 AI 的命门——"答案可追溯"，坐席才不会背锅。输出描述里必须体现。</label>`; },
-    ref:`输入：一个政策问题（如"外地户口灵活就业能在西岭交社保吗"）。\n输出：回答 + 来源引用（哪份政策文件、哪一条）。`,
-    get(){ return document.getElementById('v3').value; }
+      <label class="lbl" style="margin-top:8px">提示：来源引用是政务 AI 的命门——答案可追溯，坐席才敢用。</label>`; },
+    ref:`输入：一个政策问题（如“外地户口灵活就业能在西岭交社保吗”）。\n输出：回答 + 来源引用（哪份政策文件、哪一条）。`,
+    fieldId:'v3'
   },
   {
     q:"技术选型：用什么技术，为什么？",
-    help:"这一步是最考功力的——**不是选 RAG 就完了，要说清为什么不用微调、不用纯关键词搜索**。想三个问题：① 政策文件会更新吗？（会→不能微调，微调要重训）② 答案需要溯源吗？（需要→RAG 天生带引用）③ 纯关键词能匹配上自然语言问题吗？（不能→有语义鸿沟）。想清楚再写。",
+    help:"不仅要选 RAG，还要说清为什么不用微调、不用纯关键词搜索，并提醒避开 Chroma 默认英文 Embedding。",
     render(ctr){ ctr.innerHTML = `
-      <label class="lbl">技术选型（含理由，思考后填写）</label>
-      <textarea id="v4" rows="4" placeholder="基于上面的判断写下：选什么技术？为什么用它、不用微调、不用关键词搜索？"></textarea>`; },
-    ref:`RAG。政策常更新，微调要反复重训且无法溯源；纯关键词搜索有语义鸿沟（"外地户口能交社保吗"匹配不上"灵活就业参保条件"）；RAG 只需重建索引、答案天生带来源引用，是最适合的路线。`,
-    get(){ return document.getElementById('v4').value; }
+      <label class="lbl" for="v4">技术选型（含理由，思考后填写）</label>
+      <textarea id="v4" rows="4" placeholder="写下：选什么技术？为什么用 RAG、不用微调和纯关键词搜索？Embedding 如何选型？"></textarea>`; },
+    ref:`RAG（Chroma + 中文 Embedding bge-m3 API + DeepSeek）。政策常更新，微调需反复重训且无法溯源；纯关键词搜索存在语义鸿沟；RAG 只需重建索引且答案带来源引用。禁止使用 Chroma 默认英文 MiniLM embedding。`,
+    fieldId:'v4'
   },
   {
     q:"数据现状：政策文档什么情况？",
-    help:"这一步训练你对'数据约束'的判断力——RAG 的数据是**政策文档**，不是训练样本。想三个问题：① 政策库有几份文档、什么格式？② 有混合格式（md/docx/pdf）吗？③ 政策会更新，这意味着索引要怎么办？想清楚再写，漏了 Agent 可能只读 md 跳过其他格式。",
+    help:"RAG 的数据是政策文档而非训练样本。说清：① 几份文档、什么格式？② 是否有 md/docx/pdf 混合格式？③ 政策更新后索引如何重建？",
     render(ctr){ ctr.innerHTML = `
-      <label class="lbl">数据情况描述（思考后填写）</label>
-      <textarea id="v5" rows="4" placeholder="政策库有多少份文档？什么格式？在哪个目录？对施工意味着什么？"></textarea>
-      <label class="lbl" style="margin-top:10px">🧭 提示：政策库在 Lab3-policy-docs/ 目录，5 份文档混合格式（3 md + docx + pdf），docx/pdf 要先解析成文本。</label>`; },
+      <label class="lbl" for="v5">数据情况描述（思考后填写）</label>
+      <textarea id="v5" rows="4" placeholder="政策库有多少份文档？什么格式？在哪个目录？对构建意味着什么？"></textarea>
+      <label class="lbl" style="margin-top:8px">提示：政策库在 Lab3-policy-docs/，5 份混合格式（3 md + docx + pdf），docx/pdf 需先解析。</label>`; },
     ref:`政策库在 Lab3-policy-docs/ 目录，5 份文档混合格式（社保/医保/保障房 3 份 md + 户籍 docx + 就业创业 pdf）。docx/pdf 需先解析成可检索文本。政策会更新，需要索引重建机制。`,
-    get(){ return document.getElementById('v5').value; }
+    fieldId:'v5'
   },
   {
     q:"验收口径：做出来怎么算成功？",
-    help:"这一步训练你'把验收标准说死'的能力。RAG 的验收比分类器复杂——不是只看答案对不对，还要看**来源引用对不对**。想想：答案怎么算对？引用怎么算对？引用错了但答案对，算过吗？想清楚再写，别让 Agent 自己发明一套验收。",
+    help:"RAG 验收不仅看答案对不对，还要看来源引用对不对。想清楚：“答案对但来源错”算通过吗？",
     render(ctr){ ctr.innerHTML = `
-      <label class="lbl">验收口径描述（思考后填写）</label>
+      <label class="lbl" for="v6">验收口径描述（思考后填写）</label>
       <textarea id="v6" rows="4" placeholder="答案准确率怎么算？来源可追溯怎么算？引用错了但答案对算过吗？"></textarea>
-      <label class="lbl" style="margin-top:10px">🧭 提示：双指标——答案准确率 ≥80% + 来源可追溯率 ≥90%；"答案对但来源错"算未达标（政务场景，引错文件比不答更糟）。</label>`; },
+      <label class="lbl" style="margin-top:8px">提示：双指标——答案准确率 ≥80% + 来源可追溯率 ≥90%；“答案对但来源错”算未达标。</label>`; },
     ref:`双指标验收：答案准确率 ≥80%（LLM 语义评判）+ 来源可追溯率 ≥90%（严格比对文件名+条款号，条款归一化）；来源错误（引用错文件/条款）算未达标，即使答案正确。`,
-    get(){ return document.getElementById('v6').value; }
+    fieldId:'v6'
   },
   {
     q:"约束与边界：有什么红线？",
-    help:"最后一步，训练你'给 Agent 划边界'的能力。想想：RAG 有哪些绝对不能做的？检索不到时怎么办？答案能不能编造？从实操一的方案框架'风险与应对'里找线索。写的时候问自己：如果不写这些，Agent 可能自由发挥出什么？",
+    help:"政务 RAG 有哪些底线不能碰？检索不到怎么办？能不能编造？API Key 怎么管理？建库后要做什么自检？",
     render(ctr){ ctr.innerHTML = `
-      <label class="lbl">约束与边界（思考后填写）</label>
-      <textarea id="v7" rows="4" placeholder="有哪些红线？比如：检索不到怎么答、能不能编造、API key 怎么处理"></textarea>
-      <label class="lbl" style="margin-top:10px">🧭 提示：政务底线——检索不到必须明说"政策库中未找到，建议咨询人工"，绝不能编造政策。</label>`; },
-    ref:`1. 答案必须带来源引用，不能凭模型记忆瞎答。\n2. 检索不到时明确说"政策库中未找到，建议咨询人工"，绝不编造。\n3. API key 走环境变量，不硬编码。`,
-    get(){ return document.getElementById('v7').value; }
+      <label class="lbl" for="v7">约束与边界（思考后填写）</label>
+      <textarea id="v7" rows="4" placeholder="有哪些红线？如：检索不到怎么答、能不能编造、密钥管理、Embedding 验证"></textarea>
+      <label class="lbl" style="margin-top:8px">提示：检索不到必须明说“政策库中未找到，建议咨询人工”，绝不编造。</label>`; },
+    ref:`1. 答案必须带来源引用，不能凭模型记忆编造。\n2. 检索不到时明确说“政策库中未找到，建议咨询人工”。\n3. API key 走环境变量（.env），不硬编码。\n4. 禁用 Chroma 默认英文 MiniLM，必须配置中文 Embedding（如 bge-m3）并在建库后抽样检查检索结果。`,
+    fieldId:'v7'
   }
 ];
 
-// ===== 政策库与 Q&A 验证集 =====
 const POLICY_DOCS = `政策库在 Lab3-policy-docs/ 目录下，共 5 份文档，混合格式：
 社保参保政策.md（Markdown）、医保报销政策.md（Markdown）、
 保障性住房政策.md（Markdown）、户籍迁移政策.docx（Word）、
 就业创业补贴政策.pdf（PDF）。
-施工前请读取全部 5 份，对 .docx 和 .pdf 先做格式解析（转成可检索文本），
-内容不得自行改动或编造。施工时用它作为知识库来源。`;
+构建前请读取全部 5 份，对 .docx 和 .pdf 先做格式解析（转成可检索文本），内容不得自行改动或编造。`;
 
 const QA_PAIRS = `question,expected_answer,expected_source
 外地户口在西岭稳定就业能交社保吗,可以，用人单位应当依法为其办理参保,社保参保政策.md 第十五条
@@ -468,156 +608,264 @@ const QA_PAIRS = `question,expected_answer,expected_source
 户口迁入西岭需要什么条件,有合法稳定住所或连续缴纳社保满3年或人才引进,户籍迁移政策.md 第五条
 失业金能领多久,最长24个月,就业创业补贴政策.md 第七条`;
 
-let idx=0;
-const values = {};
+const DRIVER_RULES = `请严格按 gstack 标准开发流程执行本次开发，遵守以下纪律：
+1. 依次走完 8 个环节：office-hours → spec → autoplan → build → review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节按对应 gstack skill 的要求完整执行，不得简化或跳步。
+2. 每个环节都要产出对应的文件（office-hours 记录 / SPEC.md / 决策记录 / 代码 / review.md / qa-report.md / 版本与 CHANGELOG / retro.md），文件落盘到当前目录。
+3. 禁止全自动执行：每完成一个环节，必须停下来向我汇报该环节产出，得到我的明确许可后才能进入下一个环节。
+4. 每个关键决策（分块策略、检索数量、检索不到兜底、中文 Embedding 选型等）都必须列出选项和利弊，由我判断拍板后再继续，不得自行决定。
+5. 现在从 office-hours 开始。`;
 
-function go(id){
+let stage = 's0';
+let idx = 0;
+let values = {};
+let activeTab = 'driver';
+
+function setSaveStatus(text){
+  const el = document.getElementById('saveStatus');
+  if(el) el.textContent = text;
+}
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: 1, wizard: 'lab3', stage, idx, values, activeTab, updatedAt: new Date().toISOString()
+    }));
+    const now = new Date();
+    setSaveStatus(`已自动保存 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(data && typeof data === 'object'){
+      if(data.values && typeof data.values === 'object') values = data.values;
+      if(typeof data.idx === 'number' && data.idx >= 0 && data.idx < STEPS.length) idx = data.idx;
+      if(typeof data.activeTab === 'string') activeTab = data.activeTab;
+      if(typeof data.stage === 'string' && document.getElementById(data.stage)) stage = data.stage;
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+function exportDraft(){
+  saveCurrentField();
+  const payload = { version: 1, wizard: 'lab3', exportedAt: new Date().toISOString(), stage, idx, values };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fde102-lab3-draft.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('已导出草稿 JSON');
+}
+function importDraft(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(!data || typeof data.values !== 'object') throw new Error('invalid');
+      values = data.values;
+      idx = (typeof data.idx === 'number' && data.idx >= 0 && data.idx < STEPS.length) ? data.idx : 0;
+      const targetStage = (typeof data.stage === 'string' && document.getElementById(data.stage)) ? data.stage : 's1';
+      saveState();
+      go(targetStage, true);
+      showToast('已导入草稿并恢复进度');
+    }catch(e){
+      alert('草稿文件格式无效，请选择从本向导导出的 JSON 文件。');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+}
+function clearDraft(){
+  if(!confirm('确定要清空实操三向导的全部已填草稿吗？此操作不可撤销。')) return;
+  values = {};
+  idx = 0;
+  stage = 's0';
+  activeTab = 'driver';
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  setSaveStatus('');
+  go('s0', true);
+  showToast('草稿已清空');
+}
+
+function getCurrentField(){
+  const st = STEPS[idx];
+  return st ? document.getElementById(st.fieldId) : null;
+}
+function saveCurrentField(){
+  if(stage !== 's1') return;
+  const el = getCurrentField();
+  if(el) values[idx] = el.value;
+}
+
+function go(id, keepIdx){
+  if(!document.getElementById(id)) return;
+  saveCurrentField();
+  stage = id;
   document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
   window.scrollTo({top:0,behavior:'smooth'});
-  if(id==='s1'){ idx=0; renderStep(); }
-  if(id==='s8'){ renderGen(); }
+  if(id === 's1'){
+    if(!keepIdx) idx = 0;
+    renderStep();
+  }
+  if(id === 's8'){
+    renderGen();
+  }
+  saveState();
+}
+
+function editBack(){
+  idx = STEPS.length - 1;
+  go('s1', true);
 }
 
 function renderStep(){
   const st = STEPS[idx];
-  document.getElementById('qmeta').textContent = `步骤 ${idx+1} / 7`;
+  document.getElementById('qmeta').textContent = `步骤 ${idx+1} / ${STEPS.length}`;
   document.getElementById('qtext').textContent = st.q;
   document.getElementById('qhelp').textContent = st.help;
-  document.getElementById('bar').style.width = `${idx/7*100}%`;
+  document.getElementById('bar').style.width = `${(idx+1)/STEPS.length*100}%`;
   const backBtn = document.getElementById('backBtn');
-  backBtn.textContent = idx===0 ? '← 回准备页' : '← 上一步';
+  backBtn.textContent = idx === 0 ? '← 回准备页' : '← 上一步';
   backBtn.style.visibility = 'visible';
-  document.getElementById('nextBtn').textContent = idx===6 ? '生成启动提示词 →' : '下一步 →';
+  document.getElementById('nextBtn').textContent = idx === STEPS.length - 1 ? '生成启动提示词 →' : '下一步 →';
   st.render(document.getElementById('input'));
 
-  // 每步可选"看参考答案"
+  const el = document.getElementById(st.fieldId);
+  if(el){
+    el.value = values[idx] !== undefined ? values[idx] : '';
+    el.addEventListener('input', ()=>{
+      values[idx] = el.value;
+      saveState();
+    });
+  }
+
   const refBlock = document.getElementById('refBlock');
   const refContent = document.getElementById('refContent');
+  const refBtn = document.getElementById('refBtn');
   if(st.ref){
     refBlock.style.display = '';
     refContent.textContent = st.ref;
-    refContent.classList.remove('show');  // 切换步骤时重置为收起，避免残留展开
+    refContent.classList.remove('show');
+    refBtn.textContent = '查看参考方向';
   } else {
     refBlock.style.display = 'none';
   }
 }
 
 function toggleRef(){
-  document.getElementById('refContent').classList.toggle('show');
+  const box = document.getElementById('refContent');
+  const btn = document.getElementById('refBtn');
+  const open = box.classList.toggle('show');
+  btn.textContent = open ? '收起参考方向' : '查看参考方向';
 }
 
 function next(){
-  // 保存当前值
-  const st = STEPS[idx];
-  values[idx] = st.get();
-  if(idx < 6){ idx++; renderStep(); }
-  else{ go('s8'); }
+  saveCurrentField();
+  if(idx < STEPS.length - 1){
+    idx++;
+    renderStep();
+    saveState();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    go('s8');
+  }
 }
 function back(){
-  if(idx>0){ idx--; renderStep(); }
-  else{ go('s0e'); }  // 第一步的上一步 → 回政策文档准备页
+  saveCurrentField();
+  if(idx > 0){
+    idx--;
+    renderStep();
+    saveState();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    go('s0e', true);
+  }
 }
 
-function buildPrompt(){
-  const v = {};
-  STEPS.forEach((st,i)=> v[i] = values[i] !== undefined ? values[i] : st.get());
-  return `请以 FDE 团队的 Delta 角色，为西岭市民服务平台启动场景 B 的施工。
+function assembleBody(v){
+  return `请以 FDE 团队的 Delta 角色，为西岭市民服务平台启动场景 B 的构建（build）。
 
-【背景】${v[0]}
+【背景】${v[0] || '（待补充）'}
 
-【要做什么】${v[1]}
+【要做什么】${v[1] || '（待补充）'}
 
-【输入输出】${v[2]}
+【输入输出】${v[2] || '（待补充）'}
 
-【技术选型】${v[3]}
-技术栈：Python + DeepSeek（生成）+ bge-m3（embedding，API）+ Chroma（向量库）+ Streamlit 对话界面。
+【技术选型】${v[3] || '（待补充）'}
+技术栈：Python 3.11+ + DeepSeek（生成）+ bge-m3（中文 Embedding，API）+ Chroma（向量库）+ Streamlit 对话界面。
+重要提醒：Chroma 默认的英文 MiniLM embedding 在中文政策检索上召回极差，必须显式配置中文 Embedding（如 bge-m3），并在建库完成后抽样检索验证 top-k 命中条款。
 
-【数据现状】${v[4]}
+【数据现状】${v[4] || '（待补充）'}
 
 【政策文档】${POLICY_DOCS}
 
-【Q&A 验证集】请写入 tests/qa_pairs.csv（含表头 question,expected_answer,expected_source），施工时用它作为验收测试集，数据不得自行改动或重新生成：
+【Q&A 验证集】请写入 tests/qa_pairs.csv（含表头 question,expected_answer,expected_source），作为验收测试集，数据不得自行改动或重新生成：
 ${QA_PAIRS}
 
-【验收口径】${v[5]}
+【验收口径】${v[5] || '（待补充）'}
 
-【约束】${v[6]}
+【约束】${v[6] || '（待补充）'}
 
 【环境与网络】如需安装/克隆依赖，按以下配置执行：
 1. pip 使用清华镜像源：先执行 pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
-2. GitHub 访问走代理 https://ghfast.top（克隆仓库时 URL 前缀加 https://ghfast.top/）
-
-请严格按 gstack 标准开发流程执行本次开发，遵守以下纪律：
-1. 依次走完 8 个环节：office-hours → spec → autoplan → build → review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节的每个步骤都按对应 gstack skill 的要求完整执行；
-2. 禁止全自动执行：每完成一个环节，必须停下来向我汇报该环节产出，得到我的明确许可后才能进入下一个环节；
-3. 每个关键决策（分块大小、检索数量、检索不到兜底等）都必须列出选项和利弊，由我判断拍板后再继续，不得自行决定；
-4. 每环节产出文件落到当前目录，全部完成后给我完整交付说明。`;
+2. GitHub 访问走代理 https://ghfast.top（克隆仓库时 URL 前缀加 https://ghfast.top/）`;
 }
 
-function buildRefPrompt(){
-  const v = STEPS.map(st=>st.ref);
-  return `请以 FDE 团队的 Delta 角色，为西岭市民服务平台启动场景 B 的施工。
-
-【背景】${v[0]}
-
-【要做什么】${v[1]}
-
-【输入输出】${v[2]}
-
-【技术选型】${v[3]}
-技术栈：Python + DeepSeek（生成）+ bge-m3（embedding，API）+ Chroma（向量库）+ Streamlit 对话界面。
-
-【数据现状】${v[4]}
-
-【政策文档】${POLICY_DOCS}
-
-【Q&A 验证集】请写入 tests/qa_pairs.csv（含表头 question,expected_answer,expected_source），施工时用它作为验收测试集，数据不得自行改动或重新生成：
-${QA_PAIRS}
-
-【验收口径】${v[5]}
-
-【约束】${v[6]}
-
-【环境与网络】如需安装/克隆依赖，按以下配置执行：
-1. pip 使用清华镜像源：先执行 pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
-2. GitHub 访问走代理 https://ghfast.top（克隆仓库时 URL 前缀加 https://ghfast.top/）
-
-请严格按 gstack 标准开发流程执行本次开发，遵守以下纪律：
-1. 依次走完 8 个环节：office-hours → spec → autoplan → build → review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节的每个步骤都按对应 gstack skill 的要求完整执行；
-2. 禁止全自动执行：每完成一个环节，必须停下来向我汇报该环节产出，得到我的明确许可后才能进入下一个环节；
-3. 每个关键决策（分块大小、检索数量、检索不到兜底等）都必须列出选项和利弊，由我判断拍板后再继续，不得自行决定；
-4. 每环节产出文件落到当前目录，全部完成后给我完整交付说明。`;
+function getUserArr(){
+  return STEPS.map((_, i)=> values[i] !== undefined ? values[i] : '');
+}
+function getRefArr(){
+  return STEPS.map(st => st.ref);
+}
+function wrapDriver(body){
+  return `/office-hours\n\n${body}\n\n${DRIVER_RULES}`;
 }
 
 function renderGen(){
-  document.getElementById('genOut').textContent = buildPrompt();
+  document.querySelectorAll('.gen-tab').forEach(t=>{
+    t.classList.toggle('on', t.dataset.t === activeTab);
+  });
+  const out = document.getElementById('genOut');
+  if(activeTab === 'body') out.textContent = assembleBody(getUserArr());
+  else if(activeTab === 'refBody') out.textContent = assembleBody(getRefArr());
+  else if(activeTab === 'refDriver') out.textContent = wrapDriver(assembleBody(getRefArr()));
+  else out.textContent = wrapDriver(assembleBody(getUserArr()));
 }
 
 function switchTab(el){
-  document.querySelectorAll('.gen-tab').forEach(t=>t.classList.remove('on'));
-  el.classList.add('on');
-  const t = el.dataset.t;
-  document.getElementById('genOut').textContent = t==='ref' ? buildRefPrompt() : buildPrompt();
+  activeTab = el.dataset.t;
+  renderGen();
+  saveState();
 }
 
-function copyGen(){
-  const out = document.getElementById('genOut').textContent;
-  navigator.clipboard.writeText(out).then(()=>{
-    const c = document.getElementById('copied');
-    c.style.display='inline';
-    setTimeout(()=> c.style.display='none', 2000);
-  });
+function flashCopied(msg){
+  const c = document.getElementById('copied');
+  c.textContent = msg || '已复制 ✓';
+  c.style.display = 'inline';
+  setTimeout(()=> c.style.display = 'none', 2000);
+  showToast(msg || '已复制到剪贴板');
 }
 
-function copyText(id){
-  const out = document.getElementById(id).textContent;
-  navigator.clipboard.writeText(out).then(()=>{
-    const btn = event.target;
-    const old = btn.textContent;
-    btn.textContent = '已复制 ✓';
-    setTimeout(()=> btn.textContent = old, 1500);
-  });
+function copyDriver(){
+  const arr = (activeTab === 'refDriver' || activeTab === 'refBody') ? getRefArr() : getUserArr();
+  safeCopy(wrapDriver(assembleBody(arr)), ()=> flashCopied('已复制完整 /office-hours 驱动提示词 ✓'));
+}
+function copyBody(){
+  const arr = (activeTab === 'refDriver' || activeTab === 'refBody') ? getRefArr() : getUserArr();
+  safeCopy(assembleBody(arr), ()=> flashCopied('已复制纯提示词正文 ✓'));
+}
+
+updateThemeBtn();
+const restored = loadState();
+if(restored){
+  setSaveStatus('已恢复本地草稿');
+  go(stage, true);
 }
 </script>
 </body>
