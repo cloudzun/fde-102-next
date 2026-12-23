@@ -1,0 +1,41 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+build/
+
+# 环境 / 密钥
+.env
+.env.*
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log
+
+# ---- 内部资料：不随公开仓库分发（本地保留，仅从 Git 排除）----
+# ppt/ 课件源码、misc/ 过程文档（评审/修订/交接）、references/ 参考资料库、experiments/ 实验杂项
+ppt/
+ppt-scripts/
+misc/
+references/
+experiments/
+
+# 根目录内部 Office 文档（PPT 范例/模板、选题排期表等）与 Office 临时文件
+*.pptx
+*.xlsx
+~$*
+
+# MkDocs 构建产物
+docs/
+site/
+
+# Chroma 向量库残留（编辑器/实验临时产物）
+None/
+.pkl

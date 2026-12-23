@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实操二 · 启动提示词向导</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --navy2:#25507f; --gold:#D4A843; --gold2:#e8c368;
+    --echo:#2E6BA8; --delta:#E0603A;
+    --bg:#0e1b2a; --card:#ffffff; --ink:#1f2d3d; --muted:#6b7c8f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    background:linear-gradient(160deg,#0e1b2a 0%,#1B3A5C 60%,#25507f 100%);
+    color:var(--ink);min-height:100vh;padding:24px;
+    display:flex;align-items:flex-start;justify-content:center;
+  }
+  .wrap{width:100%;max-width:880px}
+  .card{background:var(--card);border-radius:18px;padding:34px 38px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+  .stage{display:none} .stage.on{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--gold)}
+  .brand span{color:var(--gold);font-weight:700;letter-spacing:2px;font-size:13px}
+  h1{color:var(--navy);font-size:24px;margin:8px 0 6px;line-height:1.35}
+  .sub{color:var(--muted);font-size:14.5px;line-height:1.7;margin-bottom:22px}
+
+  .prog{height:7px;background:#e6edf3;border-radius:6px;margin-bottom:22px;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--echo),var(--delta));width:0;transition:width .4s}
+  .qmeta{color:var(--gold);font-weight:700;font-size:13px;letter-spacing:1px;margin-bottom:6px}
+  .qtext{color:var(--navy);font-size:18px;line-height:1.55;margin-bottom:10px;font-weight:700}
+  .qhelp{color:var(--muted);font-size:13.5px;line-height:1.65;margin-bottom:18px;background:#f4f8fb;border-left:4px solid var(--echo);padding:10px 14px;border-radius:0 8px 8px 0}
+
+  label.lbl{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
+  input[type=text],textarea{width:100%;border:1.5px solid #d5dfe8;border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit;transition:border-color .2s}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  textarea{resize:vertical;line-height:1.6}
+
+  .ref-toggle{margin-top:14px;border-top:1px dashed #e1e9f0;padding-top:12px}
+  .ref-toggle button{background:none;border:none;color:var(--echo);font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:5px}
+  .ref-toggle button:hover{color:var(--navy)}
+  .ref-box{display:none;margin-top:8px;background:#fff8e8;border:1px solid #f0dca8;border-radius:9px;padding:12px 14px;font-size:13px;line-height:1.7;color:#5a4a20;white-space:pre-wrap}
+  .ref-box.show{display:block}
+  .ref-box b{color:var(--navy)}
+
+  /* ===== gstack 引导页 ===== */
+  .gstack-flow{background:#f4f8fb;border:1px solid #d3e3f0;border-radius:12px;padding:18px;margin-bottom:16px}
+  .gs-nodes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+  .gs{background:var(--navy);color:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.3}
+  .gs i{display:block;font-style:normal;font-size:11px;opacity:.85;font-weight:500;margin-top:2px}
+  .gs.arrow{background:transparent;color:var(--gold);padding:0;font-size:16px;font-weight:900}
+  .gstack-tip{background:#fff8e8;border:1px solid #f0dca8;border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.7;color:#5a4a20}
+  .gstack-tip b{color:var(--navy)}
+  .gstack-tip code{background:#f5eccd;padding:2px 5px;border-radius:4px;color:var(--navy)}
+  .install-box{background:#f4f8fb;border:1px solid #d3e3f0;border-radius:12px;padding:18px;margin-bottom:16px}
+  .install-box>b{color:var(--navy);font-size:14px;margin-bottom:8px;display:block}
+  .gen-box.small{max-height:none;font-size:12px}
+
+
+  .btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2c05;border:none;padding:13px 26px;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;transition:filter .2s;letter-spacing:1px}
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}
+  .btn.small{padding:8px 16px;font-size:13px;border-radius:9px}
+  .center{text-align:center}
+  .foot{margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  .gen-card{margin-top:6px}
+  .gen-tabs{display:flex;gap:8px;margin-bottom:10px}
+  .gen-tab{padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;background:#eef2f6;color:var(--muted)}
+  .gen-tab.on{background:var(--navy);color:#fff}
+  .gen-box{background:#0f1e2e;border-radius:12px;padding:16px;font-family:"Cascadia Mono","Consolas",monospace;font-size:12.5px;line-height:1.7;color:#d7e4f0;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow-y:auto}
+  .gen-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .copied{color:#1e8449;font-weight:700;font-size:13px;display:none}
+  .tip{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px;text-align:center;font-style:italic}
+  @media(max-width:640px){.card{padding:26px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+
+  <!-- STAGE 0: 欢迎 -->
+  <div class="stage on" id="s0">
+    <div class="brand"><span class="dot"></span><span>实操二 · Delta 施工 · 场景 A</span></div>
+    <h1>启动提示词向导</h1>
+    <p class="sub">
+      你的任务：把实操一的《解决方案框架》翻译成一段能给 Agent 开跑的启动提示词。<br>
+      跟着向导一步步填——每步都有提示和示例，最后点"生成"，自动拼装成完整提示词。<br>
+      <span style="color:var(--muted);font-size:13px">📌 能力定位：本实验只解决"这是什么"——分类是综合版可选的辅助能力（Lab4B 中按需调用），本实验重点是把它做小、做清楚、做可验证。</span>
+    </p>
+    <div class="center" style="margin-top:10px">
+      <button class="btn" onclick="go('s0a')">开始 → 先了解 gstack</button>
+    </div>
+  </div>
+
+  <!-- STAGE 0A: gstack 是什么 -->
+  <div class="stage" id="s0a">
+    <div class="brand"><span class="dot"></span><span>gstack · 是什么</span></div>
+    <h1>先认识 gstack</h1>
+    <p class="sub">gstack 是 Garry Tan（YC CEO）开源的工作流框架，安装在 opencode 里，用 <code>/命令</code> 调用。它把一次 AI 开发迭代组织成<b>八个环节的流水线</b>，上一环的产出是下一环的输入，一环都不能跳：</p>
+    <div class="gstack-flow">
+      <div class="gs-nodes">
+        <span class="gs">office-hours<br><i>要不要做</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">spec<br><i>死磕边界</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">autoplan<br><i>决策拍板</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">施工<br><i>做出来</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">review<br><i>找隐患</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">qa<br><i>测体验</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">ship<br><i>收尾</i></span>
+        <span class="gs arrow">→</span>
+        <span class="gs">retro<br><i>复盘</i></span>
+      </div>
+    </div>
+    <div class="gstack-tip">
+      <b>本实操的关键升级：</b>你不一步步教 Agent 写代码，而是把<b>启动提示词</b>交给它，让它按这八环节自动跑，你在每个 checkpoint 把关。这八环节就靠下面生成的"驱动指令"约束它。
+    </div>
+    <div class="foot">
+      <button class="btn ghost" onclick="go('s0')">← 返回</button>
+      <button class="btn" onclick="go('s0b')">下一步：安装 gstack →</button>
+    </div>
+  </div>
+
+  <!-- STAGE 0B: 安装 gstack -->
+  <div class="stage" id="s0b">
+    <div class="brand"><span class="dot"></span><span>gstack · 安装</span></div>
+    <h1>安装 gstack（两条路任选）</h1>
+    <p class="sub">动手前先确认 gstack 装好了。推荐让 Agent 帮你装：</p>
+    <div class="install-box">
+      <b>路线 A：让 Agent 自己装（推荐）</b>
+      <div class="gen-box" id="installA">请帮我安装 gstack（Garry Tan 开源的 AI 开发工作流框架）：
+1. 网络配置：pip 使用清华镜像源，先执行 pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+2. 网络配置：GitHub 访问走代理 https://ghfast.top（克隆仓库时 URL 前缀加 https://ghfast.top/）
+3. 克隆 https://github.com/garrytan/gstack.git 到用户主目录
+4. 运行它的 setup 脚本，host 选 opencode
+5. 装完后验证一下 /office-hours /spec /autoplan /review /qa /ship /retro 这些技能
+   都出现在 ~/.config/opencode/skills/ 下
+6. 告诉我安装结果</div>
+      <div class="gen-actions" style="margin-top:8px">
+        <button class="btn small" onclick="copyText('installA')">📋 复制安装指令</button>
+      </div>
+      <b style="display:block;margin-top:14px">路线 B：手动安装</b>
+      <div class="gen-box" id="installB">git clone https://ghfast.top/https://github.com/garrytan/gstack.git ~/gstack
+cd ~/gstack && ./setup --host opencode</div>
+      <div class="gen-actions" style="margin-top:8px">
+        <button class="btn small" onclick="copyText('installB')">📋 复制安装指令</button>
+      </div>
+    </div>
+    <div class="gstack-tip">装完后，<b>在 opencode 里输入 <code>/office-hours</code></b>，能加载出技能就算成功。</div>
+    <div class="foot">
+      <button class="btn ghost" onclick="go('s0a')">← 返回</button>
+      <button class="btn" onclick="go('s0c')">下一步：驱动指令版 →</button>
+    </div>
+  </div>
+
+  <!-- STAGE 0C: 驱动指令版 -->
+  <div class="stage" id="s0c">
+    <div class="brand"><span class="dot"></span><span>gstack · 驱动指令</span></div>
+    <h1>驱动指令版：怎么让 Agent 按流程跑</h1>
+    <p class="sub">光有启动提示词不够——Agent 默认只理解"你要什么"，不理解"你要它按什么纪律走"。需要一段<b>驱动指令</b>，把 gstack 的流程纪律"焊"进它的执行里。你写好启动提示词后，把两者合起来交给 Agent：</p>
+    <div class="gen-box" id="driverPreview">/office-hours
+
+我是一名 FDE 团队（Delta 角色），需要启动西岭市民服务平台场景 A 的施工。
+
+【在这里粘贴你的启动提示词，包括：背景 / 要做什么 / 技术选型 /
+数据现状 / 验收口径 / 约束】
+
+请以 gstack 标准开发流程执行本次开发，严格遵守以下要求：
+1. 依次走完 8 个环节：office-hours → spec → autoplan → build →
+   review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节的
+   每个步骤都严格按对应 gstack skill 的要求完整执行，不得简化或跳步。
+2. 每个环节都要产出对应的文件（office-hours 记录 / SPEC.md /
+   决策记录 / 代码 / review.md / qa-report.md / 版本与 CHANGELOG /
+   retro.md），文件落到当前目录。
+3. 禁止全自动执行：走完一个环节、进入下一个之前，必须先停下来向我
+   汇报该环节产出，得到我的明确许可后才能流转，未经许可不得继续。
+4. 在需要我拍板的决策点（如验收口径、准确率门槛、兜底策略），
+   明确列出选项和利弊，等我选择后再继续。
+5. 现在从 office-hours 开始。</div>
+    <div class="gstack-tip">
+      <b>重点看第 3、4 条：</b>"一环一停"和"拍板点列选项等你选"——这两条决定了你后面还有没有把关的机会。没有它们，Agent 可能一口气跑完，你失去所有中途纠偏的机会。
+    </div>
+    <div class="foot">
+      <button class="btn ghost" onclick="go('s0b')">← 返回</button>
+      <button class="btn" onclick="go('s1')">现在去写你的启动提示词 →</button>
+    </div>
+  </div>
+
+  <!-- STAGE 1-7: 步骤 -->
+  <div class="stage" id="s1">
+    <div class="prog"><i id="bar"></i></div>
+    <div class="qmeta" id="qmeta"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qhelp" id="qhelp"></div>
+    <div id="input"></div>
+    <div class="ref-toggle" id="refBlock">
+      <button onclick="toggleRef()">👁 看看这一步的参考答案</button>
+      <div class="ref-box" id="refContent"></div>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" id="backBtn" onclick="back()">← 上一步</button>
+      <button class="btn" id="nextBtn" onclick="next()">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- STAGE 8: 生成 -->
+  <div class="stage" id="s8">
+    <div class="brand"><span class="dot"></span><span>启动提示词已生成</span></div>
+    <h1 style="font-size:22px">✅ 你的启动提示词</h1>
+    <p class="sub">先切换到"参考提示词"对照检查一遍，确认没有遗漏关键信息，再复制。</p>
+    <div class="gen-card">
+      <div class="gen-tabs">
+        <span class="gen-tab on" data-t="prompt" onclick="switchTab(this)">我的提示词（含测试数据）</span>
+        <span class="gen-tab" data-t="ref" onclick="switchTab(this)">参考提示词</span>
+      </div>
+      <div class="gen-box" id="genOut"></div>
+      <div class="gen-actions">
+        <button class="btn" onclick="copyGen()">📋 复制提示词</button>
+        <span class="copied" id="copied">已复制 ✓</span>
+      </div>
+    </div>
+    <div class="tip">这就是你的启动提示词。复制后，回到前面的"驱动指令版"页，把这段粘进 `/office-hours` 一起交给 Agent，它就会按 gstack 八环节开跑。</div>
+    <div class="foot">
+      <button class="btn ghost" onclick="go('s7')">← 修改</button>
+      <button class="btn" onclick="go('s0')">重新开始</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ===== 7 步定义 =====
+const STEPS = [
+  {
+    q:"背景与角色：你是谁，在给谁做？",
+    help:"第一步，让 Agent 知道项目上下文。想想：我们上一轮做了什么？这个项目叫什么？客户是谁？回答这几个问题，Agent 才知道自己在服务什么。写好后别急着下一步——问问自己：'如果换个人读，他能看懂我在给谁做吗？'",
+    render(ctr){ ctr.innerHTML = `
+      <label class="lbl">你的回答（思考后填写）</label>
+      <textarea id="v1" rows="4" placeholder="在这里写下你的项目背景……（我是谁 / 项目叫什么 / 上一轮做了什么 / 客户是谁）"></textarea>
+      <label class="lbl" style="margin-top:10px">🧭 提示：从实操一的《解决方案框架》里找"项目背景"和"场景 A"那段，用自己的话转述。</label>`; },
+    ref:`我是 FDE 团队的 Delta 成员，为西岭市民服务平台施工场景 A（诉求智能分类）。我们上一轮作为 Echo 完成了需求诊断，方案框架里场景 A 已选型为"文本分类"，被定为快赢场景。`,
+    get(){ return document.getElementById('v1').value; }
+  },
+  {
+    q:"要做什么：一句话说清这个子场景",
+    help:"这一步训练你把'客户需求'压缩成'一句话施工指令'的能力。别写'做一个分类系统'这种空话——要具体到'给谁解决什么问题'。写的时候问自己：这句话让一个不了解项目的人读，他能知道要交付什么吗？",
+    render(ctr){ ctr.innerHTML = `
+      <label class="lbl">你的回答（一句话，思考后填写）</label>
+      <input type="text" id="v2" placeholder="用一句话说清：要交付什么系统，帮谁解决什么问题">`; },
+    ref:`做一个市民诉求五分类系统，把坐席每天要人工判断的诉求归属自动化。`,
+    get(){ return document.getElementById('v2').value; }
+  },
+  {
+    q:"输入输出：系统收到什么，吐出什么？",
+    help:"这一步训练你'定义接口'的能力。输入是什么（一句话诉求？），输出是什么（哪个类别？）。类别一定要列全——Agent 靠它才知道分类目标。写的时候问自己：五个类别我写全了吗？",
+    render(ctr){ ctr.innerHTML = `
+      <label class="lbl">输入输出描述（思考后填写）</label>
+      <textarea id="v3" rows="4" placeholder="输入是……（一句话诉求）；输出是……（类别标签，把你确定的类别都列上）"></textarea>
+      <label class="lbl" style="margin-top:10px">🧭 提示：五个类别（住建/人社/市监/城管/其他）是实操一 Echo 和坐席确认好的，填的时候对照一下有没有漏。</label>`; },
+    ref:`输入：一句市民诉求文本（如"我家门口路灯坏了两周了"）。\n输出：类别标签——住建 / 人社 / 市监 / 城管 / 其他。`,
+    get(){ return document.getElementById('v3').value; }
+  },
+  {
+    q:"技术选型：用什么技术，为什么？",
+    help:"这一步是本向导最考功力的一步——**不是选对了就行，是要说清为什么**。先别急着选，想三个问题：① 这个任务需要'查知识库/文档'吗？（需要→RAG）② 这个任务需要'自己做决策、调工具、多步流转'吗？（需要→Agent）③ 如果都不需要，那是什么？写的时候问自己：我能不能说清'为什么不用其他两种'？",
+    render(ctr){ ctr.innerHTML = `
+      <label class="lbl">技术选型（含理由，思考后填写）</label>
+      <textarea id="v4" rows="4" placeholder="基于上面的判断写下：选什么技术？为什么用它、不用其他两种？（提示：想清楚这个任务需不需要查文档、需不需要多步决策，答案就出来了）"></textarea>`; },
+    ref:`文本分类。本任务只需把一句诉求映射到一个类别，一次 API 调用即可完成，不需要查文档（排除 RAG）、不需要多步决策（排除 Agent），是最简方案。`,
+    get(){ return document.getElementById('v4').value; }
+  },
+  {
+    q:"数据现状：有没有训练数据？",
+    help:"这一步训练你对'数据约束'的判断力——**数据现状决定了技术路线**。先别急着填，想两个问题：① 我们有历史标注数据吗？还是只有少量测试样本？② 如果没有大量标注数据，传统机器学习（需要上千条样本训练）还能用吗？想清楚再写。",
+    render(ctr){ ctr.innerHTML = `
+      <label class="lbl">数据情况描述（思考后填写）</label>
+      <textarea id="v5" rows="3" placeholder="我们有什么数据？多少条？标注了没有？这对技术路线意味着什么？（想清楚，这决定 Agent 走哪条路）"></textarea>
+      <label class="lbl" style="margin-top:10px">🧭 提示：这一步是 Agent 走死路的头号陷阱——不写清楚"没数据"，它可能去搭传统机器学习。</label>`; },
+    ref:`无历史标注数据，只有 25 条人工标注测试样本（见下方测试集）。因此必须走大模型零样本分类，不能用传统机器学习（TF-IDF+分类器需要上千条标注）。`,
+    get(){ return document.getElementById('v5').value; }
+  },
+  {
+    q:"验收口径：做出来怎么算成功？",
+    help:"这一步训练你'把验收标准说死'的能力。想想：准确率达标怎么算？模型拿不准的样本怎么办——算错，还是转人工？如果转人工不算错，会不会和'兜底'设计冲突？想清楚再写，别让 Agent 自己发明一套验收。",
+    render(ctr){ ctr.innerHTML = `
+      <label class="lbl">验收口径描述（思考后填写）</label>
+      <textarea id="v6" rows="3" placeholder="怎么算达标？模型拿不准的样本算错吗，还是转人工？把口径想清楚写下来（关键是"转人工算不算错"）"></textarea>
+      <label class="lbl" style="margin-top:10px">🧭 提示：关键是"转人工算不算错"——这个口径定死了，Agent 才不会做出自相矛盾的验收。</label>`; },
+    ref:`验收采用"自信区 + 转人工兜底"口径：模型能自信判断的样本，准确率 ≥85%；拿不准的样本转人工，转人工比例 ≤30%（转人工不算错）。`,
+    get(){ return document.getElementById('v6').value; }
+  },
+  {
+    q:"约束与边界：有什么红线？",
+    help:"最后一步，训练你'给 Agent 划边界'的能力。想想这个项目有什么绝对不能做的？有什么敏感的东西不能碰？从实操一的方案框架'风险与应对'里找线索。写的时候问自己：如果不写这些，Agent 可能自由发挥出什么？",
+    render(ctr){ ctr.innerHTML = `
+      <label class="lbl">约束与边界（思考后填写）</label>
+      <textarea id="v7" rows="3" placeholder="有哪些红线？比如：敏感信息怎么处理、范围做到哪、什么坚决不做（从方案框架的风险应对里找）"></textarea>`; },
+    ref:`1. API key 走环境变量（.env），不硬编码在代码里。\n2. 不做 40+ 委办局细分类，保持 5 大类。`,
+    get(){ return document.getElementById('v7').value; }
+  }
+];
+
+// ===== 测试数据 =====
+const TEST_DATA = `id,text,label
+1,我家门口的路灯坏了两个星期了，晚上一片漆黑，一直没人来修,住建
+2,小区楼道的墙皮一直渗水，物业说管不了，让我自己找开发商,住建
+3,开发商交房三年了，房产证还迟迟办不下来，找了好几次都没结果,住建
+4,新买的房子天花板有裂缝，开发商只答应刷漆，想咨询能不能要求退房,住建
+5,小区电梯频繁故障，物业说修不好，担心老人孩子坐电梯出事,住建
+6,我是外地户口，想问问能不能在西岭市自己交社保,人社
+7,公司连续三个月没给我交医保，现在离职了，想知道怎么自己续交,人社
+8,失业金领取需要准备哪些材料？我下个月就离职了,人社
+9,退休金怎么办理领取手续？我妈退休三个月了还没领到钱,人社
+10,想申请创业担保贷款，需要满足什么条件，能补贴多少利息,人社
+11,在超市买到过期食品，商家不承认是他们的问题,市监
+12,美容院办卡后跑路了，我的预付卡还能要回钱吗,市监
+13,网购的电器坏了，商家说是人为损坏拒绝保修,市监
+14,健身房突然关门，会员卡还有两年有效期，想退钱,市监
+15,菜市场有摊贩卖的猪肉好像没有检疫标志，该向哪里举报,市监
+16,楼下烧烤店占道经营，晚上油烟和噪音吵得睡不着,城管
+17,有人在小区绿地上私搭违建，已经举报过三次都没处理,城管
+18,小区门口有人乱停共享单车，堵住了消防通道,城管
+19,施工工地夜间施工扰民，城管管不管,城管
+20,路边摊贩把污水直接倒在人行道上，又脏又滑,城管
+21,想咨询一下市图书馆周末的开放时间是几点,其他
+22,政务大厅下午几点下班？办理身份证要预约吗,其他
+23,我家的狗丢了，想问问宠物走失该去哪里登记寻找,其他
+24,想了解一下市民卡丢了怎么补办，需要哪些证件,其他
+25,请问社区免费体检什么时间开始，需要带什么材料,其他`;
+
+let idx=0;
+const values = {};
+
+function go(id){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='s1'){ idx=0; renderStep(); }
+  if(id==='s8'){ renderGen(); }
+}
+
+function renderStep(){
+  const st = STEPS[idx];
+  document.getElementById('qmeta').textContent = `步骤 ${idx+1} / 7`;
+  document.getElementById('qtext').textContent = st.q;
+  document.getElementById('qhelp').textContent = st.help;
+  document.getElementById('bar').style.width = `${idx/7*100}%`;
+  document.getElementById('backBtn').style.visibility = idx===0 ? 'hidden' : 'visible';
+  document.getElementById('nextBtn').textContent = idx===6 ? '生成启动提示词 →' : '下一步 →';
+  st.render(document.getElementById('input'));
+
+  // 每步可选"看参考答案"
+  const refBlock = document.getElementById('refBlock');
+  const refContent = document.getElementById('refContent');
+  if(st.ref){
+    refBlock.style.display = '';
+    refContent.textContent = st.ref;
+    refContent.classList.remove('show');  // 切换步骤时重置为收起，避免残留展开
+  } else {
+    refBlock.style.display = 'none';
+  }
+}
+
+function toggleRef(){
+  document.getElementById('refContent').classList.toggle('show');
+}
+
+function next(){
+  // 保存当前值
+  const st = STEPS[idx];
+  values[idx] = st.get();
+  if(idx < 6){ idx++; renderStep(); }
+  else{ go('s8'); }
+}
+function back(){
+  if(idx>0){ idx--; renderStep(); }
+}
+
+function buildPrompt(){
+  const v = {};
+  STEPS.forEach((st,i)=> v[i] = values[i] !== undefined ? values[i] : st.get());
+  return `请以 FDE 团队的 Delta 角色，为西岭市民服务平台启动场景 A 的施工。
+
+【背景】${v[0]}
+
+【要做什么】${v[1]}
+
+【输入输出】${v[2]}
+
+【技术选型】${v[3]}
+技术栈：Python + DeepSeek API + Streamlit 验证面板。
+
+【数据现状】${v[4]}
+
+【测试集】请把以下测试数据写入 tests/test_cases.csv（含表头 id,text,label），施工时用它作为验收测试集，数据不得自行改动或重新生成：
+${TEST_DATA}
+
+【验收口径】${v[5]}
+
+【约束】${v[6]}
+
+【环境与网络】如需安装/克隆依赖，按以下配置执行：
+1. pip 使用清华镜像源：先执行 pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+2. GitHub 访问走代理 https://ghfast.top（克隆仓库时 URL 前缀加 https://ghfast.top/）
+
+请严格按 gstack 标准开发流程执行本次开发，遵守以下纪律：
+1. 依次走完 8 个环节：office-hours → spec → autoplan → build → review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节的每个步骤都按对应 gstack skill 的要求完整执行；
+2. 禁止全自动执行：每完成一个环节，必须停下来向我汇报该环节产出，得到我的明确许可后才能进入下一个环节；
+3. 每个关键决策（验收口径、准确率门槛、兜底策略等）都必须列出选项和利弊，由我判断拍板后再继续，不得自行决定；
+4. 每环节产出文件落到当前目录，全部完成后给我完整交付说明。`;
+}
+
+function buildRefPrompt(){
+  const v = STEPS.map(st=>st.ref);
+  return `请以 FDE 团队的 Delta 角色，为西岭市民服务平台启动场景 A 的施工。
+
+【背景】${v[0]}
+
+【要做什么】${v[1]}
+
+【输入输出】${v[2]}
+
+【技术选型】${v[3]}
+技术栈：Python + DeepSeek API + Streamlit 验证面板。
+
+【数据现状】${v[4]}
+
+【测试集】请把以下测试数据写入 tests/test_cases.csv（含表头 id,text,label），施工时用它作为验收测试集，数据不得自行改动或重新生成：
+${TEST_DATA}
+
+【验收口径】${v[5]}
+
+【约束】${v[6]}
+
+【环境与网络】如需安装/克隆依赖，按以下配置执行：
+1. pip 使用清华镜像源：先执行 pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+2. GitHub 访问走代理 https://ghfast.top（克隆仓库时 URL 前缀加 https://ghfast.top/）
+
+请严格按 gstack 标准开发流程执行本次开发，遵守以下纪律：
+1. 依次走完 8 个环节：office-hours → spec → autoplan → build → review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节的每个步骤都按对应 gstack skill 的要求完整执行；
+2. 禁止全自动执行：每完成一个环节，必须停下来向我汇报该环节产出，得到我的明确许可后才能进入下一个环节；
+3. 每个关键决策（验收口径、准确率门槛、兜底策略等）都必须列出选项和利弊，由我判断拍板后再继续，不得自行决定；
+4. 每环节产出文件落到当前目录，全部完成后给我完整交付说明。`;
+}
+
+function renderGen(){
+  document.getElementById('genOut').textContent = buildPrompt();
+}
+
+function switchTab(el){
+  document.querySelectorAll('.gen-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  const t = el.dataset.t;
+  document.getElementById('genOut').textContent = t==='ref' ? buildRefPrompt() : buildPrompt();
+}
+
+function copyGen(){
+  const out = document.getElementById('genOut').textContent;
+  navigator.clipboard.writeText(out).then(()=>{
+    const c = document.getElementById('copied');
+    c.style.display='inline';
+    setTimeout(()=> c.style.display='none', 2000);
+  });
+}
+
+function copyText(id){
+  const out = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(out).then(()=>{
+    const btn = event.target;
+    const old = btn.textContent;
+    btn.textContent = '已复制 ✓';
+    setTimeout(()=> btn.textContent = old, 1500);
+  });
+}
+</script>
+</body>
+</html>

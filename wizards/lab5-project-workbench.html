@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实操五 · 综合评审工作台</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --navy2:#25507f; --gold:#D4A843; --gold2:#e8c368;
+    --echo:#2E6BA8; --delta:#E0603A;
+    --bg:#0e1b2a; --card:#ffffff; --ink:#1f2d3d; --muted:#6b7c8f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    background:linear-gradient(160deg,#0e1b2a 0%,#1B3A5C 60%,#25507f 100%);
+    color:var(--ink);min-height:100vh;padding:24px;
+    display:flex;align-items:flex-start;justify-content:center;
+  }
+  .wrap{width:100%;max-width:960px}
+  .card{background:var(--card);border-radius:18px;padding:34px 38px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+  .stage{display:none} .stage.on{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--gold)}
+  .brand span{color:var(--gold);font-weight:700;letter-spacing:2px;font-size:13px}
+  h1{color:var(--navy);font-size:24px;margin:8px 0 6px;line-height:1.35}
+  .sub{color:var(--muted);font-size:14.5px;line-height:1.7;margin-bottom:20px}
+
+  .btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2c05;border:none;padding:13px 26px;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;transition:filter .2s;letter-spacing:1px}
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}
+  .btn.small{padding:8px 16px;font-size:13px;border-radius:9px}
+  .center{text-align:center}
+  .foot{margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  /* 顶部 Tab */
+  .tabs{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap}
+  .tab{padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;background:#eef2f6;color:var(--muted);transition:all .2s;border:none}
+  .tab:hover{transform:translateY(-2px)}
+  .tab.on{background:var(--navy);color:#fff}
+  .tab .tnum{display:block;font-size:11px;font-weight:400;opacity:.8}
+
+  .pane{display:none} .pane.on{display:block;animation:fade .3s ease}
+
+  /* 环节头部 */
+  .sec-head{background:#f4f8fb;border-left:4px solid var(--echo);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px}
+  .sec-head b{color:var(--navy);font-size:16px}
+  .sec-head p{color:var(--muted);font-size:13px;line-height:1.6;margin-top:4px}
+
+  /* 问题卡折叠 */
+  .qa-block{border:1px solid #e1e9f0;border-radius:12px;margin-bottom:16px;overflow:hidden}
+  .qa-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;background:#fff;font-size:14px;font-weight:700;color:var(--navy)}
+  .qa-head:hover{background:#f9fbfd}
+  .qa-arrow{color:var(--muted);font-size:12px;transition:transform .25s}
+  .qa-block.open .qa-arrow{transform:rotate(90deg)}
+  .qa-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .qa-block.open .qa-body{max-height:3000px}
+  .qa-inner{padding:4px 16px 16px}
+  .qa-q{font-size:13.5px;font-weight:700;color:var(--navy);margin:12px 0 4px}
+  .qa-a{font-size:13px;color:#4a5a6a;line-height:1.7;border-left:3px solid #e1e9f0;padding:2px 0 2px 12px}
+  .qa-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:#eef5fb;color:var(--echo);font-weight:700;margin-right:8px}
+
+  /* 输出物填写区 */
+  .out-box{background:#f9fbfd;border:1px solid #d3e3f0;border-radius:12px;padding:18px;margin-bottom:16px}
+  .out-title{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .out-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  label.lbl{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:12px 0 4px}
+  input[type=text],textarea{width:100%;border:1.5px solid #d5dfe8;border-radius:8px;padding:9px 12px;font-size:13.5px;font-family:inherit;line-height:1.6}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  textarea{resize:vertical;min-height:52px}
+  textarea.auto{min-height:70px}
+
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .metric{background:#fff;border:1px solid #e1e9f0;border-radius:10px;padding:12px 14px}
+  .metric label{font-size:11.5px;color:var(--muted);font-weight:600}
+  .metric select,.metric input{width:100%;margin-top:5px;border:1px solid #d5dfe8;border-radius:6px;padding:6px 8px;font-size:13px;font-family:inherit}
+  .metric select{background:#fff}
+
+  /* 导出 */
+  .export-zone{margin-top:8px}
+  .copied{color:#1e8449;font-weight:700;font-size:13px;display:none}
+  .tip{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px;text-align:center;font-style:italic}
+  @media(max-width:640px){.card{padding:24px 18px}.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+
+  <!-- STAGE 0: 欢迎 -->
+  <div class="stage on" id="s0">
+    <div class="brand"><span class="dot"></span><span>实操五 · 全团队综合评审</span></div>
+    <h1>综合证据评审工作台</h1>
+    <p class="sub">
+      前几轮你们完成了三个单点 MVP（分类 / RAG / 固定路由工作流）和 Lab4B 综合 Agent。这个工作台帮你们完成四个评审：
+      <b>① 两层验收</b>（三个场景 + Lab4B 是否成立）→ <b>② 能力回注</b>（四层：内容/工具/机制/语义）→ <b>③ 交付决策</b>（Go / Conditional Go / Continue Pilot / No-Go）→ <b>④ 决策层汇报</b>（10 段结构 + Lab4B 演示）。<br>
+      关键判断由团队完成，AI 只做证据整理或红队。<br>
+      <b style="color:var(--delta)">模板不预填答案——请基于你们的证据一栏栏填。</b>
+    </p>
+    <div class="center" style="margin-top:12px">
+      <button class="btn" onclick="go('s1')">开始 → 评审一：两层验收</button>
+    </div>
+  </div>
+
+  <!-- STAGE 1: 工作台 -->
+  <div class="stage" id="s1">
+    <div class="brand"><span class="dot"></span><span>四个评审 · 自由切换</span></div>
+    <h1>综合证据评审工作台</h1>
+    <div class="tabs">
+      <button class="tab on" data-p="p1" onclick="sw(this)"><span class="tnum">评审一</span>两层验收</button>
+      <button class="tab" data-p="p2" onclick="sw(this)"><span class="tnum">评审二</span>能力回注</button>
+      <button class="tab" data-p="p3" onclick="sw(this)"><span class="tnum">评审三</span>交付决策</button>
+      <button class="tab" data-p="p4" onclick="sw(this)"><span class="tnum">评审四</span>汇报 & 导出</button>
+    </div>
+
+    <!-- ===== 评审一：两层验收 ===== -->
+    <div class="pane on" id="p1">
+      <div class="sec-head">
+        <b>评审一：两层验收（35 分钟）</b>
+        <p>先独立写便签，再贴墙讨论，最后收敛。第一层：三个单点场景各自成立吗？第二层：Lab4B 综合能力成闭环吗？</p>
+      </div>
+
+      <div class="qa-block" id="qa1">
+        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
+        <div class="qa-body"><div class="qa-inner">
+          <div class="qa-q"><span class="qa-tag">第一层</span>Q-A1 翻译检验：150 字业务语言，向陈主任讲清三个场景解决了什么痛点？</div>
+          <div class="qa-a">给自己设限：禁用 LangGraph/RAG/准确率等技术词，只讲业务价值。</div>
+          <div class="qa-q"><span class="qa-tag">第一层</span>Q-A2 算账：85% 准确率 = 每天约 1800 条分错，怎么办？</div>
+          <div class="qa-a">讨论：是硬分，还是"拿不准就拒识转人工"？你们认为哪种更负责？</div>
+          <div class="qa-q"><span class="qa-tag">第二层</span>Q-B1 动态性：哪一步证明 Lab4B 在按需选能力，而不是固定调用 A→B→C？</div>
+          <div class="qa-a">要能指出具体轨迹证据，不是"界面看起来智能"。</div>
+          <div class="qa-q"><span class="qa-tag">第二层</span>Q-B2 追问续跑：用户补充后，Lab4B 真的从原任务继续了吗？</div>
+          <div class="qa-a">讨论：是真正暂停并续跑，还是只是拼了两段问答？</div>
+          <div class="qa-q"><span class="qa-tag">第二层</span>Q-B3 人工接管：敏感事项是"真暂停"还是只是打了个标签？</div>
+          <div class="qa-a">讨论：暂停后由哪个客户岗位接管？怎么恢复？</div>
+          <div class="qa-q"><span class="qa-tag">全局</span>Q-C1 双视角冲突：Echo 觉得满足、Delta 觉得还差得远——谁对？</div>
+          <div class="qa-a">讨论：两个视角各自在检验什么？结论如何合成？</div>
+          <div class="qa-q"><span class="qa-tag">全局</span>Q-C2 红队：页面很漂亮、演示很顺，为什么仍可能是 Continue Pilot？</div>
+          <div class="qa-a">讨论：演示能跑 ≠ 生产能接管，差在哪？</div>
+        </div></div>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">📋 输出物 1：两层验收表</div>
+        <div class="out-sub">第一层：三个单点场景；第二层：Lab4B 综合能力。</div>
+        <label class="lbl">场景 A 分类：需求满足吗？</label>
+        <div class="row3">
+          <div class="metric"><label>满足度</label><select id="aA_st"><option>✅ 满足</option><option>⚠️ 部分满足</option><option>❌ 未满足</option></select></div>
+          <div class="metric" style="grid-column:span 2"><label>生产差距 / 理由</label><input type="text" id="aA_rs" placeholder="对照实操一验收标准，写下你们的判断"></div>
+        </div>
+        <label class="lbl">场景 B 政策问答：需求满足吗？</label>
+        <div class="row3">
+          <div class="metric"><label>满足度</label><select id="aB_st"><option>✅ 满足</option><option>⚠️ 部分满足</option><option>❌ 未满足</option></select></div>
+          <div class="metric" style="grid-column:span 2"><label>生产差距 / 理由</label><input type="text" id="aB_rs" placeholder="对照实操一验收标准，写下你们的判断"></div>
+        </div>
+        <label class="lbl">场景 C 路由工作流：需求满足吗？</label>
+        <div class="row3">
+          <div class="metric"><label>满足度</label><select id="aC_st"><option>✅ 满足</option><option>⚠️ 部分满足</option><option>❌ 未满足</option></select></div>
+          <div class="metric" style="grid-column:span 2"><label>生产差距 / 理由</label><input type="text" id="aC_rs" placeholder="对照实操一验收标准，写下你们的判断"></div>
+        </div>
+        <label class="lbl">Lab4B 综合能力：动态选择/观察续跑/追问/人工暂停/业务闭环</label>
+        <textarea id="a_lab4b" class="auto" placeholder="逐项判断是否成立，并指向证据（哪条轨迹/报告）"></textarea>
+        <label class="lbl">FDE 化生产差距（真实环境适配/业务动作闭环/客户接管/FDE 撤出）</label>
+        <textarea id="a_gap" class="auto" placeholder="对 A/B/C/Lab4B 各写一小段：离生产差什么，由谁接管"></textarea>
+        <label class="lbl">数据出域交代（必须单独列）</label>
+        <textarea id="a_data" class="auto" placeholder="把需求红线（数据不出政务外网）与演示用公网 LLM 的矛盾讨论清楚，写下你们的交代方案"></textarea>
+      </div>
+    </div>
+
+    <!-- ===== 评审二：能力回注 ===== -->
+    <div class="pane" id="p2">
+      <div class="sec-head">
+        <b>评审二：能力回注（30 分钟）★灵魂环节</b>
+        <p>用"碎石路→铺装公路"隐喻 + 四层回注（内容/工具/Workflow-Agent 机制/业务语义），判断四个对象哪些能沉淀成平台能力。</p>
+      </div>
+
+      <div class="qa-block" id="qa2">
+        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
+        <div class="qa-body"><div class="qa-inner">
+          <div class="qa-q"><span class="qa-tag">识别</span>Q-D1 内容 vs 机制：Lab4B 里哪些是西岭的内容（不回注）、哪些是能复用的机制（回注）？</div>
+          <div class="qa-a">判断标准：换个客户，要不要全换？要换=内容，不用换=机制。</div>
+          <div class="qa-q"><span class="qa-tag">抽象</span>Q-D2 工具契约：classify/search_policy/query_department 的接口，换个客户要全改吗？</div>
+          <div class="qa-a">讨论：接口不变、只换数据？还是连接口都要重设计？</div>
+          <div class="qa-q"><span class="qa-tag">机制</span>Q-D3 Agent 机制：受控 Agent 循环、主动澄清、人工暂停——是西岭专属还是通用模式？</div>
+          <div class="qa-a">讨论：这些机制抽象掉西岭的壳以后，别的客户能不能直接用？</div>
+          <div class="qa-q"><span class="qa-tag">语义</span>Q-D4 业务本体：诉求-政策-部门-工单-人工审核这套关系，换一个政务客户成立吗？</div>
+          <div class="qa-a">讨论：成立的部分，就是能回注的业务语义。</div>
+          <div class="qa-q"><span class="qa-tag">优先级</span>Q-D5 先铺哪条路：只给一个团队资源，先铺哪条公路？为什么？</div>
+          <div class="qa-a">用通用性 × 成本（或价值 × 成本）过一遍所有候选。</div>
+        </div></div>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">🛤️ 碎石路 / 能铺路 四对象判断</div>
+        <div class="out-sub">内容=换客户要全换（不回注）；机制=换客户不用改（回注）。</div>
+        <label class="lbl">A 分类（客户特定实现 / 可回注能力）</label>
+        <textarea id="b_a" class="auto" placeholder="去掉西岭的壳，剩下什么能复用？"></textarea>
+        <label class="lbl">B RAG（客户特定实现 / 可回注能力）</label>
+        <textarea id="b_b" class="auto" placeholder="去掉西岭的壳，剩下什么能复用？"></textarea>
+        <label class="lbl">C 路由工作流（客户特定实现 / 可回注能力）</label>
+        <textarea id="b_c" class="auto" placeholder="去掉西岭的壳，剩下什么能复用？"></textarea>
+        <label class="lbl">Lab4B（客户特定实现 / 可回注能力）</label>
+        <textarea id="b_lab4b" class="auto" placeholder="协同流程是内容；受控循环/追问/HITL/工具契约是机制？"></textarea>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">📋 输出物：四层能力回注清单</div>
+        <div class="out-sub">每个候选：抽象后的通用能力 + 层次（内容/工具/机制/语义）+ 第二场景 + 维护人。</div>
+        <textarea id="b_list" class="auto" placeholder="候选 | 抽象后的通用能力 | 层次 | 第二场景验证 | 维护人"></textarea>
+        <label class="lbl">业务本体（可选）</label>
+        <textarea id="b_ontology" class="auto" placeholder="对象/属性/关系/动作/治理——哪些能沉淀成领域模型？"></textarea>
+      </div>
+    </div>
+
+    <!-- ===== 评审三：交付决策 ===== -->
+    <div class="pane" id="p3">
+      <div class="sec-head">
+        <b>评审三：交付决策（15 分钟）</b>
+        <p>对 A/B/C/Lab4B/整体给出 Go / Conditional Go / Continue Pilot / No-Go。每项必须说明：依据证据 / 剩余风险 / 补齐责任人 / 下一 Gate。<b style="color:var(--delta)">不能因为界面漂亮就默认 Go。</b></p>
+      </div>
+
+      <div class="qa-block" id="qa3">
+        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
+        <div class="qa-body"><div class="qa-inner">
+          <div class="qa-q"><span class="qa-tag">决策</span>Q-E1 什么证据出现，会让你把某一项从 Go 改成 No-Go？</div>
+          <div class="qa-a">给不出具体条件的 Go 只是表态，不是决策。</div>
+          <div class="qa-q"><span class="qa-tag">决策</span>Q-E2 通篇 Go 说明什么？</div>
+          <div class="qa-a">没有风险边界的决策不是决策——把每一项的风险边界找出来。</div>
+          <div class="qa-q"><span class="qa-tag">决策</span>Q-E3 页面很漂亮，为什么仍可能是 Continue Pilot？</div>
+          <div class="qa-a">演示能跑 ≠ 生产能接管。差的是规模、边界、运维、接管能力。</div>
+        </div></div>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">📋 输出物：五项交付决策</div>
+        <div class="out-sub">决策状态：Go / Conditional Go / Continue Pilot / No-Go。每项四要素：依据证据 / 剩余风险 / 补齐责任人 / 下一 Gate。</div>
+        <label class="lbl">A 分类</label>
+        <textarea id="d_a" class="auto" placeholder="决策：___&#10;依据证据：___&#10;剩余风险：___&#10;补齐责任人：___&#10;下一 Gate：___"></textarea>
+        <label class="lbl">B RAG</label>
+        <textarea id="d_b" class="auto" placeholder="同上格式"></textarea>
+        <label class="lbl">C 路由工作流</label>
+        <textarea id="d_c" class="auto" placeholder="同上格式"></textarea>
+        <label class="lbl">Lab4B 综合 Agent</label>
+        <textarea id="d_lab4b" class="auto" placeholder="同上格式"></textarea>
+        <label class="lbl">整体项目</label>
+        <textarea id="d_all" class="auto" placeholder="同上格式"></textarea>
+      </div>
+    </div>
+
+    <!-- ===== 评审四：汇报 & 导出 ===== -->
+    <div class="pane" id="p4">
+      <div class="sec-head">
+        <b>评审四：决策层汇报 + 导出（25 分钟）</b>
+        <p>10 段汇报结构 + Lab4B 现场演示（至少两条轨迹：政策带来源 / 追问或敏感暂停）。导出完整评审文档。</p>
+      </div>
+
+      <div class="qa-block" id="qa4">
+        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
+        <div class="qa-body"><div class="qa-inner">
+          <div class="qa-q"><span class="qa-tag">汇报</span>Q-F1 对陈主任 vs 对市数据局，话术能一样吗？</div>
+          <div class="qa-a">对陈主任讲价值与"能拿去汇报"；对市数据局讲合规与"公网验证→本地回填"。你们分别怎么讲？</div>
+          <div class="qa-q"><span class="qa-tag">汇报</span>Q-F2 Lab4B 现场演示至少两条轨迹，为什么没固定调用全部工具？</div>
+          <div class="qa-a">政策问题不需要查部门；敏感问题必须交给人。你们怎么在演示中讲清这个边界？</div>
+          <div class="qa-q"><span class="qa-tag">汇报</span>Q-F3 ROI 怎么给？</div>
+          <div class="qa-a">给算账的框架和方向，不编数字；上线后 N 周出真实数据。</div>
+        </div></div>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">🎤 决策层汇报稿（10 段结构）</div>
+        <div class="out-sub">1 封面 · 2 结论（三个场景+Lab4B 决策）· 3-5 场景 A/B/C · 6 Lab4B 演示 · 7 人机边界 · 8 合规 · 9 能力回注 · 10 下一步决策请求。</div>
+        <textarea id="c_rep" class="auto" placeholder="按 10 段结构写下汇报要点。每段一行，重点写：结论、证据、决策。"></textarea>
+        <label class="lbl">Lab4B 演示轨迹记录（至少两条）</label>
+        <textarea id="c_traj" class="auto" placeholder="轨迹 1（政策）：输入/调用的工具/结果/为什么这样&#10;轨迹 2（追问或敏感）：输入/暂停或追问点/人工动作/恢复："></textarea>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">📋 讲演三句话（5 分钟收尾用，从评审产出提炼）</div>
+        <div class="out-sub">① 两层验收结论（能满足吗？能上生产吗？）② 能力回注清单（铺了哪条公路）③ 交付决策核心（该不该继续）。</div>
+        <textarea id="c_talk1" class="auto" placeholder="一句话：需求覆盖 + 离生产的最大差距"></textarea>
+        <textarea id="c_talk2" class="auto" placeholder="一句话：最该回注的能力 + 在哪个第二场景验证"></textarea>
+        <textarea id="c_talk3" class="auto" placeholder="一句话：整体决策（Go/Conditional Go/Continue Pilot/No-Go）+ 关键依据"></textarea>
+      </div>
+
+      <div class="export-zone">
+        <div class="center" style="margin:20px 0">
+          <button class="btn" onclick="exportAll()">📥 导出全部成果（.md）</button>
+          <span class="copied" id="copied">已导出 ✓</span>
+        </div>
+      </div>
+      <p class="tip">导出的是完整 markdown 文档，包含两层验收表、能力回注清单、交付决策、决策层汇报稿与演示轨迹。</p>
+      <div class="foot">
+        <button class="btn ghost" onclick="go('s0')">回到开头</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+<script>
+// Tab 切换
+function sw(el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.getElementById(el.dataset.p).classList.add('on');
+}
+function toggleQA(head){
+  head.parentElement.classList.toggle('open');
+}
+function go(id){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// 读取输入
+function V(id){
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+// 导出
+function exportAll(){
+  const aA = V('aA_st'), aB = V('aB_st'), aC = V('aC_st');
+  let md = `# 实操五 · 综合证据评审成果\n\n> 导出时间 ${new Date().toLocaleString('zh-CN')}\n\n`;
+
+  // 评审一
+  md += `## 一、两层验收表\n\n`;
+  md += `| 场景 | 满足度 | 生产差距 / 理由 |\n|------|--------|----------------|\n`;
+  md += `| A 分类 | ${aA} | ${V('aA_rs')||'—'} |\n`;
+  md += `| B 政策问答 | ${aB} | ${V('aB_rs')||'—'} |\n`;
+  md += `| C 路由工作流 | ${aC} | ${V('aC_rs')||'—'} |\n\n`;
+  md += `### Lab4B 综合能力\n${V('a_lab4b')||'（未填写）'}\n\n`;
+  md += `### FDE 化生产差距\n${V('a_gap')||'（未填写）'}\n\n`;
+  md += `### 数据出域交代\n${V('a_data')||'（未填写）'}\n\n`;
+
+  // 评审二
+  md += `## 二、能力回注（四层）\n\n`;
+  md += `### 四对象判断（碎石路 / 能铺路）\n`;
+  md += `- A 分类：${V('b_a')||'（未填写）'}\n`;
+  md += `- B RAG：${V('b_b')||'（未填写）'}\n`;
+  md += `- C 路由工作流：${V('b_c')||'（未填写）'}\n`;
+  md += `- Lab4B：${V('b_lab4b')||'（未填写）'}\n\n`;
+  md += `### 四层能力回注清单\n${V('b_list')||'（未填写）'}\n\n`;
+  md += `### 业务本体（可选）\n${V('b_ontology')||'（未填写）'}\n\n`;
+
+  // 评审三
+  md += `## 三、交付决策（Go / Conditional Go / Continue Pilot / No-Go）\n\n`;
+  md += `### A 分类\n${V('d_a')||'（未填写）'}\n\n`;
+  md += `### B RAG\n${V('d_b')||'（未填写）'}\n\n`;
+  md += `### C 路由工作流\n${V('d_c')||'（未填写）'}\n\n`;
+  md += `### Lab4B 综合 Agent\n${V('d_lab4b')||'（未填写）'}\n\n`;
+  md += `### 整体项目\n${V('d_all')||'（未填写）'}\n\n`;
+
+  // 评审四
+  md += `## 四、决策层汇报稿（10 段）\n\n`;
+  md += `${V('c_rep')||'（未填写）'}\n\n`;
+  md += `### Lab4B 演示轨迹\n${V('c_traj')||'（未填写）'}\n\n`;
+
+  // 讲演三句话
+  md += `## 五、讲演三句话\n\n`;
+  md += `### ① 两层验收结论\n${V('c_talk1')||'（未填写）'}\n\n`;
+  md += `### ② 能力回注清单\n${V('c_talk2')||'（未填写）'}\n\n`;
+  md += `### ③ 交付决策核心\n${V('c_talk3')||'（未填写）'}\n`;
+
+  const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '实操五-综合评审成果.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  const c = document.getElementById('copied');
+  c.style.display='inline';
+  setTimeout(()=> c.style.display='none', 2000);
+}
+</script>
+</body>
+</html>

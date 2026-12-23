@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>复盘真实项目 · 用 FDE 方法迁移（可选）</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --navy2:#25507f; --gold:#D4A843; --gold2:#e8c368;
+    --echo:#2E6BA8; --delta:#E0603A;
+    --bg:#0e1b2a; --card:#ffffff; --ink:#1f2d3d; --muted:#6b7c8f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    background:linear-gradient(160deg,#0e1b2a 0%,#1B3A5C 60%,#25507f 100%);
+    color:var(--ink);min-height:100vh;padding:24px;
+    display:flex;align-items:flex-start;justify-content:center;
+  }
+  .wrap{width:100%;max-width:960px}
+  .card{background:var(--card);border-radius:18px;padding:34px 38px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+  .stage{display:none} .stage.on{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--gold)}
+  .brand span{color:var(--gold);font-weight:700;letter-spacing:2px;font-size:13px}
+  h1{color:var(--navy);font-size:24px;margin:8px 0 6px;line-height:1.35}
+  .sub{color:var(--muted);font-size:14.5px;line-height:1.7;margin-bottom:20px}
+
+  .tabs{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap}
+  .tab{padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;background:#eef2f6;color:var(--muted);transition:all .2s;border:none}
+  .tab:hover{transform:translateY(-2px)}
+  .tab.on{background:var(--navy);color:#fff}
+  .tab .tnum{display:block;font-size:11px;font-weight:400;opacity:.8}
+
+  .pane{display:none} .pane.on{display:block;animation:fade .3s ease}
+  .sec-head{background:#f4f8fb;border-left:4px solid var(--echo);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px}
+  .sec-head b{color:var(--navy);font-size:16px}
+  .sec-head p{color:var(--muted);font-size:13px;line-height:1.6;margin-top:4px}
+
+  .qa-block{border:1px solid #e1e9f0;border-radius:12px;margin-bottom:16px;overflow:hidden}
+  .qa-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;background:#fff;font-size:14px;font-weight:700;color:var(--navy)}
+  .qa-head:hover{background:#f9fbfd}
+  .qa-arrow{color:var(--muted);font-size:12px;transition:transform .25s}
+  .qa-block.open .qa-arrow{transform:rotate(90deg)}
+  .qa-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .qa-block.open .qa-body{max-height:3000px}
+  .qa-inner{padding:4px 16px 16px}
+  .qa-q{font-size:13.5px;font-weight:700;color:var(--navy);margin:12px 0 4px}
+  .qa-a{font-size:13px;color:#4a5a6a;line-height:1.7;border-left:3px solid #e1e9f0;padding:2px 0 2px 12px}
+  .qa-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:#eef5fb;color:var(--echo);font-weight:700;margin-right:8px}
+
+  .out-box{background:#f9fbfd;border:1px solid #d3e3f0;border-radius:12px;padding:18px;margin-bottom:16px}
+  .out-title{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .out-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  label.lbl{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:12px 0 4px}
+  input[type=text],textarea{width:100%;border:1.5px solid #d5dfe8;border-radius:8px;padding:9px 12px;font-size:13.5px;font-family:inherit;line-height:1.6}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  textarea{resize:vertical;min-height:52px}
+  textarea.auto{min-height:70px}
+
+  .btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2c05;border:none;padding:13px 26px;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;transition:filter .2s;letter-spacing:1px}
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}
+  .btn.small{padding:8px 16px;font-size:13px;border-radius:9px}
+  .center{text-align:center}
+  .foot{margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .export-zone{margin-top:8px}
+  .copied{color:#1e8449;font-weight:700;font-size:13px;display:none}
+  .tip{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px;text-align:center;font-style:italic}
+  @media(max-width:640px){.card{padding:24px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+
+  <!-- STAGE 0: 欢迎 -->
+  <div class="stage on" id="s0">
+    <div class="brand"><span class="dot"></span><span>附加迁移实验 · 可选</span></div>
+    <h1>复盘真实项目 · FDE 迁移工作台</h1>
+    <p class="sub">
+      课程结束后的<strong>无编号可选挑战</strong>：把你的 FDE 方法迁移到本人真实项目，完成拆解、复盘与决策层汇报。<br>
+      <b>框架不变，项目换成本人的真实工作。</b>只使用 Echo（靠想）/ Delta（靠做）两个角色（Engineering 仅作保障方）。<br>
+      <b style="color:var(--delta)">模板不预填答案——基于你的真实证据一栏栏填。</b>不影响主线结业。
+    </p>
+    <div class="center" style="margin-top:12px">
+      <button class="btn" onclick="go('s1')">开始 → Echo 重走 Discovery</button>
+    </div>
+  </div>
+
+  <!-- STAGE 1: 工作台 -->
+  <div class="stage" id="s1">
+    <div class="brand"><span class="dot"></span><span>三部分 + 汇报 · 自由切换</span></div>
+    <h1>复盘真实项目工作台</h1>
+    <div class="tabs">
+      <button class="tab on" data-p="p1" onclick="sw(this)"><span class="tnum">Part 1</span>Echo 重走 Discovery</button>
+      <button class="tab" data-p="p2" onclick="sw(this)"><span class="tnum">Part 2</span>Delta 重审落地</button>
+      <button class="tab" data-p="p3" onclick="sw(this)"><span class="tnum">Part 3</span>双视角收口</button>
+      <button class="tab" data-p="p4" onclick="sw(this)"><span class="tnum">汇报</span>决策层汇报 & 导出</button>
+    </div>
+
+    <!-- ===== Part 1: Echo 重走 Discovery ===== -->
+    <div class="pane on" id="p1">
+      <div class="sec-head">
+        <b>Part 1 · Echo 重走 Discovery（约 60 分钟）</b>
+        <p>Echo 靠想：整理事实底账→四类失败模式→四层决策链→再定义问题→拆场景选型。产出你真实项目的解决方案框架。</p>
+      </div>
+
+      <div class="qa-block" id="qa1">
+        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
+        <div class="qa-body"><div class="qa-inner">
+          <div class="qa-q"><span class="qa-tag">事实</span>Q-E1 这个"真实问题"是你推断的还是客户确认的？</div>
+          <div class="qa-a">能区分事实与判断，并指出哪一句是客户原话。</div>
+          <div class="qa-q"><span class="qa-tag">价值</span>Q-E2 不再做这个项目，客户具体损失什么？</div>
+          <div class="qa-a">讲出具体业务损失，不是"效率低"三个字。</div>
+          <div class="qa-q"><span class="qa-tag">选型</span>Q-E3 为什么用这个技术路线？为什么不用更复杂的？</div>
+          <div class="qa-a">尤其答好"如果不用 AI 是否反而更合适"。</div>
+          <div class="qa-q"><span class="qa-tag">风险</span>Q-E4 四类失败模式里哪类最致命？证据在哪？</div>
+          <div class="qa-a">数据不可用 / 业务不配合 / 合规卡住 / ROI 说不清。</div>
+        </div></div>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">📋 输出物：真实项目解决方案框架</div>
+        <div class="out-sub">复用实操一的框架结构，为每个字段标注证据状态（已实测/客户确认/当前假设/待获取）。</div>
+        <label class="lbl">① 项目事实底账（客户/原始需求/现状流程/已有系统/已掌握数据/成败记录）</label>
+        <textarea id="p1_facts" class="auto" placeholder="七个问题逐一写清，并区分哪些是事实、哪些是判断"></textarea>
+        <label class="lbl">② 真实问题重定义（表面需求 vs 真实问题 vs 交付能力）</label>
+        <textarea id="p1_problem" class="auto" placeholder="写清为什么原表述会导致错误施工，哪项业务变化才算成功"></textarea>
+        <label class="lbl">③ 场景拆解 + 技术选型（每场景：目标/使用者/输入输出/最小方案/技术路线/人工边界/验收证据/不做范围）</label>
+        <textarea id="p1_scenes" class="auto" placeholder="每个子场景按八项判断写清；技术路线遵循 Prompt→分类→RAG→Workflow→Agent→微调/不用 AI"></textarea>
+        <label class="lbl">④ 四类失败模式风险 + 四层决策链干系人</label>
+        <textarea id="p1_risk" class="auto" placeholder="数据/业务/合规/ROI 各写一条，并列出客户侧决策层/操作层/技术层/监管层"></textarea>
+      </div>
+    </div>
+
+    <!-- ===== Part 2: Delta 重审落地 ===== -->
+    <div class="pane" id="p2">
+      <div class="sec-head">
+        <b>Part 2 · Delta 重审 Prototype/Build/Scale（约 60 分钟）</b>
+        <p>Delta 靠做：判断项目实际阶段→按方案类型检查证据→（必要时）最小验证设计→真实环境/接管/撤出差距。</p>
+      </div>
+
+      <div class="qa-block" id="qa2">
+        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
+        <div class="qa-body"><div class="qa-inner">
+          <div class="qa-q"><span class="qa-tag">阶段</span>Q-D1 现在是什么阶段？凭什么？</div>
+          <div class="qa-a">有代码 ≠ 已证明原型价值；有页面 ≠ 已进 Build；已上线 ≠ 客户能接管。</div>
+          <div class="qa-q"><span class="qa-tag">选型</span>Q-D2 你这个"Agent"是动态还是固定 Workflow？</div>
+          <div class="qa-a">诚实区分，不为了好看硬叫 Agent。</div>
+          <div class="qa-q"><span class="qa-tag">数据</span>Q-D3 演示数据和真实数据差多少？</div>
+          <div class="qa-a">列出差异会如何影响结论。</div>
+          <div class="qa-q"><span class="qa-tag">接管</span>Q-D4 客户离场后谁用、谁维护、谁升级？</div>
+          <div class="qa-a">讲清运营责任归属与 FDE 撤出条件。</div>
+        </div></div>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">📋 输出物：Delta 复盘表</div>
+        <div class="out-sub">阶段判断 + 逐类证据 + 真实环境差距 + 人工接管 + 下一 Gate。</div>
+        <label class="lbl">① 项目当前阶段（Discovery / Prototype / Build / Scale）与判断依据</label>
+        <textarea id="p2_stage" class="auto" placeholder="写清"基于什么证据"判断到这一阶段"></textarea>
+        <label class="lbl">② 按方案类型检查原型证据（分类/RAG/Workflow/Agent 逐类核对）</label>
+        <textarea id="p2_evidence" class="auto" placeholder="你们 Echo 阶段选的技术路线，落地证据是否成立？"></textarea>
+        <label class="lbl">③ 最小验证设计（尚无原型时：输入/最小技术/输出/外部样本/验收/转人工或失败）</label>
+        <textarea id="p2_mvp" class="auto" placeholder="没有原型就设计最小验证，不要求重新开发完整系统"></textarea>
+        <label class="lbl">④ 真实环境差距：演示 vs 真实数据、输出如何进业务流程、谁接管、FDE 撤出条件</label>
+        <textarea id="p2_gap" class="auto" placeholder="逐项写清真实环境适配/业务动作闭环/客户责任/撤出条件"></textarea>
+      </div>
+    </div>
+
+    <!-- ===== Part 3: 双视角收口 ===== -->
+    <div class="pane" id="p3">
+      <div class="sec-head">
+        <b>Part 3 · Echo + Delta 双视角收口（约 30 分钟）</b>
+        <p>共同判断：问题是否找对、价值是否成立、原型是否成立、能否进真实环境、什么值得回注、下一阶段决策。</p>
+      </div>
+
+      <div class="qa-block" id="qa3">
+        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
+        <div class="qa-body"><div class="qa-inner">
+          <div class="qa-q"><span class="qa-tag">决策</span>Q-G1 Eigen 说值、Delta 说远——谁对？</div>
+          <div class="qa-a">两个视角互补，点破最硬差距。</div>
+          <div class="qa-q"><span class="qa-tag">回注</span>Q-G2 凭什么回注？</div>
+          <div class="qa-a">从哪识别、去掉什么、抽象成什么、在哪个第二场景验证、谁维护。</div>
+          <div class="qa-q"><span class="qa-tag">决策</span>Q-G3 为什么是 Go 而不是 Continue Pilot？</div>
+          <div class="qa-a">给具体风险边界；"演示能跑 ≠ 生产能接管"。</div>
+        </div></div>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">📋 输出物：双视角验收 + 能力回注 + 下一阶段决策</div>
+        <div class="out-sub">决策：Go / Conditional Go / Continue Pilot / No-Go，每项四要素（依据证据/剩余风险/补齐责任人/下一 Gate）。</div>
+        <label class="lbl">① Echo 验收（问题/价值/采用）与 Delta 验收（原型/落地/接管）</label>
+        <textarea id="p3_dual" class="auto" placeholder="两个视角各写一段，并指出互补点"></textarea>
+        <label class="lbl">② 能力回注候选（四层：内容/工具/Workflow-Agent 机制/业务语义）+ 第二场景</label>
+        <textarea id="p3_reinvest" class="auto" placeholder="每个候选：来源→去掉什么→抽象成什么→第二场景→维护人"></textarea>
+        <label class="lbl">③ 下一阶段决策（Go / Conditional Go / Continue Pilot / No-Go）</label>
+        <textarea id="p3_decision" class="auto" placeholder="建议决策＋Echo 依据＋Delta 依据＋未关闭风险＋下一步动作＋下一 Gate"></textarea>
+      </div>
+    </div>
+
+    <!-- ===== 汇报 & 导出 ===== -->
+    <div class="pane" id="p4">
+      <div class="sec-head">
+        <b>决策层汇报 + 导出（约 30 分钟）</b>
+        <p>汇报 8 分钟 + 质询 7 分钟。Echo 讲问题与价值，Delta 讲方案与落地，共同提出结论（10 段结构）。</p>
+      </div>
+
+      <div class="qa-block" id="qa4">
+        <div class="qa-head" onclick="toggleQA(this)">💡 讨论指引 · 问题卡（卡住时展开）<span class="qa-arrow">▶</span></div>
+        <div class="qa-body"><div class="qa-inner">
+          <div class="qa-q"><span class="qa-tag">质询</span>Q-R1 证据真实吗？哪些结论只是当前假设？</div>
+          <div class="qa-a">说不出证据的结论，先标成假设再说。</div>
+          <div class="qa-q"><span class="qa-tag">质询</span>Q-R2 谁承担人工和业务责任？客户能否接管？</div>
+          <div class="qa-a">接管责任、运营维护、FDE 撤出条件。</div>
+          <div class="qa-q"><span class="qa-tag">质询</span>Q-R3 为什么应该继续或停止？哪些能力值得回注？</div>
+          <div class="qa-a">用证据回答，不凭感觉。</div>
+        </div></div>
+      </div>
+
+      <div class="out-box">
+        <div class="out-title">🎤 决策层汇报稿（10 段结构）</div>
+        <div class="out-sub">1 项目背景 · 2 表面 vs 真实问题 · 3 场景与优先级 · 4 价值证据与采用风险 · 5 技术路线与选型 · 6 原型证据/最小验证 · 7 真实差距/接管/下一 Gate · 8 能力回注候选 · 9 决策 · 10 请求资源。</div>
+        <textarea id="p4_report" class="auto" placeholder="按 10 段写下汇报要点（Echo 部分 + Delta 部分 + 共同结论）"></textarea>
+        <label class="lbl">匿名化声明（必填）</label>
+        <textarea id="p4_anon" class="auto" placeholder="本案例依据真实项目改编，客户名称和业务数据已匿名化；结论仅覆盖课程期间取得的证据范围。"></textarea>
+      </div>
+
+      <div class="export-zone">
+        <div class="center" style="margin:20px 0">
+          <button class="btn" onclick="exportAll()">📥 导出全部成果（.md）</button>
+          <span class="copied" id="copied">已导出 ✓</span>
+        </div>
+      </div>
+      <p class="tip">导出的是完整 markdown 文档，包含解决方案框架、Delta 复盘表、双视角收口与决策层汇报稿。</p>
+      <div class="foot">
+        <button class="btn ghost" onclick="go('s0')">回到开头</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+<script>
+// Tab 切换
+function sw(el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.getElementById(el.dataset.p).classList.add('on');
+}
+function toggleQA(head){
+  head.parentElement.classList.toggle('open');
+}
+function go(id){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function V(id){
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+function exportAll(){
+  let md = `# 复盘真实项目 · FDE 迁移成果\n\n> 导出时间 ${new Date().toLocaleString('zh-CN')}\n\n`;
+  md += `## 一、Echo 重走 Discovery\n\n`;
+  md += `### 项目事实底账\n${V('p1_facts')||'（未填写）'}\n\n`;
+  md += `### 真实问题重定义\n${V('p1_problem')||'（未填写）'}\n\n`;
+  md += `### 场景拆解与技术选型\n${V('p1_scenes')||'（未填写）'}\n\n`;
+  md += `### 风险与干系人\n${V('p1_risk')||'（未填写）'}\n\n`;
+  md += `## 二、Delta 重审落地\n\n`;
+  md += `### 项目阶段判断\n${V('p2_stage')||'（未填写）'}\n\n`;
+  md += `### 原型证据检查\n${V('p2_evidence')||'（未填写）'}\n\n`;
+  md += `### 最小验证设计\n${V('p2_mvp')||'（未填写）'}\n\n`;
+  md += `### 真实环境差距\n${V('p2_gap')||'（未填写）'}\n\n`;
+  md += `## 三、双视角收口\n\n`;
+  md += `### Echo/Delta 验收\n${V('p3_dual')||'（未填写）'}\n\n`;
+  md += `### 能力回注候选\n${V('p3_reinvest')||'（未填写）'}\n\n`;
+  md += `### 下一阶段决策\n${V('p3_decision')||'（未填写）'}\n\n`;
+  md += `## 四、决策层汇报\n\n`;
+  md += `${V('p4_report')||'（未填写）'}\n\n`;
+  md += `### 匿名化声明\n${V('p4_anon')||'（未填写）'}\n`;
+  const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '复盘真实项目-FDE迁移成果.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  const c = document.getElementById('copied');
+  c.style.display='inline';
+  setTimeout(()=> c.style.display='none', 2000);
+}
+</script>
+</body>
+</html>

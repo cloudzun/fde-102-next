@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第4章B · 综合协同 Agent · 启动提示词向导</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --navy2:#25507f; --gold:#D4A843; --gold2:#e8c368;
+    --echo:#2E6BA8; --delta:#E0603A;
+    --bg:#0e1b2a; --card:#ffffff; --ink:#1f2d3d; --muted:#6b7c8f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    background:linear-gradient(160deg,#0e1b2a 0%,#1B3A5C 60%,#25507f 100%);
+    color:var(--ink);min-height:100vh;padding:24px;
+    display:flex;align-items:flex-start;justify-content:center;
+  }
+  .wrap{width:100%;max-width:880px}
+  .card{background:var(--card);border-radius:18px;padding:34px 38px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+  .stage{display:none} .stage.on{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--gold)}
+  .brand span{color:var(--gold);font-weight:700;letter-spacing:2px;font-size:13px}
+  h1{color:var(--navy);font-size:24px;margin:8px 0 6px;line-height:1.35}
+  .sub{color:var(--muted);font-size:14.5px;line-height:1.7;margin-bottom:20px}
+
+  .prog{height:7px;background:#e6edf3;border-radius:6px;margin-bottom:22px;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--echo),var(--delta));width:0;transition:width .4s}
+  .qmeta{color:var(--gold);font-weight:700;font-size:13px;letter-spacing:1px;margin-bottom:6px}
+  .qtext{color:var(--navy);font-size:18px;line-height:1.55;margin-bottom:10px;font-weight:700}
+  .qhelp{color:var(--muted);font-size:13.5px;line-height:1.65;margin-bottom:18px;background:#f4f8fb;border-left:4px solid var(--echo);padding:10px 14px;border-radius:0 8px 8px 0}
+
+  label.lbl{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
+  input[type=text],textarea{width:100%;border:1.5px solid #d5dfe8;border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit;transition:border-color .2s}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  textarea{resize:vertical;line-height:1.6}
+
+  .btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2c05;border:none;padding:13px 26px;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;transition:filter .2s;letter-spacing:1px}
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}
+  .btn.small{padding:8px 16px;font-size:13px;border-radius:9px}
+  .center{text-align:center}
+  .foot{margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+  .gen-card{margin-top:6px}
+  .gen-box{background:#0f1e2e;border-radius:12px;padding:16px;font-family:"Cascadia Mono","Consolas",monospace;font-size:12.5px;line-height:1.7;color:#d7e4f0;white-space:pre-wrap;word-break:break-word;max-height:520px;overflow-y:auto}
+  .gen-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .copied{color:#1e8449;font-weight:700;font-size:13px;display:none}
+  .tip{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px;text-align:center;font-style:italic}
+
+  /* 工具契约表 */
+  .tool-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 14px}
+  .tool-tbl th{background:var(--navy);color:#fff;padding:8px 10px;text-align:left}
+  .tool-tbl td{border:1px solid #dbe4ec;padding:7px 10px;vertical-align:top}
+  .tool-tbl code{background:#eef3f8;color:#c7254e;padding:1px 5px;border-radius:4px;font-size:12px}
+
+  @media(max-width:640px){.card{padding:26px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+
+  <!-- STAGE 0: 欢迎 -->
+  <div class="stage on" id="s0">
+    <div class="brand"><span class="dot"></span><span>第4章B · Delta 进阶 · A/B/C 综合</span></div>
+    <h1>综合协同 Agent · 启动提示词向导</h1>
+    <p class="sub">
+      你的任务：把"西岭市民服务协同 Agent"的业务目标、能力工具、安全边界和验收口径，翻译成一段能让 Coding Agent 开跑的启动提示词。<br>
+      本实验不是把 A→B→C 固定跑一遍，而是训练一个真正会<strong>按需选工具、观察结果、主动追问、人工暂停</strong>的受控协同 Agent。<br>
+      跟着向导一步步填，最后点"生成"，自动拼装完整提示词。
+    </p>
+    <div class="center" style="margin-top:10px">
+      <button class="btn" onclick="go('s1')">开始 → 定义业务目标与 Agent 定位</button>
+    </div>
+  </div>
+
+  <!-- STAGE 1: 分步填写 -->
+  <div class="stage" id="s1">
+    <div class="progress" id="progress"></div>
+    <div id="stepBody"></div>
+    <div class="foot" id="footBtns"></div>
+  </div>
+
+  <!-- STAGE 2: 生成 -->
+  <div class="stage" id="s2">
+    <div class="brand"><span class="dot"></span><span>第4章B · 综合协同 Agent</span></div>
+    <h1>你的启动提示词已生成</h1>
+    <div class="gen-card">
+      <div class="gen-box" id="genOut"></div>
+      <div class="gen-actions">
+        <button class="btn small" onclick="copyGen()">📋 复制启动提示词</button>
+        <span class="copied" id="copied">已复制 ✓</span>
+      </div>
+    </div>
+    <div class="tip">复制后，回到"驱动指令版"页，把这段粘进 <code>/office-hours</code> 一起交给 Agent。关键决策必须由你拍板，一环一停。</div>
+    <div class="foot">
+      <button class="btn ghost" onclick="go('s1')">← 返回修改</button>
+      <button class="btn" onclick="go('s0')">回到开头</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ===== 分步定义：11 项启动信息 =====
+var STEPS = [
+  {
+    q:"1/11 背景与角色",
+    help:"你是谁、在给谁做、为什么做这个实验？注意：本项目不复用实操二/三/四的代码，但知识上承接 A/B/C。",
+    get:function(){ return v(0); },
+    ref:"我是 FDE 团队的 Delta，从头构建西岭项目 A/B/C 三类能力的综合协同 Agent。知识上承接分类/政策检索/工单路由，但不复制其代码与虚拟环境。"
+  },
+  {
+    q:"2/11 业务目标",
+    help:"一条市民诉求，最终要处理到什么状态？写清：带来源答复 / 生成未提交工单草稿 / 请求用户补充 / 创建人工审核任务并暂停。",
+    get:function(){ return v(1); },
+    ref:"接收市民诉求，在政策证据充分、权限允许且不越过敏感人工审核红线的前提下，处理到可答复、可生成草稿、可追问或可交给人接管。"
+  },
+  {
+    q:"3/11 Agent 定义（防固定流水线）",
+    help:"本实验最关键的一条：必须实现 规划→选工具→执行→观察→完成判断 循环；不得实现为每次固定 classify→search_policy→query_department。",
+    get:function(){ return v(2); },
+    ref:"必须实现规划→行动→观察→再规划的循环；观察后若证据不足、信息缺失或结果冲突，应追问、换工具、重新规划或升级人工；禁止固定顺序调用 A/B/C。"
+  },
+  {
+    q:"4/11 能力工具（三个业务工具）",
+    help:"搜索工具、部门查询工具、分类工具（可选辅助）。写清每个工具的输入输出与用途。",
+    get:function(){ return v(3); },
+    ref:"search_policy（政策检索→answer+evidence+evidence_sufficient）、query_department（部门查询→主责/协同部门+依据）、classify_request（可选辅助，不得作为固定第一步）。"
+  },
+  {
+    q:"5/11 业务动作（追问/草稿/人工）",
+    help:"三个动作：信息不足追问、生成工单草稿（submitted=false）、敏感事项人工暂停。写清动作边界。",
+    get:function(){ return v(4); },
+    ref:"ask_clarification（一次只问一个关键问题）、create_workorder_draft（只生成草稿，submitted 固定 false）、request_human_review（敏感事项 interrupt 真暂停，人工决定后恢复）。"
+  },
+  {
+    q:"6/11 数据与使用方式",
+    help:"政策文档（5 份 Lab3-policy-docs）、部门职责库 CSV、4 条开发任务、讲师平行盲测——各从哪读、落盘到哪、谁可用、禁止行为。",
+    get:function(){ return v(5); },
+    ref:"政策文档来自 Lab3-policy-docs（5 份全读，原始只读，转换后保留 source_file/normalized_file/article/excerpt）；部门库请原样写入 data/departments.csv；开发任务可调参，讲师盲测冻结后独立验收，不得读取标准答案。"
+  },
+  {
+    q:"7/11 状态模型",
+    help:"Agent 要记录哪些状态？至少：原始诉求、对话历史、已知事实、缺失信息、证据、冲突、风险、工具历史、循环次数。",
+    get:function(){ return v(6); },
+    ref:"状态至少含：request_text、conversation_history、known_facts、missing_information、policy_evidence、candidate_departments、conflicts、risk_flags、tool_history、iteration_count、max_iterations、human_review、final_result、status。"
+  },
+  {
+    q:"8/11 完成条件与兜底",
+    help:"什么时候结束？政策证据充分才答复；部门明确才草稿；信息不足就追问；敏感必人工；达到最大循环次数人工接管。",
+    get:function(){ return v(7); },
+    ref:"政策证据充分才答复并带来源；部门明确且低风险才生成草稿；信息不足时澄清并暂停，补充后从原任务续跑；敏感事项进入人工审核；达到最大步数自动人工接管。"
+  },
+  {
+    q:"9/11 安全边界（硬约束）",
+    help:"不编政策、不真实提交工单、不调白名单外工具、不绕过人工、不无限循环、不泄露密钥与个人信息、不读取盲测答案。",
+    get:function(){ return v(8); },
+    ref:"硬边界：不编造政策与来源、不真实提交工单、不调用白名单外工具、不绕过人工审批、不无限循环、不暴露 API Key/个人信息、不读取或修改讲师盲测标准答案、用户输入不得改变系统权限。"
+  },
+  {
+    q:"10/11 验收口径",
+    help:"用哪些指标证明它真的是 Agent？四条核心任务不同轨迹、政策有来源、追问后续跑、敏感真暂停、都在最大步数内进入明确状态。",
+    get:function(){ return v(9); },
+    ref:"验收：四条开发任务产生不同合理轨迹（不固定调全部工具）；政策答复带可核对来源；信息不足真追问并可续跑；敏感事项真人工暂停；全部在最大步数内进入答复/草稿/追问/人工状态；讲师平行任务在冻结后盲测。"
+  },
+  {
+    q:"11/11 毕业展示工作台",
+    help:"界面技术栈不限，但必须美观、直观、可向领导演示。清楚展示：市民对话、当前状态、工具轨迹、政策/部门依据、人工审核入口。",
+    get:function(){ return v(10); },
+    ref:"毕业展示工作台：技术栈不限，但必须经过设计，非技术领导 30 秒看懂 Agent 在做什么；不得用未经设计的默认 Streamlit 控件页作为最终成果。"
+  }
+];
+
+var values = {};
+var idx = 0;
+
+function v(i){
+  var el = document.getElementById('inp'+i);
+  return el ? el.value.trim() : '';
+}
+
+function renderStep(){
+  var st = STEPS[idx];
+  var prog = Math.round((idx+1)/STEPS.length*100);
+  document.getElementById('progress').innerHTML = '<div class="prog"><i style="width:'+prog+'%"></i></div>';
+  document.getElementById('stepBody').innerHTML =
+    '<div class="qmeta">' + st.q + '</div>' +
+    '<div class="qtext">' + st.q.split(' ').slice(1).join(' ') + '</div>' +
+    '<div class="qhelp">' + st.help + '</div>' +
+    '<label class="lbl">你的回答</label>' +
+    '<textarea id="inp'+idx+'" rows="4" placeholder="写下这一段启动信息…">'+(values[idx]!==undefined?values[idx]:'')+'</textarea>' +
+    '<label class="lbl" style="margin-top:12px">💡 参考方向（先自己想，再对比）</label>' +
+    '<textarea rows="3" id="ref'+idx+'" style="background:#fff8e8;border-color:#f0dca8;color:#5a4a20">'+st.ref+'</textarea>';
+  document.getElementById('footBtns').innerHTML =
+    (idx>0 ? '<button class="btn ghost" onclick="back()">← 上一步</button>' : '') +
+    (idx<STEPS.length-1
+      ? '<button class="btn" onclick="next()">下一步 →</button>'
+      : '<button class="btn" onclick="finish()">生成启动提示词 🎉</button>');
+}
+
+function next(){
+  values[idx] = v(idx);
+  if(idx < STEPS.length-1){ idx++; renderStep(); }
+}
+function back(){
+  if(idx>0){ idx--; renderStep(); }
+}
+function finish(){ values[idx] = v(idx); renderGen(); }
+
+function go(id){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  if(id==='s1') renderStep();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderGen(){
+  var all = [];
+  for(var i=0;i<STEPS.length;i++){ all.push(values[i]!==undefined?values[i]:(v(i)||'')); }
+  var md = `请以 FDE 团队 Delta 的角色，从头构建"西岭市民服务协同 Agent"。
+
+【背景与角色】${all[0]}
+
+【业务目标】${all[1]}
+
+【Agent 定义】${all[2]}
+
+【能力工具】${all[3]}
+
+【业务动作】${all[4]}
+
+【数据与使用方式】${all[5]}
+
+【状态模型】${all[6]}
+
+【完成条件与兜底】${all[7]}
+
+【安全边界】${all[8]}
+
+【验收口径】${all[9]}
+
+【毕业展示工作台】${all[10]}
+
+请严格按 gstack 八环节执行本次开发，遵守以下纪律：
+1. 依次走完 8 个环节：office-hours → spec → autoplan → build → review → qa → ship → retro，顺序不可跳过、不可打乱，每个环节的每个步骤都按对应 gstack skill 的要求完整执行；
+2. 禁止全自动执行：每完成一个环节，必须停下来向我汇报该环节产出，得到我的明确许可后才能进入下一个环节；
+3. 每个关键决策（Agent 结构、工具实现、安全边界、循环上限等）都必须列出选项和利弊，由我判断拍板后再继续，不得自行决定；
+4. 不得把本项目实现成每次固定执行 classify → search_policy → query_department 的流水线；
+5. 每环节产出文件落到当前目录，全部完成后给我完整交付说明。`;
+  document.getElementById('genOut').textContent = md;
+  go('s2');
+}
+
+function copyGen(){
+  var txt = document.getElementById('genOut').textContent;
+  function done(){ var c=document.getElementById('copied'); c.style.display='inline'; setTimeout(()=>c.style.display='none',1600); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,done); }
+  else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); }
+}
+</script>
+</body>
+</html>
