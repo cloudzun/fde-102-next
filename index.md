@@ -59,7 +59,7 @@ hide:
 
 <div class="fde-card" markdown="1">
 <div class="fde-card__head"><span class="fde-card__title">交互向导</span><span class="fde-badge fde-badge--amber">7 个离线工具</span></div>
-<div class="fde-card__desc">覆盖实操一至六与迁移复盘，支持草稿自动保存、JSON 导入导出及实操六汇总 `eval_summary.json`。</div>
+<div class="fde-card__desc">覆盖实操一至六与迁移复盘，支持草稿自动保存、JSON 导入导出及实操六汇总 <code>eval_summary.json</code>。</div>
 <div class="fde-card__link" markdown="1">[打开向导中心 →](wizards/index.md)</div>
 </div>
 
@@ -86,7 +86,7 @@ hide:
 
 <div class="fde-card" markdown="1">
 <div class="fde-card__head"><span class="fde-card__title">统一运行时 API · 单一密钥开箱即用</span><span class="fde-badge fde-badge--green">硅基流动</span></div>
-<div class="fde-card__desc">默认通过<strong>硅基流动（SiliconFlow）</strong>单一 `SILICONFLOW_API_KEY` 统一驱动对话模型与 `BAAI/bge-m3` 中文向量模型（可选 `bge-reranker-v2-m3`），第 14 章可平滑切换为本地 OpenAI 兼容端点。</div>
+<div class="fde-card__desc">默认通过<strong>硅基流动（SiliconFlow）</strong>单一 <code>SILICONFLOW_API_KEY</code> 统一驱动对话模型与 <code>BAAI/bge-m3</code> 中文向量模型（可选 <code>bge-reranker-v2-m3</code>），第 14 章可平滑切换为本地 OpenAI 兼容端点。</div>
 </div>
 </div>
 
