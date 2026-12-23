@@ -6,127 +6,107 @@ hide:
 
 <div class="fde-hero" markdown="1">
 <div class="fde-hero__main" markdown="1">
-<span class="fde-hero__eyebrow">FDE-102 · 17 章 / 六大主实操一体化站点</span>
+<span class="fde-hero__eyebrow">FDE-102 · FDE 实战教材与实验一体化站点</span>
 <h1 class="fde-hero__title">FDE 实战：Echo 与 Delta 的交付之道</h1>
-<p class="fde-hero__subtitle">把问题变成答案，把定制变成能力。以 <strong>Echo（主责判断）↔ Delta（主责施工）</strong> 双角色与<strong>西岭市民服务平台</strong>贯穿，六大实操以教科书为单一权威来源。</p>
+<p class="fde-hero__subtitle">把问题变成答案，把定制变成能力。以 <strong>PPT（人员 · 流程 · 技术）</strong>为骨架、<strong>Echo（主责判断）↔ Delta（主责施工）</strong>为双角色，围绕<strong>能力回注飞轮</strong>与西岭市民服务平台，走完从需求发现到价值落地与能力沉淀的完整闭环。</p>
 <div class="fde-hero__actions" markdown="1">
 [开始阅读教科书](textbook/00_导读与体例说明.md){ .fde-btn .fde-btn--primary }
 [进入实验中心](labs/README.md){ .fde-btn .fde-btn--secondary }
 [启动交互向导](wizards/index.md){ .fde-btn .fde-btn--amber }
 </div>
 </div>
-<div class="fde-hero__panel">
-  <div class="fde-hero__panel-title">三天闭环 · 六实操总分总</div>
-  <div class="fde-mini-step">
-    <span class="fde-mini-step__tag">D1</span>
-    <span class="fde-mini-step__text"><strong>实操一【总】</strong> · 第 6 章需求调研与解决方案框架</span>
-  </div>
-  <div class="fde-mini-step fde-mini-step--green">
-    <span class="fde-mini-step__tag">D2</span>
-    <span class="fde-mini-step__text"><strong>实操二~四【分】</strong> · 分类器、RAG 与路由工作流</span>
-  </div>
-  <div class="fde-mini-step fde-mini-step--green">
-    <span class="fde-mini-step__tag">D2–3</span>
-    <span class="fde-mini-step__text"><strong>实操五【合】</strong> · 第 13 章协同 Agent 与 Scale</span>
-  </div>
-  <div class="fde-mini-step fde-mini-step--amber">
-    <span class="fde-mini-step__tag">D3</span>
-    <span class="fde-mini-step__text"><strong>实操六【总】</strong> · 第 17 章综合证据评审与汇报</span>
-  </div>
+<div class="fde-hero__flywheel">
+  <div class="fde-hero__panel-title">FDE 核心引擎 · 能力回注飞轮</div>
+  <svg class="fde-flywheel__svg" viewBox="0 0 420 320" role="img" aria-label="FDE 能力回注飞轮：现场解决问题、能力回注、下个项目复用、平台持续变强">
+    <defs>
+      <marker id="fw-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--blue)"></path>
+      </marker>
+      <marker id="fw-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--green)"></path>
+      </marker>
+      <marker id="fw-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--amber)"></path>
+      </marker>
+    </defs>
+    <circle cx="210" cy="160" r="66" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="3 4"></circle>
+    <circle cx="210" cy="160" r="44" fill="var(--bg2)" stroke="var(--blue)" stroke-width="1.5"></circle>
+    <text x="210" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">能力回注飞轮</text>
+    <text x="210" y="173" text-anchor="middle" font-size="9.5" fill="var(--mute)">从卖人力到卖能力</text>
+    <path d="M 290 40 Q 348 46 348 130" fill="none" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#fw-arrow-blue)"></path>
+    <path d="M 348 186 Q 348 274 294 280" fill="none" stroke="var(--green)" stroke-width="1.8" marker-end="url(#fw-arrow-green)"></path>
+    <path d="M 130 280 Q 72 274 72 190" fill="none" stroke="var(--green)" stroke-width="1.8" marker-end="url(#fw-arrow-green)"></path>
+    <path d="M 72 134 Q 72 46 126 40" fill="none" stroke="var(--amber)" stroke-width="1.8" marker-end="url(#fw-arrow-amber)"></path>
+    <rect x="132" y="14" width="156" height="48" rx="8" fill="var(--bg2)" stroke="var(--blue)" stroke-width="1.4"></rect>
+    <text x="210" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">01 现场解决问题</text>
+    <text x="210" y="51" text-anchor="middle" font-size="9.5" fill="var(--mute)">Echo 定问题 · Delta 交付</text>
+    <rect x="284" y="136" width="128" height="48" rx="8" fill="var(--bg2)" stroke="var(--green)" stroke-width="1.4"></rect>
+    <text x="348" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">02 能力回注</text>
+    <text x="348" y="173" text-anchor="middle" font-size="9.5" fill="var(--mute)">组件与语义沉淀</text>
+    <rect x="132" y="258" width="156" height="48" rx="8" fill="var(--bg2)" stroke="var(--green)" stroke-width="1.4"></rect>
+    <text x="210" y="278" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">03 下个项目复用</text>
+    <text x="210" y="295" text-anchor="middle" font-size="9.5" fill="var(--mute)">碎石路 → 铺装公路</text>
+    <rect x="8" y="136" width="128" height="48" rx="8" fill="var(--bg2)" stroke="var(--amber)" stroke-width="1.4"></rect>
+    <text x="72" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">04 平台持续变强</text>
+    <text x="72" y="173" text-anchor="middle" font-size="9.5" fill="var(--mute)">价值 × 杠杆双驱</text>
+  </svg>
+  <div class="fde-flywheel__foot">价值更大 × 交付更轻 → 交付边际成本沿经验曲线递减</div>
 </div>
 </div>
 
-## 快速入口
+## 核心方法论：PPT × 能力回注
+
+### PPT 三维度
+
+<p class="fde-method-lead">一次企业级交付绝不只是部署一套软件，而是对人员、流程、技术的同步改造——<strong>People 是根、Process 是脉、Technology 是器</strong>，顺序不可颠倒（此处 PPT 指 People–Process–Technology，而非演示文稿）。</p>
 
 <div class="fde-grid" markdown="1">
 <div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">教科书正文</span><span class="fde-badge fde-badge--blue">导读 + 17 章</span></div>
-<div class="fde-card__desc">六大主实操完整落入正文作为单一权威，覆盖双角色协作、RAG / Agent 纪律、私有化与价值汇报。</div>
-<div class="fde-card__link" markdown="1">[进入导读与体例 →](textbook/00_导读与体例说明.md)</div>
+<div class="fde-card__head"><span class="fde-card__title">People · 人员与组织</span><span class="fde-badge fde-badge--green">是根</span></div>
+<div class="fde-card__desc">客户侧对齐决策者、冠军用户与自运营团队；己方侧由 <strong>Echo（判断）↔ Delta（施工）</strong> 结对作战，坚持“人做判断，AI 执行”。</div>
 </div>
 
 <div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">实验中心</span><span class="fde-badge fde-badge--green">总览与规范</span></div>
-<div class="fde-card__desc">汇集实验路线图、客户原始需求材料、gstack 八环节标准流程与课后真实项目迁移实验。</div>
-<div class="fde-card__link" markdown="1">[浏览实验中心 →](labs/README.md)</div>
+<div class="fde-card__head"><span class="fde-card__title">Process · 业务与交付流程</span><span class="fde-badge fde-badge--amber">是脉</span></div>
+<div class="fde-card__desc">沿 <strong>Discovery → Prototype → Build → Scale</strong> 四阶段推进，每阶段以 Stage Gate 证据放行与止损，先找对问题再快速证明。</div>
 </div>
 
 <div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">只读实验数据包</span><span class="fde-badge fde-badge--amber">4 个 ZIP 包</span></div>
-<div class="fde-card__desc">实操二至五零代码冻结数据包（60 条分类 / 20 条政策问答 / 20 条路由 / 6 个协同任务），含 SHA-256 校验。</div>
-<div class="fde-card__link" markdown="1">[前往数据包目录 →](labs/lab-datasets/README.md)</div>
-</div>
-
-<div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">交互向导</span><span class="fde-badge fde-badge--amber">7 个离线工具</span></div>
-<div class="fde-card__desc">覆盖实操一至六与迁移复盘，支持草稿自动保存、JSON 导入导出及实操六汇总 <code>eval_summary.json</code>。</div>
-<div class="fde-card__link" markdown="1">[打开向导中心 →](wizards/index.md)</div>
-</div>
-
-<div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">环境准备</span><span class="fde-badge fde-badge--slate">开课必读</span></div>
-<div class="fde-card__desc">Python 3.11+、DSH / WorkBuddy 安装指引、硅基流动单一 Key 自检脚本与常见故障排查。</div>
-<div class="fde-card__link" markdown="1">[查看环境自检 →](resources/environment/environment-check.md)</div>
-</div>
-
-<div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">模板与认证量规</span><span class="fde-badge fde-badge--slate">六实操配套</span></div>
-<div class="fde-card__desc">6 份可直接套用的权威交付模板、实操一至六量规、八项能力总量规与平行迁移案例。</div>
-<div class="fde-card__link" markdown="1">[浏览资源总览 →](resources/README.md)</div>
+<div class="fde-card__head"><span class="fde-card__title">Technology · 技术与平台底座</span><span class="fde-badge fde-badge--blue">是器</span></div>
+<div class="fde-card__desc">遵循 LLM 能力金字塔“从最简单开始”（分类 → RAG → 工作流 → 受控 Agent），技术方案永远服务于业务价值与合规边界。</div>
 </div>
 </div>
 
-## 工具链与统一运行底座
+### 能力回注：从“碎石路”到“铺装公路”
 
-<div class="fde-grid fde-grid--2" markdown="1">
-<div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">开发期 Coding Agent · 国产优先、工具自由</span><span class="fde-badge fde-badge--blue">DSH / WorkBuddy</span></div>
-<div class="fde-card__desc">课堂主推 <strong>DSH（DeepSeek Harness）</strong> 与 <strong>WorkBuddy（腾讯）</strong>，同时完全兼容 Claude Code、Codex、Cursor、opencode、Trae、Qoder 等主流工具。FDE 方法论与 gstack 八环节纪律与具体工具无关。</div>
-</div>
+<p class="fde-method-lead">FDE 与传统项目外包的分水岭在于<strong>能力回注</strong>。客户现场的非标定制（碎石路）不会止步于单次交付，而是将可复用的<strong>代码组件</strong>与<strong>业务语义内容</strong>（对象、关系、动作与治理规则）持续反哺进平台，固化为后续项目开箱复用的“铺装公路”。</p>
 
-<div class="fde-card" markdown="1">
-<div class="fde-card__head"><span class="fde-card__title">统一运行时 API · 单一密钥开箱即用</span><span class="fde-badge fde-badge--green">硅基流动</span></div>
-<div class="fde-card__desc">默认通过<strong>硅基流动（SiliconFlow）</strong>单一 <code>SILICONFLOW_API_KEY</code> 统一驱动对话模型与 <code>BAAI/bge-m3</code> 中文向量模型（可选 <code>bge-reranker-v2-m3</code>），第 14 章可平滑切换为本地 OpenAI 兼容端点。</div>
-</div>
-</div>
-
-## 四条交付红线
-
-任一红线在交付物中被系统性违反，对应实操或认证将直接不通过：
-
-<div class="fde-grid fde-grid--4">
-  <div class="fde-redline">
-    <div class="fde-redline__num">REDLINE 01</div>
-    <div class="fde-redline__title">数据不出域</div>
-    <p class="fde-redline__desc">课堂仅用虚构脱敏数据；真实业务数据须在获批安全域内处理。</p>
+<div class="fde-loop">
+  <div class="fde-loop__step">
+    <div class="fde-loop__tag">STEP 01</div>
+    <div class="fde-loop__name">识别</div>
+    <p class="fde-loop__desc">锁定跨客户高频痛点与通用业务语义，拒绝把低通用定制塞进平台。</p>
   </div>
-  <div class="fde-redline">
-    <div class="fde-redline__num">REDLINE 02</div>
-    <div class="fde-redline__title">答案可追溯</div>
-    <p class="fde-redline__desc">知识类回答必须附可核查的政策文件、条款号与原文摘录。</p>
+  <div class="fde-loop__step fde-loop__step--green">
+    <div class="fde-loop__tag">STEP 02</div>
+    <div class="fde-loop__name">抽象</div>
+    <p class="fde-loop__desc">剥离客户专名与非标逻辑，抽离为可配置通用组件与业务本体。</p>
   </div>
-  <div class="fde-redline">
-    <div class="fde-redline__num">REDLINE 03</div>
-    <div class="fde-redline__title">敏感件零漏判</div>
-    <p class="fde-redline__desc">高风险、紧急或敏感诉求必须稳定触发人工复核与升级兜底。</p>
+  <div class="fde-loop__step fde-loop__step--green">
+    <div class="fde-loop__tag">STEP 03</div>
+    <div class="fde-loop__name">集成</div>
+    <p class="fde-loop__desc">标准化并入平台底座，纳入统一接口、权限与工程质量规范。</p>
   </div>
-  <div class="fde-redline">
-    <div class="fde-redline__num">REDLINE 04</div>
-    <div class="fde-redline__title">人做判断，AI 执行</div>
-    <p class="fde-redline__desc">目标定义、验收拍板与对外承诺由人承担，AI 负责起草与执行。</p>
+  <div class="fde-loop__step fde-loop__step--accent">
+    <div class="fde-loop__tag">STEP 04</div>
+    <div class="fde-loop__name">验证</div>
+    <p class="fde-loop__desc">在第二场景或第二客户验证复用效果，确认飞轮杠杆真实提升。</p>
   </div>
 </div>
 
-## 全书结构一览
+<p class="fde-reinject-link" markdown="1">[深入阅读第 2–3 章：能力回注飞轮与 PPT 方法论 →](textbook/第03章_FDE交付四阶段与能力回注.md)</p>
 
-| 篇目 | 章节范围 | 核心内容 |
-| :--- | :--- | :--- |
-| **导读与体例** | 00 | 使用方法、读者画像、四条红线、工具自由声明与全书体例 |
-| **第一篇 · 方法与认知** | 第 1–6 章 | FDE 定义与价值、交付四阶段与能力回注、Echo / Delta 分工、Echo 工作法、实操一 |
-| **第二篇 · 实战演练** | 第 7–13 章 | Delta 工作法、实操二（分类器）、RAG 与实操三、Agent 与实操四、实操五（协同 Agent） |
-| **第三篇 · 生产与价值化** | 第 14–17 章 | 私有化部署与微调、Delta 生产化、Echo 价值化与能力回注、实操六（综合评审） |
-
-## 读者画像与关联站点
+## 适用读者与关联站点
 
 <div class="fde-grid fde-grid--2" markdown="1">
 <div class="fde-card" markdown="1">

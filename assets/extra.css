@@ -528,7 +528,7 @@ body {
    ============================================================ */
 .fde-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.98fr);
   gap: 1.6rem;
   align-items: stretch;
   background-color: var(--bg2);
@@ -569,7 +569,7 @@ body {
 
 .md-typeset h1.fde-hero__title {
   color: var(--ink);
-  font-size: 1.88rem;
+  font-size: clamp(1.28rem, 1.85vw, 1.48rem);
   font-weight: 600;
   line-height: 1.28;
   border: none;
@@ -658,6 +658,52 @@ body {
 [data-md-color-scheme="slate"] .fde-btn--amber,
 [data-theme="dark"] .fde-btn--amber {
   border-color: rgba(214, 160, 74, .32);
+}
+
+/* 右侧能力回注飞轮卡（SVG 主题自适应） */
+.fde-hero__flywheel {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.fde-flywheel__svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+  font-family: var(--sans);
+}
+
+.fde-flywheel__foot {
+  font-size: 0.74rem;
+  color: var(--mute);
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+
+.fde-method-lead {
+  color: var(--ink2);
+  font-size: 0.9rem;
+  line-height: 1.72;
+  margin: 0.35rem 0 0.95rem;
+}
+
+.fde-method-lead strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.fde-reinject-link {
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin: -0.4rem 0 1.4rem;
 }
 
 /* 右侧三天闭环概览卡 */
